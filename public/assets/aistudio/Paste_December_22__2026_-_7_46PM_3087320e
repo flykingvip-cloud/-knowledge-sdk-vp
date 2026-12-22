@@ -1,0 +1,1772 @@
+# Enterprise Knowledge Builder & Enterprise Knowledge Formation
+## 企业知识建设与企业知识体系形成总体产品与技术实施蓝图
+
+**文档类型：** 产品战略与总体技术实施蓝图  
+**适用团队：** OpenBot 团队、Knowledge SDK 团队  
+**建设目标：** 构建面向企业的统一知识接入、智能生产、语义组织、治理、资源发现和 Agent 消费基础设施  
+**架构原则：** 复用现有能力、统一权威边界、分阶段演进、异步知识生产、安全优先  
+**实施性质：** 总体规划与实施依据，不构成生产数据库变更、破坏性迁移或生产切流授权。
+
+---
+
+# 第一部分：战略定位与总体目标
+
+## 1.1 建设背景
+
+企业内部的信息资源长期分散在不同业务系统、数据库、文档平台、协作工具和员工工作过程中。
+
+典型信息来源包括：
+
+- ERP、CRM、OA、MES、PLM、HRM、SCM、HIS 等业务系统；
+- PostgreSQL、MySQL、SQL Server、Oracle 等数据库；
+- 数据仓库、数据湖、Lakehouse 和企业数据平台；
+- Word、PDF、Excel、PowerPoint、图片、扫描件、CAD、工程图；
+- 企业制度、管理规范、技术标准、合同、报告、项目档案；
+- 企业微信、钉钉、飞书、Slack、Teams 等协作记录；
+- 邮件、会议记录、录音转写、任务、审批和项目讨论；
+- Agent 执行过程中产生的分析报告、工作成果、问题解决经验和业务决策。
+
+这些信息具有明显的异构性：
+
+1. 数据结构不同；
+2. 信息表达方式不同；
+3. 业务语义不同；
+4. 来源和权威等级不同；
+5. 所有权与访问权限不同；
+6. 更新频率不同；
+7. 生命周期不同；
+8. 质量和可信度不同。
+
+传统知识库主要解决文档上传、文本解析、Chunk、Embedding 和 RAG 检索问题。
+
+但企业真正需要的不是一个可以上传文件的知识库，而是能够将企业分散的信息资源逐步转化为统一、可治理、可理解、可追溯、可被 Agent 使用的知识体系。
+
+因此，本项目需要将现有知识库产品升级为企业知识基础设施建设平台。
+
+## 1.2 总体战略目标
+
+建设：
+
+**Enterprise Knowledge Formation Platform**
+
+即企业知识体系构建与持续运营平台。
+
+通过 OpenBot 和 Knowledge SDK 的协同，使企业能够：
+
+1. 连接已有企业信息系统；
+2. 将分散的企业资料统一接入；
+3. 自动理解不同类型的信息；
+4. 建立企业知识资产及其来源；
+5. 形成统一的业务语义和领域知识；
+6. 建立企业业务对象及跨系统关联；
+7. 建立文档、数据、事件、决策之间的知识关系；
+8. 实现知识质量、权限、证据和生命周期治理；
+9. 让 Agent 根据业务任务自动发现并使用适当知识资源；
+10. 通过持续同步、反馈和治理，使企业知识体系不断演进。
+
+核心目标不是把所有企业信息复制到一个数据库，而是：
+
+**让企业所有有权使用的信息资源都能够被平台发现、理解、组织、关联、治理和安全消费。**
+
+## 1.3 核心产品理念
+
+企业不应当先掌握知识图谱、Ontology、Embedding、RAG 等专业技术，才能建设知识库。
+
+企业只需要回答：
+
+- 我们有哪些业务系统？
+- 企业资料在哪里？
+- 哪些资料需要接入？
+- 哪些业务领域最重要？
+- 哪些人员负责这些知识？
+- 哪些 Agent 需要使用这些信息？
+- 哪些信息可以共享，哪些必须限制访问？
+
+平台负责将这些信息转化为知识建设任务，并通过自动化和专业人员协作完成知识体系构建。
+
+产品遵循：
+
+**企业负责提供信息来源、业务背景、权威定义和治理决策；平台负责信息接入、知识生产、语义理解、关系组织、权限执行和持续运营。**
+
+## 1.4 最终交付形态
+
+企业部署 OpenBot 后，最终应获得四种能力：
+
+| 能力 | 企业得到的价值 |
+|---|---|
+| Enterprise Knowledge Builder | 能够逐步接入和建设企业知识体系 |
+| Enterprise Knowledge Infrastructure | 能够形成统一的企业知识资产、语义和关系基础设施 |
+| Enterprise Knowledge Operations | 能够持续管理、审核、更新和优化企业知识 |
+| Agent Knowledge Consumption | 能够让 Agent 安全使用企业知识和业务数据 |
+
+---
+
+# 第二部分：整体产品架构
+
+## 2.1 三层总体架构
+
+系统由企业信息基础设施、Knowledge SDK、OpenBot 三层构成。
+
+### 第一层：Enterprise Information Infrastructure
+
+企业已有的信息系统和数据资源。
+
+包括：
+
+- ERP；
+- CRM；
+- OA；
+- MES；
+- PLM；
+- HRM；
+- SCM；
+- HIS/LIS/PACS；
+- 数据库；
+- 数据仓库；
+- 数据湖；
+- 企业文档系统；
+- 协作平台；
+- 邮件系统；
+- 会议系统；
+- 文件服务器；
+- 企业 API；
+- 其他业务应用。
+
+原则：
+
+- 不要求企业迁移现有业务系统；
+- 不要求企业统一底层存储；
+- 不要求所有数据都复制到 Knowledge SDK；
+- 优先使用现有系统 API、受控数据库访问和标准连接器；
+- 源系统仍然保留业务数据权威地位。
+
+### 第二层：Knowledge SDK — Enterprise Knowledge Infrastructure
+
+负责将不同来源的信息转化为可治理的知识资源。
+
+核心能力：
+
+1. Knowledge Core；
+2. Intelligent Knowledge Intake & Curation；
+3. Multimodal Knowledge Understanding；
+4. Enterprise Semantic Intelligence；
+5. Domain Knowledge Pack；
+6. Knowledge Identity & Deduplication；
+7. Knowledge Relationship & Graph；
+8. Knowledge Resource Registry；
+9. Knowledge Resource Discovery & Routing；
+10. Evidence & Provenance；
+11. Knowledge Governance；
+12. Knowledge Evolution。
+
+### 第三层：OpenBot — Enterprise AI & Knowledge Workspace
+
+负责企业用户、管理员和 Agent 的统一工作入口。
+
+核心能力：
+
+1. Enterprise Knowledge Builder；
+2. Enterprise Knowledge Connect Center；
+3. Enterprise Knowledge Workspace；
+4. Knowledge Intake Workspace；
+5. Knowledge Operations Workspace；
+6. Enterprise Data Gateway；
+7. Business Object Runtime；
+8. Agent Runtime；
+9. Skills / Tools / Workflow；
+10. Agent Knowledge Configuration；
+11. Knowledge Governance UI；
+12. AI Model Services；
+13. AI Optimization；
+14. CogniWeave Memory Integration。
+
+## 2.2 核心架构关系
+
+```text
+                  Enterprise Information Systems
+                              |
+       +----------------------+----------------------+
+       |                      |                      |
+   Business Systems       Enterprise Files       Collaboration
+   ERP / CRM / OA         PDF / Excel / CAD      Chat / Email
+   MES / PLM / HIS        Image / Audio          Meeting / Task
+       |                      |                      |
+       +----------------------+----------------------+
+                              |
+                    OpenBot Integration Layer
+                              |
+       +----------------------+----------------------+
+       |                      |                      |
+  Data Connectors       Knowledge Intake       User Workspace
+  Data Gateway          Sync / Upload          Governance UI
+       |                      |                      |
+       +----------------------+----------------------+
+                              |
+                   Knowledge SDK Adapter
+                              |
+                  Knowledge SDK Infrastructure
+                              |
+  +-------------------------------------------------------------+
+  | Knowledge Core                                              |
+  | IKC / Multimodal Understanding                               |
+  | Enterprise Semantic Intelligence                             |
+  | Domain Knowledge Pack                                        |
+  | Knowledge Graph / Relationships                              |
+  | Resource Registry / Discovery                                |
+  | Evidence / Provenance                                        |
+  | Governance / Evolution                                       |
+  +-------------------------------------------------------------+
+                              |
+                   Agent Knowledge Consumption
+                              |
+             OpenBot Agent / Workflow / Skills
+                              |
+                  AI Optimization / CogniWeave
+```
+
+OpenBot 和 Knowledge SDK 通过稳定 API、Adapter、Event、Trace 和 Evidence 契约协作。
+
+不得依赖直接跨仓访问数据库实现业务功能。
+
+---
+
+# 第三部分：Enterprise Knowledge Builder 产品设计
+
+## 3.1 产品定位
+
+Enterprise Knowledge Builder 是企业知识体系建设的前端入口和实施向导。
+
+它不是传统知识库管理后台，而是帮助企业逐步完成知识体系建设的产品工作空间。
+
+核心目标：
+
+让企业从零开始，通过可视化、向导化和自动化方式，逐步建立自己的企业知识基础设施。
+
+## 3.2 企业初始化向导
+
+企业第一次使用系统时，进入 Enterprise Knowledge Builder。
+
+初始化包括：
+
+### A. 企业基础信息
+
+- 企业名称和基本信息；
+- Tenant 初始化；
+- 组织架构；
+- 部门和团队；
+- 项目及业务单元；
+- 企业管理员；
+- 知识管理员；
+- 数据管理员；
+- 领域专家；
+- 安全与治理负责人。
+
+必须区分 Department、Team、Project 和 Space，不能简单使用部门结构代替所有协作边界。
+
+### B. 企业业务领域识别
+
+系统根据企业介绍、已接入系统和资料样本，提出业务领域候选。
+
+例如制造企业：
+
+- 产品研发；
+- 工艺工程；
+- 采购供应链；
+- 生产制造；
+- 设备管理；
+- 质量管理；
+- 销售与客户；
+- 财务管理；
+- 人力资源；
+- 企业经营。
+
+例如创新药企业：
+
+- 药物发现；
+- 临床前研究；
+- 临床开发；
+- 药物警戒；
+- 注册事务；
+- 质量管理；
+- 实验室管理；
+- 企业经营。
+
+企业管理员可以确认、修改和逐步扩展。
+
+不得将 AI 自动推断结果直接视为正式组织或权威业务定义。
+
+### C. 知识建设目标
+
+企业可以选择优先建设的业务目标：
+
+- 企业制度和流程问答；
+- 技术研发知识管理；
+- 客户和供应链知识整合；
+- 企业经营分析；
+- 生产和质量知识管理；
+- 项目知识沉淀；
+- 企业 Agent 知识服务。
+
+系统根据目标推荐优先接入的信息源和建设步骤。
+
+## 3.3 Enterprise Knowledge Connect Center
+
+建设统一的信息资源接入中心。
+
+信息源分类：
+
+| 分类 | 接入对象 |
+|---|---|
+| Business Systems | ERP、CRM、OA、MES、PLM、HRM |
+| Database | PostgreSQL、MySQL、SQL Server、Oracle |
+| Data Platform | Data Warehouse、Lakehouse、Data Lake |
+| Document Systems | 文件服务器、网盘、文档管理系统 |
+| Collaboration | 企业微信、钉钉、飞书、Teams、Slack |
+| Communication | 邮件、会议、录音转写 |
+| User Upload | 文件、文件夹、批量导入 |
+| Agent Output | Agent 报告、任务成果、项目经验 |
+
+每个连接器应具备：
+
+- Connection；
+- Authentication；
+- Credential Reference；
+- Test Connection；
+- Resource Discovery；
+- Schema Discovery；
+- Initial Sync；
+- Incremental Sync；
+- Sync Status；
+- Error Recovery；
+- Access Scope；
+- Audit Log。
+
+### 接入模式
+
+根据数据类型和系统能力选择：
+
+1. API Pull；
+2. Webhook；
+3. CDC；
+4. Scheduled Sync；
+5. Database Read-only；
+6. File Import；
+7. Batch Upload；
+8. Event Subscription；
+9. On-demand Access。
+
+接入中心不得把所有连接器都当成文档导入工具。
+
+例如：
+
+- ERP 的订单表应优先登记为结构化业务资源；
+- 合同 PDF 应作为知识资产；
+- 会议纪要应进入事件和决策知识处理；
+- 企业微信聊天记录应遵循组织授权和用途策略；
+- 数据库表不应无差别转成文本 Chunk。
+
+## 3.4 Knowledge Intake Workspace
+
+这是员工和企业知识管理员使用的资料接入工作区。
+
+支持：
+
+- 单文件上传；
+- 多文件上传；
+- 文件夹导入；
+- 批量导入；
+- 文档补充；
+- Agent 成果保存；
+- 会议纪要提交；
+- 项目经验提交；
+- 知识纠错；
+- 知识审核。
+
+用户上传后应立即得到接收确认，后台继续异步处理。
+
+前端至少显示：
+
+- 接收成功；
+- 解析中；
+- 结构化理解中；
+- 分类中；
+- 关联分析中；
+- 治理审核中；
+- 已发布；
+- 部分可用；
+- 受限；
+- 失败及重试。
+
+不得将文件上传成功展示为知识生产完成。
+
+---
+
+# 第四部分：Knowledge SDK 知识生产体系
+
+## 4.1 IKC — Intelligent Knowledge Intake & Curation
+
+IKC 是 Knowledge SDK 的核心知识生产体系。
+
+采用异步生产架构：
+
+```text
+Information Intake
+       |
+       v
+Source Registration
+       |
+       v
+Asset Identity
+       |
+       v
+Multimodal Parsing
+       |
+       v
+Semantic Understanding
+       |
+       v
+Identity & Deduplication
+       |
+       v
+Classification
+       |
+       v
+Relationship Discovery
+       |
+       v
+Governance & Validation
+       |
+       v
+Knowledge Asset Assembly
+       |
+       v
+Publication Policy
+       |
+       v
+Knowledge Resource Registry
+```
+
+必须区分三个阶段：
+
+- Intake：信息接收和来源登记；
+- Knowledge Production：知识理解和生产；
+- Knowledge Publication：知识发布和开放消费。
+
+三者具有独立状态和生命周期。
+
+## 4.2 多模态知识生产
+
+不同来源采用不同生产管线。
+
+### 文档管线
+
+处理：
+
+- Word；
+- PDF；
+- Excel；
+- PowerPoint；
+- 扫描件；
+- 图片；
+- 合同；
+- 制度；
+- 技术规范。
+
+提取：
+
+- 文档结构；
+- 标题；
+- 条款；
+- 表格；
+- 公式；
+- 图片；
+- 引用；
+- 编号；
+- 生效日期；
+- 适用范围；
+- 责任部门；
+- 版本关系。
+
+保留原文位置和 Evidence。
+
+OCR、文档解析等专业组件优先采用可替换的 Adapter，不应假设当前 SDK 已经内置完整引擎。
+
+### 聊天与会议管线
+
+提取：
+
+- 参与者；
+- 议题；
+- 时间；
+- 业务对象；
+- 讨论内容；
+- 决策候选；
+- 行动项；
+- 负责人；
+- 截止日期；
+- 未解决问题。
+
+特别区分：
+
+- 原始发言；
+- 模型提炼摘要；
+- 决策候选；
+- 已确认决策；
+- 正式发布的企业知识。
+
+聊天和会议内容不能未经授权自动转为正式企业制度或权威知识。
+
+### 结构化数据管线
+
+处理：
+
+- 数据库；
+- 业务表；
+- 数据集；
+- 指标；
+- API；
+- 业务对象；
+- 数据关系。
+
+提取：
+
+- Schema；
+- Table；
+- Column；
+- Primary Key；
+- Foreign Key；
+- Data Type；
+- Comment；
+- Data Quality；
+- Source Authority；
+- Update Frequency；
+- Sensitive Classification。
+
+默认 Virtual First，不进行无差别复制。
+
+### 图片与工程资料管线
+
+处理：
+
+- 图片；
+- 扫描图；
+- 工程图；
+- CAD；
+- 设计文件；
+- 技术图纸；
+- 影像资料。
+
+保留原生结构和专业元数据。
+
+对于 CAD 和工程图，优先读取图层、对象、标注、尺寸和原生元数据，不应全部扁平化成图片。
+
+## 4.3 Knowledge Identity & Deduplication
+
+统一知识资产身份。
+
+需要区分：
+
+- Binary Duplicate；
+- Content Duplicate；
+- Structural Duplicate；
+- Near Duplicate；
+- Version Relationship；
+- Semantic Similarity。
+
+一个知识资产可以有多个来源记录。
+
+建议模型：
+
+```text
+KnowledgeAsset
+    |
+    +-- AssetVersion
+    |
+    +-- SourceRecord
+    |
+    +-- ClassificationAssignment
+    |
+    +-- KnowledgeRelation
+    |
+    +-- Evidence
+    |
+    +-- AccessPolicyReference
+```
+
+去重不允许合并不同来源的权限、所有权和来源可信度。
+
+## 4.4 Knowledge Publication
+
+发布状态独立于生产状态。
+
+建议：
+
+- unpublished；
+- partial；
+- pending_review；
+- published；
+- restricted；
+- withdrawn。
+
+高置信度、低风险知识可以自动发布。
+
+高风险、低置信度、存在冲突或权威性不明的知识进入人工审核。
+
+Knowledge SDK 不应要求全部知识都等待人工审核，也不应将所有 AI 推断自动发布为权威事实。
+
+---
+
+# 第五部分：Enterprise Semantic Intelligence
+
+## 5.1 建设目标
+
+建立跨文档、结构化数据、业务对象和领域知识的统一语义基础。
+
+不为每个行业分别建设一套互不兼容的 Semantic Layer。
+
+采用：
+
+**Universal Semantic Foundation + Domain Knowledge Pack + Organization Semantic Extension**
+
+## 5.2 通用语义基础
+
+统一语义基元：
+
+- Entity；
+- Concept；
+- Object Type；
+- Attribute；
+- Relationship；
+- Event；
+- Process；
+- State；
+- Role；
+- Measurement；
+- Unit；
+- Time；
+- Location；
+- Classification；
+- Evidence；
+- Source；
+- Rule；
+- Constraint；
+- Version；
+- Confidence。
+
+## 5.3 Domain Knowledge Pack
+
+领域知识包包括：
+
+- Core Semantic Pack；
+- Industry Pack；
+- Organization Extension Pack；
+- Integration Mapping Pack；
+- Skill Descriptor Pack。
+
+每个 Pack 包含：
+
+```text
+manifest.json
+ontology/
+terminology/
+mappings/
+rules/
+schemas/
+skills/
+evaluation/
+evidence/
+```
+
+首批领域：
+
+- Enterprise General；
+- Finance；
+- Manufacturing；
+- Healthcare；
+- Life Sciences & Drug R&D；
+- Hospital & Clinical Care。
+
+领域包必须支持：
+
+- 安装；
+- 注册；
+- 版本管理；
+- 依赖管理；
+- 兼容性检查；
+- 升级；
+- 废弃；
+- 回滚；
+- 许可和来源管理。
+
+Skill Descriptor 仅描述技能契约，实际 Skill Runtime 由 OpenBot 负责。
+
+Domain Pack 不得默认执行任意代码。
+
+## 5.4 权威边界
+
+| 对象 | 权威写主 |
+|---|---|
+| Ontology Object Type | Knowledge SDK |
+| Ontology Property / Relationship | Knowledge SDK |
+| Terminology | Knowledge SDK |
+| Standard Semantic Mapping | Knowledge SDK |
+| Domain Knowledge Pack | Knowledge SDK |
+| Enterprise Semantic Extension | 按明确治理策略归属 SDK |
+| Physical Source Binding | OpenBot |
+| Business Object Instance | OpenBot |
+| Cross-system Object Identity | OpenBot |
+| Data Connector | OpenBot |
+| Data Execution | OpenBot |
+| Metric Definition | Knowledge SDK |
+| Metric Execution Result | OpenBot 执行组件 |
+| Knowledge Asset | Knowledge SDK |
+| Knowledge Evidence | 按证据类型分别签发，SDK 统一关联 |
+| Agent Execution | OpenBot |
+| Agent Cognitive Memory | CogniWeave |
+
+Ontology Object Type、Runtime Binding 和 Object Identity 必须独立建模，禁止混为同一对象。
+
+---
+
+# 第六部分：Knowledge Resource Registry & Discovery
+
+## 6.1 统一资源目录
+
+企业资源不限于传统 KB。
+
+资源类型包括：
+
+- KnowledgeBase；
+- KnowledgeSpace；
+- KnowledgeAsset；
+- AssetCollection；
+- Document；
+- StructuredDataset；
+- DatabaseResource；
+- BusinessObject；
+- EntityCollection；
+- KnowledgeGraph；
+- ExternalReference；
+- DataCapability；
+- AgentDeliverableCollection；
+- CognitiveMemoryProjection。
+
+资源身份和执行能力必须分开。
+
+Resource 描述资源本身。
+
+Capability 描述资源可执行的操作。
+
+## 6.2 Resource Registry
+
+统一记录：
+
+- resource_id；
+- resource_type；
+- tenant_id；
+- space_id；
+- domain；
+- business_scope；
+- authority_level；
+- source_reference；
+- lifecycle_status；
+- freshness_policy；
+- last_verified_at；
+- valid_from；
+- valid_until；
+- access_policy_reference；
+- supported_capabilities。
+
+## 6.3 Resource Discovery
+
+Agent 不应要求开发人员手工配置所有 KB。
+
+应支持：
+
+1. Agent Knowledge Profile；
+2. Task Knowledge Planner；
+3. Resource Discovery；
+4. Authorization；
+5. Retrieval Routing；
+6. Evidence Validation；
+7. Knowledge Gap Feedback。
+
+Agent 可发现当前有权使用的资源，建立临时任务资源集合，提出长期资源配置建议。
+
+Agent 不得自主扩大权限、修改资源所有权或为自己授权。
+
+普通 Agent 视图不得泄漏未授权资源数量、标识或拒绝原因。
+
+---
+
+# 第七部分：Evidence、权限和治理
+
+## 7.1 统一 Evidence
+
+Evidence 必须支持：
+
+- Document Evidence；
+- Structured Data Evidence；
+- Query Evidence；
+- Snapshot Evidence；
+- Calculation Evidence；
+- Semantic Inference Evidence；
+- Meeting / Decision Evidence；
+- External Reference Evidence。
+
+统一表达：
+
+- evidence_id；
+- evidence_type；
+- source_reference；
+- issuer；
+- issued_at；
+- expires_at；
+- source_generation；
+- schema_version；
+- integrity_hash；
+- verification_status；
+- provenance；
+- access_policy_reference。
+
+Evidence 是可核验证据引用，不是永久授权凭证。
+
+## 7.2 双重权威验证
+
+文档证据由 Knowledge SDK 负责来源、版本和 ACL 验证。
+
+实时数据证据由 OpenBot 负责查询执行真实性、数据来源、脱敏和数据源权限状态。
+
+Knowledge SDK 负责统一证据关联、封装和状态管理。
+
+消费时必须根据证据类型向相应权威方重新验证。
+
+## 7.3 权限模型
+
+统一遵循：
+
+**User ∩ Agent ∩ Tenant ∩ Resource ACL ∩ Source System Policy ∩ Purpose Policy**
+
+其中：
+
+- OpenBot 负责可信用户身份和 Agent 上下文；
+- Knowledge SDK 负责知识资源最终 ACL；
+- OpenBot 负责企业数据源执行权限；
+- 跨系统引用必须实时水合源权限；
+- 身份缺失、租户不一致、权限上下文不完整默认拒绝。
+
+## 7.4 知识治理
+
+治理内容：
+
+- 资料归属；
+- 分类质量；
+- 版本冲突；
+- 重复资产；
+- 语义映射；
+- 标准冲突；
+- 过期知识；
+- 敏感信息；
+- 访问异常；
+- 未验证关系；
+- 知识缺口。
+
+AI 提出候选，规则验证，专家审核关键争议。
+
+---
+
+# 第八部分：OpenBot 产品工作区设计
+
+OpenBot 建议形成以下工作区。
+
+## 8.1 Enterprise Knowledge Builder
+
+企业知识建设向导。
+
+负责：
+
+- 企业初始化；
+- 业务领域识别；
+- 信息源盘点；
+- 建设路线推荐；
+- 知识建设进度。
+
+## 8.2 Knowledge Connect Center
+
+企业信息接入中心。
+
+负责：
+
+- 系统连接；
+- 文件接入；
+- 数据库接入；
+- 协作系统接入；
+- 同步管理；
+- 连接器权限。
+
+## 8.3 Knowledge Library
+
+企业知识资料管理。
+
+提供：
+
+- 传统文件夹视图；
+- 文档视图；
+- 个人成果；
+- 团队成果；
+- 智能分类；
+- 业务对象关联视图；
+- 知识关系视图。
+
+同一资产在不同视图中共享同一 KnowledgeAsset ID，不复制文件，不形成双权威源。
+
+## 8.4 Knowledge Operations
+
+知识运营工作区。
+
+负责：
+
+- 知识生产进度；
+- 质量审核；
+- 语义纠错；
+- 版本治理；
+- 关系治理；
+- 过期知识；
+- 知识缺口；
+- 发布管理。
+
+## 8.5 Agent Knowledge
+
+Agent 知识配置。
+
+负责：
+
+- Agent Knowledge Profile；
+- 固定知识资源；
+- 自动发现范围；
+- 临时任务资源；
+- 资源申请；
+- 知识使用记录；
+- Evidence 查看；
+- 知识缺口反馈。
+
+## 8.6 Data & Semantic Integration
+
+企业数据与语义集成。
+
+负责：
+
+- 数据源管理；
+- Schema 发现；
+- 业务对象映射；
+- 语义配置；
+- 数据权限；
+- 数据查询治理；
+- 指标使用。
+
+其中，OpenBot 继续复用现有 Data Connector、Credential Vault、Data Capability 和 Data Gateway，不建设第二套。
+
+---
+
+# 第九部分：核心数据流和业务流程
+
+## 9.1 文档接入流程
+
+```text
+User Upload
+   |
+OpenBot Intake Workspace
+   |
+Knowledge SDK Intake API
+   |
+Raw Asset Persistence
+   |
+SourceRecord Registration
+   |
+Async Knowledge Production
+   |
+Semantic Understanding
+   |
+Classification / Dedup / Relationship
+   |
+Governance
+   |
+Publication
+   |
+Resource Registry
+   |
+Agent Discovery
+```
+
+## 9.2 ERP 接入流程
+
+```text
+ERP
+ |
+OpenBot Connector
+ |
+Schema / Resource Discovery
+ |
+Business Object Runtime
+ |
+OpenBot Data Gateway
+ |
+Knowledge SDK Semantic Mapping
+ |
+Knowledge Resource Registry
+ |
+Agent Knowledge Planner
+ |
+Authorized Query Execution
+ |
+Evidence Assembly
+```
+
+## 9.3 会议和聊天知识形成流程
+
+```text
+Chat / Meeting / Email
+ |
+OpenBot Collaboration Connector
+ |
+Source Registration
+ |
+Knowledge SDK Multimodal / Semantic Processing
+ |
+Topic / Event / Decision Candidate
+ |
+Ownership / Sensitivity / Permission Validation
+ |
+Human Confirmation
+ |
+Knowledge Publication
+ |
+Knowledge Association
+```
+
+## 9.4 Agent 成果归档流程
+
+```text
+Agent Output
+ |
+OpenBot Save / Archive
+ |
+Asset Identity
+ |
+Business Ownership
+ |
+Classification
+ |
+Permission Validation
+ |
+Space / KB Routing
+ |
+Knowledge SDK Publication
+```
+
+Agent 身份不等于成果所有权。
+
+归属不明的成果进入待整理状态，不得自动进入企业公共空间。
+
+---
+
+# 第十部分：企业知识体系实施方法
+
+企业不能一次性接入所有信息资源。
+
+建议采用逐步建设模式。
+
+## 10.1 阶段一：基础知识建设
+
+企业完成：
+
+- 组织初始化；
+- Space 和 KB 建设；
+- 制度文档接入；
+- 关键业务资料上传；
+- 初步知识分类。
+
+平台形成：
+
+- 基础知识资产；
+- 文档解析和检索；
+- 基础 ACL；
+- Evidence 引用；
+- 基础 Agent 知识服务。
+
+## 10.2 阶段二：企业系统接入
+
+企业接入：
+
+- ERP；
+- CRM；
+- OA；
+- 数据库；
+- 文件系统。
+
+平台形成：
+
+- 企业数据资源目录；
+- Schema 目录；
+- 业务对象识别；
+- 物理字段映射；
+- 受控数据查询。
+
+## 10.3 阶段三：协作知识接入
+
+企业接入：
+
+- 聊天；
+- 会议；
+- 邮件；
+- 任务；
+- 项目记录。
+
+平台形成：
+
+- 业务事件；
+- 决策记录；
+- 行动项；
+- 项目经验；
+- 协作知识资产。
+
+## 10.4 阶段四：企业语义与知识关系
+
+平台逐步形成：
+
+- 业务对象类型；
+- 业务实体；
+- 标准术语；
+- 属性映射；
+- 关系；
+- 指标；
+- 业务规则；
+- 知识图谱。
+
+## 10.5 阶段五：Agent 全域知识消费
+
+Agent 能够：
+
+- 理解任务；
+- 发现业务资源；
+- 过滤权限；
+- 规划检索；
+- 调用结构化数据；
+- 检索文档知识；
+- 组合 Evidence；
+- 输出业务分析。
+
+## 10.6 阶段六：持续知识运营
+
+平台持续：
+
+- 增量同步；
+- 版本更新；
+- 质量检查；
+- 知识冲突识别；
+- 权限撤销；
+- 资源过期；
+- 知识缺口发现；
+- 领域包升级。
+
+---
+
+# 第十一部分：双团队开发任务分工
+
+## 11.1 OpenBot 团队
+
+### OB-01 Enterprise Knowledge Builder
+
+建设企业初始化、知识建设向导和进度工作台。
+
+交付：
+
+- 企业初始化流程；
+- 业务领域配置；
+- 知识建设任务；
+- 建设进度；
+- 推荐接入资源。
+
+### OB-02 Enterprise Knowledge Connect Center
+
+完善现有 Connector 管理。
+
+交付：
+
+- 连接器目录；
+- 接入向导；
+- 连接测试；
+- 初始同步；
+- 增量同步；
+- 失败恢复；
+- 同步审计。
+
+优先复用现有企业数据连接器和凭证管理。
+
+### OB-03 Knowledge Intake Workspace
+
+建设员工上传和资料提交入口。
+
+交付：
+
+- 文件上传；
+- 批量导入；
+- 文件夹导入；
+- 会议纪要提交；
+- Agent 成果归档；
+- Intake 状态展示。
+
+### OB-04 Connector Sync & Event Integration
+
+建设统一事件和同步机制。
+
+交付：
+
+- Sync Job；
+- Connector Event；
+- Source Change Event；
+- 删除与撤权事件；
+- Retry；
+- Idempotency；
+- Outbox。
+
+### OB-05 Business Object Runtime
+
+基于现有 Semantic Object Catalog 和 Agent Data Planner 迭代。
+
+交付：
+
+- Object Identity；
+- Source Binding；
+- Property Binding；
+- Cross-system Identity Resolution；
+- Business Object Query Planning；
+- Business Context Plan。
+
+不得复制 Knowledge SDK 的 Ontology 权威定义。
+
+### OB-06 Enterprise Knowledge Operations UI
+
+建设知识运营工作区。
+
+交付：
+
+- 生产进度；
+- 分类审核；
+- 版本关系；
+- 语义纠错；
+- 知识关联；
+- 发布审核；
+- 知识质量；
+- 知识缺口。
+
+### OB-07 Agent Knowledge Integration
+
+建设 Agent 与 SDK 资源发现的适配层。
+
+交付：
+
+- Agent Knowledge Profile；
+- Resource Discovery Adapter；
+- Retrieval Plan Adapter；
+- Knowledge Evidence Adapter；
+- Agent Knowledge Usage Trace。
+
+### OB-08 Data Execution & Metric Adapter
+
+复用现有 Data Gateway 和 Capability Runtime。
+
+确认并补齐：
+
+- 结构化数据执行；
+- 受限指标计算；
+- Query Trace；
+- Data Evidence Attestation；
+- 撤权验证。
+
+如果当前没有完整确定性计算执行器，应单独立项，不得假设已有能力已经覆盖。
+
+## 11.2 Knowledge SDK 团队
+
+### KS-01 Knowledge Intake & Production
+
+建设：
+
+- Intake API；
+- IntakeJob；
+- KnowledgeProductionJob；
+- ProductionStage；
+- PipelineVersion；
+- PublicationRecord；
+- Retry / Checkpoint / DLQ。
+
+### KS-02 Multimodal Knowledge Understanding
+
+建设统一解析 Adapter 和结构化理解能力。
+
+覆盖：
+
+- 文档；
+- 表格；
+- 图片；
+- 音视频；
+- 结构化数据；
+- 工程资料。
+
+### KS-03 Knowledge Identity & Deduplication
+
+建设资产身份、指纹、重复和版本识别。
+
+### KS-04 Enterprise Semantic Foundation
+
+建设通用语义基础。
+
+包括：
+
+- Entity；
+- Concept；
+- Object Type；
+- Attribute；
+- Relationship；
+- Event；
+- Measurement；
+- Rule；
+- Evidence。
+
+### KS-05 Domain Knowledge Pack Registry
+
+建设领域知识包注册、依赖、版本、升级和兼容管理。
+
+### KS-06 Terminology & Semantic Mapping
+
+建设标准术语、同义词、标准映射和企业扩展。
+
+### KS-07 Knowledge Relationship & Graph
+
+建设跨文档、业务对象、事件和领域概念的知识关系。
+
+### KS-08 Knowledge Resource Registry & Discovery
+
+建设统一资源目录、资源发现和检索计划。
+
+### KS-09 Evidence & Provenance
+
+建设多类型 Evidence、来源、完整性、验证状态和撤权关联。
+
+### KS-10 Knowledge Governance & Evolution
+
+建设知识质量、标准冲突、知识生命周期和语义影响分析。
+
+### KS-11 Knowledge Core Integration
+
+保证新能力与现有 Knowledge Core、ACL、版本和检索能力兼容。
+
+不得破坏现有核心契约。
+
+## 11.3 双团队共同任务
+
+### INT-01 统一业务语义契约
+
+定义：
+
+- Object Type；
+- Property；
+- Relationship；
+- Source Binding；
+- Object Identity Reference；
+- Semantic Mapping；
+- Business Context。
+
+### INT-02 统一身份与权限契约
+
+定义：
+
+- User；
+- Tenant；
+- Agent；
+- Resource；
+- Purpose；
+- Policy Generation；
+- Access Decision。
+
+### INT-03 统一 Intake 与事件契约
+
+定义：
+
+- Intake Event；
+- Source Change Event；
+- Asset Publication Event；
+- Revocation Event；
+- Knowledge Update Event。
+
+### INT-04 统一 Evidence 契约
+
+定义：
+
+- Document Evidence；
+- Data Evidence；
+- Calculation Evidence；
+- Semantic Evidence；
+- Joint Evidence。
+
+### INT-05 统一 Trace
+
+每次跨系统知识消费记录：
+
+- Task ID；
+- Agent ID；
+- User ID；
+- Resource IDs；
+- Policy Decision；
+- Retrieval Plan；
+- Query Trace；
+- Evidence IDs；
+- Result Status；
+- Latency；
+- Failure Reason。
+
+---
+
+# 第十二部分：技术实施阶段和优先级
+
+## 阶段 0：架构基线和契约准备
+
+目标：不破坏现有系统，先把权威边界和跨仓契约明确。
+
+工作：
+
+1. 固定两个仓库 commit SHA；
+2. 代码现状逐项盘点；
+3. 识别已有能力与重复建设风险；
+4. 明确所有权威写主；
+5. 完成 SemanticStore ADR；
+6. 完成 Evidence ADR；
+7. 完成 Resource Registry 契约；
+8. 完成跨仓 Golden Vectors；
+9. 明确版本兼容策略。
+
+验收：
+
+- 关键契约评审通过；
+- 无双写对象；
+- 现有冻结基线得到保护；
+- 两个团队可以独立开发。
+
+## 阶段 1：最小企业知识建设闭环
+
+目标：企业可以创建知识体系、上传资料并形成可消费知识。
+
+工作：
+
+- Knowledge Builder 初版；
+- Intake Workspace；
+- SDK Intake API；
+- 异步生产；
+- 文档解析；
+- 基础分类；
+- Asset Identity；
+- Publication；
+- 基础 Resource Registry；
+- Evidence。
+
+验收：
+
+企业上传一批真实脱敏文档后，可以看到生产进度、资产结果、来源证据，并让 Agent 在授权范围内检索使用。
+
+## 阶段 2：企业信息系统连接
+
+目标：从文档知识库升级到企业信息资源平台。
+
+工作：
+
+- Connector 接入；
+- Schema Discovery；
+- Data Resource Registry；
+- Business Object Runtime；
+- Semantic Mapping；
+- Virtual Query；
+- Data Evidence。
+
+验收：
+
+完成至少一个 ERP 或 CRM 的受控接入，并能够将业务对象和文档知识关联。
+
+## 阶段 3：企业协作知识形成
+
+目标：把组织协作过程中的知识纳入治理体系。
+
+工作：
+
+- 聊天接入；
+- 邮件接入；
+- 会议接入；
+- 决策提取；
+- 行动项提取；
+- 项目经验；
+- 知识确认；
+- 关系关联。
+
+验收：
+
+从授权会议和项目记录中形成可追溯的事件、决策和行动知识，未经确认的内容不自动发布为权威知识。
+
+## 阶段 4：企业语义和资源发现
+
+目标：Agent 可以理解企业业务关系并主动发现相关知识资源。
+
+工作：
+
+- Enterprise Semantic Foundation；
+- Ontology；
+- Terminology；
+- Domain Pack；
+- Knowledge Graph；
+- Resource Discovery；
+- Retrieval Routing；
+- Semantic Impact Analysis。
+
+验收：
+
+Agent 可以根据业务任务发现多个有权资源，并组合文档知识、结构化数据和业务关系。
+
+## 阶段 5：全域知识运营和持续优化
+
+目标：形成长期可运营的企业知识基础设施。
+
+工作：
+
+- Knowledge Quality Evaluation；
+- Knowledge Gap Discovery；
+- Freshness Management；
+- Semantic Governance；
+- Domain Pack Lifecycle；
+- AI Optimization Integration；
+- CogniWeave Knowledge Projection。
+
+验收：
+
+平台能持续发现过期知识、资源缺口、映射冲突和知识质量问题，并形成可治理的任务闭环。
+
+---
+
+# 第十三部分：首个端到端企业样板
+
+建议采用 Customer 360 作为首个综合验证场景。
+
+## 13.1 接入信息来源
+
+- CRM：客户、联系人、商机；
+- ERP：订单、发票、回款；
+- OA：合同审批；
+- 文档系统：合同、报价、方案；
+- 会议：客户需求、项目决策；
+- Agent：客户分析和项目报告。
+
+## 13.2 建立业务语义
+
+核心对象：
+
+- Customer；
+- Contact；
+- Opportunity；
+- Contract；
+- SalesOrder；
+- Invoice；
+- Payment；
+- Receivable；
+- Product；
+- Project；
+- Meeting；
+- KnowledgeAsset。
+
+核心关系：
+
+- Customer HAS Contact；
+- Customer HAS Opportunity；
+- Customer SIGNS Contract；
+- Contract GOVERNS SalesOrder；
+- SalesOrder GENERATES Invoice；
+- Invoice SETTLED_BY Payment；
+- Customer PARTICIPATES_IN Project；
+- Project HAS Meeting；
+- Meeting PRODUCES Decision；
+- KnowledgeAsset SUPPORTS BusinessObject。
+
+关系必须记录来源、置信状态、有效时间和审核状态。
+
+## 13.3 Agent 验证任务
+
+Agent 应能回答：
+
+1. 客户当前合作状态如何？
+2. 是否存在未履约订单？
+3. 是否存在未回款发票？
+4. 合同有哪些关键限制？
+5. 最近会议有哪些尚未解决事项？
+6. 哪些问题需要客户经理跟进？
+7. 结论分别来自哪些业务系统和文档？
+
+## 13.4 验收指标
+
+| 指标 | 验收方式 |
+|---|---|
+| Object Identity | 固定数据集上的 Precision、Recall、错误合并率 |
+| Source Mapping | 权威字段映射准确率 |
+| Knowledge Association | 人工标注集 Precision / Recall |
+| Resource Discovery | 授权资源召回率 |
+| Permission Security | 未授权访问成功数为 0 |
+| Evidence Coverage | 结论可追溯至来源和版本 |
+| Calculation Correctness | 对已确认指标口径和 Golden Dataset 逐项比对 |
+| Revocation | 撤权后失效资源不能被新请求消费 |
+| Reliability | 故障、重试、恢复、超时和部分失败测试 |
+
+权限违规和未授权资源泄漏为硬性阻断项。
+
+不能用没有明确测试边界的“所有业务指标 100% 准确”作为验收条款。
+
+---
+
+# 第十四部分：非功能要求与架构红线
+
+## 14.1 异步生产
+
+知识生产必须支持：
+
+- Durable Queue；
+- Idempotency；
+- Checkpoint；
+- Retry；
+- DLQ；
+- Outbox；
+- Pipeline Version；
+- Job Observability。
+
+不得将 Agent Session Queue 直接等同于知识生产任务队列。
+
+## 14.2 安全和权限
+
+- 用户身份采用稳定 user_id；
+- 邮箱不得作为永久身份主键；
+- User 与 Agent 权限取交集；
+- 身份上下文不完整默认拒绝；
+- 外部引用撤权 Fail-Closed；
+- 资源发现不得泄漏未授权资源；
+- 缓存不得绕过实时权限；
+- 生产和测试数据严格隔离。
+
+## 14.3 知识可信度
+
+必须区分：
+
+- Source Fact；
+- Extracted Fact；
+- Inferred Fact；
+- Validated Fact；
+- Expert Confirmed Fact；
+- Disputed Fact。
+
+推断结果不得自动覆盖权威事实。
+
+## 14.4 存储和数据权威
+
+- 一个权威对象只能有一个写主；
+- 去重不合并来源和权限；
+- 跨 Space 引用不改变资产所有权；
+- 跨 Tenant 不得绕过隔离；
+- Virtual Resource 不一定需要成为 KnowledgeAsset；
+- 受控物化数据必须进入正式资产和血缘管理；
+- 不以 SDK 副本取代源系统权威数据。
+
+## 14.5 当前基线保护
+
+本方案不授权：
+
+- Schema v7 生产 DDL；
+- Schema v8/v9；
+- `/v2/spaces` 语义修改；
+- 生产数据迁移；
+- 生产切流；
+- 删除旧表、索引、RPC 或迁移记录；
+- 将未验收测试宣称为已通过。
+
+所有破坏性变更必须单独 ADR、PRE 补证、书面审批和回滚方案。
+
+---
+
+# 第十五部分：最终产品定义与战略结论
+
+## 15.1 OpenBot 的最终定位
+
+OpenBot 是：
+
+**Enterprise AI & Knowledge Workspace**
+
+让企业员工、管理员和 Agent 通过统一入口连接企业信息、建设知识体系、运营知识资产并完成业务任务。
+
+OpenBot 不只是 Agent 聊天平台，也不只是模型和工具运行平台，而是企业知识建设和 Agent 应用的主要交互入口。
+
+## 15.2 Knowledge SDK 的最终定位
+
+Knowledge SDK 是：
+
+**Enterprise Knowledge Infrastructure**
+
+让企业信息资源被持续接入、理解、组织、关联、治理、授权和提供给 Agent 使用。
+
+它不是传统 RAG 服务，而是企业知识资产、语义、关系、Evidence 和资源发现的权威基础设施。
+
+## 15.3 AI Optimization 与 CogniWeave
+
+AI Optimization：
+
+复用 AOR 作为核心执行优化技术，扩展跨系统评测、Trace、实验、策略治理和反馈学习。
+
+CogniWeave：
+
+保留 Agent Cognitive Memory 权威写主，通过受控 Memory-to-Knowledge Promotion 与 Knowledge SDK 集成。
+
+两者不重复建设 Knowledge Core。
+
+## 15.4 最终愿景
+
+企业不需要先建立一个完美的知识库，也不需要先把所有资料整理好。
+
+企业只需要逐步连接已有系统、提交资料、确认业务定义和治理规则。
+
+平台就能够持续完成：
+
+```text
+Enterprise Information
+        |
+        v
+Information Acquisition
+        |
+        v
+Knowledge Understanding
+        |
+        v
+Knowledge Formation
+        |
+        v
+Enterprise Semantic Integration
+        |
+        v
+Knowledge Governance
+        |
+        v
+Knowledge Resource Discovery
+        |
+        v
+Agent Knowledge Consumption
+        |
+        v
+Knowledge Feedback & Evolution
+        |
+        +--------------------+
+                             |
+                     Continuous Formation
+```
+
+**最终目标是让 OpenBot 成为企业建设和使用 AI 的统一工作入口，让 Knowledge SDK 成为企业知识体系的基础设施，使企业分散的信息资源持续转化为有来源、有语义、有关系、有权限、有证据、可演进的企业知识。**
+
+这就是 Enterprise Knowledge Builder 与 Enterprise Knowledge Formation 的统一建设目标。

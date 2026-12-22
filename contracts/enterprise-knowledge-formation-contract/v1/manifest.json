@@ -1,0 +1,35 @@
+{
+  "algorithm": "sha256",
+  "baseline_pins": {
+    "knowledge_sdk_commit": "f8c41088afc0bcba7a31a302cd1ae7eb68a9526f",
+    "openbot_vp_commit": "e3974e0ba6f820b1a58f2591381cc8c6b614e09d"
+  },
+  "contract_package": "enterprise-knowledge-formation-contract/v1",
+  "file_count": 6,
+  "files": [
+    {
+      "path": "golden_vectors/vectors.json",
+      "sha256": "ff71c5f62ab68d719c385f058e1ef79e00ac3df3fa9bfef59e4d01ecff8010af"
+    },
+    {
+      "path": "python_dto/models.py",
+      "sha256": "e31b39ad46ad255f067ffcdaafe3159f0cb20620db3fd3c4fb92ade61fbc9072"
+    },
+    {
+      "path": "schemas/ekf-contracts.schema.json",
+      "sha256": "febef15fcef473305a271e643fbf74ce500d23b286a1b47d1efd82528d465c30"
+    },
+    {
+      "path": "ts_dto/index.ts",
+      "sha256": "1759066c0e4b4e03aca8a55d560ece1a3a9a620e7ac14e1ac3eac8c99d483b5f"
+    },
+    {
+      "path": "validate.py",
+      "sha256": "910150676a614a0681e4d77451139711669840599bbf60acbc4144faf9e0ff9e"
+    },
+    {
+      "path": "version_matrix.json",
+      "sha256": "6b463033d8caa2b99f829561fda6d440c516a818d024cb648704efc6af7c06fe"
+    }
+  ]
+}

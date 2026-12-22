@@ -1,0 +1,26 @@
+{
+  "version_governance_policy": "five_dimension_version_map_v1",
+  "dimensions": {
+    "python_package_version": "1.2.0",
+    "core_http_protocol": {
+      "v1": "active_compat",
+      "v2_spaces": "frozen_20_routes",
+      "v3_draft": "unmounted_in_production"
+    },
+    "cross_repo_contracts": {
+      "v21_reuse_v1": "frozen_51_vectors",
+      "enterprise_knowledge_formation_contract_v1": "stage0_frozen_10_schemas"
+    },
+    "storage_schemas": {
+      "core_schema_version": 6,
+      "core_v7_prod_migration_authorized": false,
+      "sidecar_schema_version": 1
+    },
+    "ui_and_docs_baseline": {
+      "workbench_ui": "v1.1",
+      "master_plan": "EKB-EKF-MASTER-PLAN-V3.1",
+      "knowledge_sdk_commit": "f8c41088afc0bcba7a31a302cd1ae7eb68a9526f",
+      "openbot_vp_commit": "e3974e0ba6f820b1a58f2591381cc8c6b614e09d"
+    }
+  }
+}

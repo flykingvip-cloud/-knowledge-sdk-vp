@@ -1,0 +1,337 @@
+{
+  "contract_package": "enterprise-knowledge-formation-contract/v1",
+  "vectors": [
+    {
+      "id": "ekf_pos_resource_mode_c_sink_a",
+      "schema": "EnterpriseKnowledgeResource",
+      "expect": "accept",
+      "payload": {
+        "resource_id": "res_syn_cust_abc",
+        "tenant_id": "tenant_syn_001",
+        "resource_type": "materialized_snapshot",
+        "resource_origin": "openbot_enterprise_data",
+        "authority_owner": "openbot",
+        "title": "SYN Customer ABC Profile",
+        "semantic_type_id": "sem_customer",
+        "source_system_id": "src_yonyou_syn_01",
+        "source_object_id": "proj_partner_summary",
+        "source_record_id": "obj_partner_001",
+        "source_version": "v12",
+        "projection_version": "1",
+        "materialization_sink": "sink_a_sdk_ikc",
+        "freshness_descriptor": {
+          "freshness_model": "materialized_sla_event",
+          "freshness_status": "fresh",
+          "observed_at": "2026-12-22T04:00:00Z",
+          "freshness_sla_minutes": 60
+        },
+        "access_policy_ref": "pol_dept_sales_01",
+        "lifecycle_status": "active",
+        "usage_purposes": ["agent_rag"],
+        "policy_generation": 3,
+        "tombstone": false
+      }
+    },
+    {
+      "id": "ekf_pos_resource_mode_c_sink_b_pointer",
+      "schema": "EnterpriseKnowledgeResource",
+      "expect": "accept",
+      "payload": {
+        "resource_id": "res_syn_sales_orders",
+        "tenant_id": "tenant_syn_001",
+        "resource_type": "materialized_snapshot",
+        "resource_origin": "openbot_enterprise_data",
+        "authority_owner": "openbot",
+        "semantic_type_id": "sem_sales_order",
+        "source_system_id": "src_yonyou_syn_01",
+        "materialization_sink": "sink_b_openbot_pointer",
+        "capability_ref": {
+          "capability_id": "cap_syn_sales_delivery",
+          "mode": "C",
+          "query_kind": "snapshot_read",
+          "credential_handle": "svc:tenant_syn_001_erp",
+          "source_system_id": "src_yonyou_syn_01"
+        },
+        "freshness_descriptor": {
+          "freshness_model": "materialized_sla_event",
+          "freshness_status": "fresh",
+          "observed_at": "2026-12-22T04:00:00Z",
+          "freshness_sla_minutes": 30
+        },
+        "access_policy_ref": "pol_seat_grant_sales",
+        "lifecycle_status": "active",
+        "usage_purposes": ["agent_rag"],
+        "policy_generation": 3,
+        "tombstone": false
+      }
+    },
+    {
+      "id": "ekf_neg_resource_forbidden_connection_string",
+      "schema": "EnterpriseKnowledgeResource",
+      "expect": "reject",
+      "code": "FORBIDDEN_FIELD_DETECTED",
+      "payload": {
+        "resource_id": "res_bad_conn",
+        "tenant_id": "tenant_syn_001",
+        "resource_type": "virtual_resource",
+        "resource_origin": "openbot_enterprise_data",
+        "authority_owner": "openbot",
+        "connection_string": "postgres://user:pass@host/db",
+        "freshness_descriptor": {
+          "freshness_model": "realtime_transaction",
+          "freshness_status": "live_query",
+          "observed_at": "2026-12-22T04:00:00Z"
+        },
+        "access_policy_ref": "pol_01",
+        "lifecycle_status": "active",
+        "usage_purposes": ["agent_rag"]
+      }
+    },
+    {
+      "id": "ekf_pos_object_ref",
+      "schema": "EnterpriseObjectReference",
+      "expect": "accept",
+      "payload": {
+        "object_ref_id": "oref_syn_001",
+        "tenant_id": "tenant_syn_001",
+        "semantic_type_id": "sem_customer",
+        "canonical_object_id": "cust_abc_mfg",
+        "display_label": "ABC Manufacturing Co.",
+        "source_system_id": "src_yonyou_syn_01",
+        "source_record_id": "partner_9001",
+        "authority_owner": "openbot",
+        "match_confidence": 0.96
+      }
+    },
+    {
+      "id": "ekf_pos_projection_manifest",
+      "schema": "KnowledgeProjectionManifest",
+      "expect": "accept",
+      "payload": {
+        "manifest_id": "pm_syn_001",
+        "tenant_id": "tenant_syn_001",
+        "projection_id": "proj_yonyou_partner",
+        "projection_key": "yonyou.partner.summary",
+        "object_id": "feed_001",
+        "semantic_type_id": "sem_customer",
+        "sink_mode": "sink_a_sdk_ikc",
+        "source_system_id": "src_yonyou_syn_01",
+        "source_actions": ["erp-yonyou-tplus.queryPartner@1.0"],
+        "publication": "complete",
+        "sar_verification": "not_applicable",
+        "masking_receipt": "mask_rcpt_20261222_01",
+        "masked_fields": ["tax_id", "bank_account"],
+        "scope_applied": "DEPT_SALES",
+        "policy_generation": 4,
+        "freshness_sla_minutes": 60,
+        "generated_at": "2026-12-22T04:00:00Z",
+        "tombstone": false,
+        "usage_purposes": ["agent_rag"]
+      }
+    },
+    {
+      "id": "ekf_neg_projection_manifest_leaks_open_token",
+      "schema": "KnowledgeProjectionManifest",
+      "expect": "reject",
+      "code": "FORBIDDEN_FIELD_DETECTED",
+      "payload": {
+        "manifest_id": "pm_bad_001",
+        "tenant_id": "tenant_syn_001",
+        "projection_id": "proj_bad",
+        "projection_key": "bad.key",
+        "object_id": "feed_bad",
+        "semantic_type_id": "sem_customer",
+        "sink_mode": "sink_a_sdk_ikc",
+        "source_system_id": "src_yonyou_syn_01",
+        "source_actions": ["erp-yonyou-tplus.queryPartner@1.0"],
+        "publication": "complete",
+        "masking_receipt": "mask_01",
+        "openToken": "secret-token-value",
+        "policy_generation": 1,
+        "generated_at": "2026-12-22T04:00:00Z",
+        "tombstone": false,
+        "usage_purposes": ["agent_rag"]
+      }
+    },
+    {
+      "id": "ekf_pos_semantic_object_type",
+      "schema": "SemanticObjectType",
+      "expect": "accept",
+      "payload": {
+        "semantic_type_id": "sem_customer",
+        "tenant_id": "tenant_syn_001",
+        "name": "Customer",
+        "display_name": "企业客户",
+        "version": 1,
+        "authority_owner": "knowledge_sdk",
+        "properties": [
+          { "key": "customer_code", "value_type": "string", "required": true, "sensitivity": "internal" },
+          { "key": "credit_limit", "value_type": "number", "required": false, "sensitivity": "confidential" }
+        ],
+        "allowed_relations": ["HAS_CONTRACT", "PLACED"],
+        "lifecycle_status": "approved"
+      }
+    },
+    {
+      "id": "ekf_neg_semantic_object_type_wrong_owner",
+      "schema": "SemanticObjectType",
+      "expect": "reject",
+      "code": "VALIDATION_ERROR",
+      "payload": {
+        "semantic_type_id": "sem_customer",
+        "tenant_id": "tenant_syn_001",
+        "name": "Customer",
+        "version": 1,
+        "authority_owner": "openbot",
+        "properties": [
+          { "key": "customer_code", "value_type": "string", "required": true }
+        ],
+        "lifecycle_status": "approved"
+      }
+    },
+    {
+      "id": "ekf_pos_runtime_binding",
+      "schema": "SemanticRuntimeBinding",
+      "expect": "accept",
+      "payload": {
+        "binding_id": "bind_syn_001",
+        "tenant_id": "tenant_syn_001",
+        "semantic_type_id": "sem_customer",
+        "semantic_type_version": 1,
+        "source_system_id": "src_yonyou_syn_01",
+        "authority_owner": "openbot",
+        "attribute_bindings": [
+          { "semantic_property": "customer_code", "logical_field_ref": "partner.Code", "authority_priority": 1 }
+        ],
+        "lifecycle_status": "active"
+      }
+    },
+    {
+      "id": "ekf_pos_knowledge_relation",
+      "schema": "KnowledgeRelation",
+      "expect": "accept",
+      "payload": {
+        "relation_id": "rel_syn_001",
+        "tenant_id": "tenant_syn_001",
+        "from_resource_id": "res_syn_cust_abc",
+        "to_resource_id": "res_syn_contract_01",
+        "relation_type": "HAS_CONTRACT",
+        "trust_tier": "validated_fact",
+        "confidence": 0.99,
+        "source_system_id": "knowledge_sdk",
+        "evidence_ref": "ev_syn_001",
+        "access_policy_ref": "pol_contract_01",
+        "lifecycle_status": "active"
+      }
+    },
+    {
+      "id": "ekf_pos_evidence_deterministic_calc_masked",
+      "schema": "EvidenceEnvelope",
+      "expect": "accept",
+      "payload": {
+        "evidence_id": "ev_calc_001",
+        "evidence_schema_version": "ekf-evidence-v1",
+        "evidence_type": "deterministic_calculation",
+        "provenance_kind": "joint_authority",
+        "tenant_id": "tenant_syn_001",
+        "issuer": "openbot",
+        "issued_at": "2026-12-22T04:00:00Z",
+        "expires_at": "2026-12-22T05:00:00Z",
+        "attestation_id": "att_calc_001",
+        "source_generation": 5,
+        "integrity_hash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+        "permission_context_ref": "perm_ctx_001",
+        "verification_endpoint": "internal://openbot/attestations/verify/att_calc_001",
+        "revocation_status": "active",
+        "calculation_summary": {
+          "result_ref": "calc_res_001",
+          "masked_value_summary": "CNY 1.2M (band)",
+          "result_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "unit": "CNY",
+          "classification": "confidential",
+          "metric_ref": "metric_annual_sales",
+          "formula_version": 2,
+          "input_evidence_ids": ["ev_erp_orders_01"]
+        }
+      }
+    },
+    {
+      "id": "ekf_neg_evidence_plaintext_computed_value_forbidden",
+      "schema": "EvidenceEnvelope",
+      "expect": "reject",
+      "code": "FORBIDDEN_FIELD_DETECTED",
+      "payload": {
+        "evidence_id": "ev_calc_bad",
+        "evidence_schema_version": "ekf-evidence-v1",
+        "evidence_type": "deterministic_calculation",
+        "provenance_kind": "joint_authority",
+        "tenant_id": "tenant_syn_001",
+        "issuer": "openbot",
+        "issued_at": "2026-12-22T04:00:00Z",
+        "expires_at": "2026-12-22T05:00:00Z",
+        "attestation_id": "att_calc_bad",
+        "source_generation": 5,
+        "integrity_hash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+        "permission_context_ref": "perm_ctx_001",
+        "revocation_status": "active",
+        "computed_value": 1284500.00
+      }
+    },
+    {
+      "id": "ekf_pos_discovery_request",
+      "schema": "KnowledgeResourceDiscoveryRequest",
+      "expect": "accept",
+      "payload": {
+        "request_id": "req_disc_001",
+        "access_context": {
+          "tenant_id": "tenant_syn_001",
+          "issuer": "https://idp.syn.local",
+          "subject_id": "usr_alice",
+          "actor_type": "human",
+          "agent_id": "agent_sales_01",
+          "policy_generation": 4,
+          "purpose": "agent_rag",
+          "view_mode": "agent"
+        },
+        "query": "ABC Manufacturing contract payment risk",
+        "limit": 10
+      }
+    },
+    {
+      "id": "ekf_neg_discovery_response_side_channel_forbidden",
+      "schema": "KnowledgeResourceDiscoveryResponse",
+      "expect": "reject",
+      "code": "FORBIDDEN_FIELD_DETECTED",
+      "payload": {
+        "request_id": "req_disc_002",
+        "view_mode": "agent",
+        "resources": [],
+        "redacted_unauthorized_count": 3
+      }
+    },
+    {
+      "id": "ekf_neg_discovery_response_audit_excluded_in_agent_view",
+      "schema": "KnowledgeResourceDiscoveryResponse",
+      "expect": "reject",
+      "code": "SIDE_CHANNEL_VIOLATION",
+      "payload": {
+        "request_id": "req_disc_003",
+        "view_mode": "agent",
+        "resources": [],
+        "audit_excluded": [
+          { "resource_id": "res_secret_01", "reason_code": "ACL_DENIED" }
+        ]
+      }
+    },
+    {
+      "id": "ekf_pos_discovery_response_agent_empty_clean",
+      "schema": "KnowledgeResourceDiscoveryResponse",
+      "expect": "accept",
+      "payload": {
+        "request_id": "req_disc_004",
+        "view_mode": "agent",
+        "resources": []
+      }
+    }
+  ]
+}

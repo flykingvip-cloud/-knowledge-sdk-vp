@@ -1,0 +1,546 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://knowledge-sdk.internal/contracts/enterprise-knowledge-formation-contract/v1/ekf-contracts.schema.json",
+  "title": "Enterprise Knowledge Formation Cross-Repo Contract v1",
+  "description": "Frozen cross-repo schemas shared between knowledge-sdk (L3) and openbot-vp (L4).",
+  "$defs": {
+    "NonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "IsoTimestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "UsagePurpose": {
+      "type": "string",
+      "enum": ["agent_rag", "governance_audit", "model_training"]
+    },
+    "TrustTier": {
+      "type": "string",
+      "enum": [
+        "source_fact",
+        "extracted_fact",
+        "inferred_fact",
+        "validated_fact",
+        "expert_confirmed_fact",
+        "disputed_fact"
+      ]
+    },
+    "DataCapabilityRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capability_id", "mode", "query_kind", "credential_handle"],
+      "properties": {
+        "capability_id": { "$ref": "#/$defs/NonEmptyString" },
+        "mode": { "type": "string", "enum": ["A", "B", "C"] },
+        "query_kind": {
+          "type": "string",
+          "enum": ["structured_select", "object_get", "snapshot_read", "metric_execute"]
+        },
+        "credential_handle": {
+          "type": "string",
+          "pattern": "^(deleg|svc|slot):[A-Za-z0-9_.:-]+$"
+        },
+        "source_system_id": { "$ref": "#/$defs/NonEmptyString" },
+        "requires_live_approval": { "type": "boolean" }
+      }
+    },
+    "KnowledgeFreshnessDescriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["freshness_model", "freshness_status", "observed_at"],
+      "properties": {
+        "freshness_model": {
+          "type": "string",
+          "enum": [
+            "document_effective_version",
+            "materialized_sla_event",
+            "realtime_transaction",
+            "metric_period_version",
+            "meeting_confirmation_state"
+          ]
+        },
+        "freshness_status": {
+          "type": "string",
+          "enum": ["fresh", "stale", "expired", "live_query", "revoked", "unknown"]
+        },
+        "observed_at": { "$ref": "#/$defs/IsoTimestamp" },
+        "effective_from": { "$ref": "#/$defs/IsoTimestamp" },
+        "valid_until": { "$ref": "#/$defs/IsoTimestamp" },
+        "freshness_sla_minutes": { "type": "integer", "minimum": 1 },
+        "source_version": { "$ref": "#/$defs/NonEmptyString" },
+        "period_key": { "$ref": "#/$defs/NonEmptyString" },
+        "calculation_version": { "$ref": "#/$defs/NonEmptyString" },
+        "confirmation_state": {
+          "type": "string",
+          "enum": ["unconfirmed", "confirmed", "superseded", "withdrawn"]
+        },
+        "realtime_required": { "type": "boolean" }
+      }
+    },
+    "EnterpriseKnowledgeResource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resource_id",
+        "tenant_id",
+        "resource_type",
+        "resource_origin",
+        "authority_owner",
+        "freshness_descriptor",
+        "access_policy_ref",
+        "lifecycle_status",
+        "usage_purposes"
+      ],
+      "properties": {
+        "resource_id": { "$ref": "#/$defs/NonEmptyString" },
+        "tenant_id": { "$ref": "#/$defs/NonEmptyString" },
+        "resource_type": {
+          "type": "string",
+          "enum": [
+            "document_asset",
+            "virtual_resource",
+            "materialized_snapshot",
+            "knowledge_derived_asset",
+            "business_metric",
+            "business_rule",
+            "meeting_record",
+            "collaboration_thread",
+            "engineering_drawing",
+            "tabular_dataset",
+            "domain_pack_artifact",
+            "memory_reference",
+            "semantic_object_view",
+            "external_reference"
+          ]
+        },
+        "resource_origin": {
+          "type": "string",
+          "enum": ["knowledge_sdk", "openbot_enterprise_data", "enterprise_data_platform", "cogniweave"]
+        },
+        "authority_owner": {
+          "type": "string",
+          "enum": ["knowledge_sdk", "openbot", "enterprise_data_platform", "cogniweave"]
+        },
+        "title": { "$ref": "#/$defs/NonEmptyString" },
+        "semantic_type_id": { "$ref": "#/$defs/NonEmptyString" },
+        "source_system_id": { "$ref": "#/$defs/NonEmptyString" },
+        "source_object_id": { "$ref": "#/$defs/NonEmptyString" },
+        "source_record_id": { "$ref": "#/$defs/NonEmptyString" },
+        "source_version": { "$ref": "#/$defs/NonEmptyString" },
+        "projection_version": { "$ref": "#/$defs/NonEmptyString" },
+        "materialization_sink": {
+          "type": "string",
+          "enum": ["none", "sink_a_sdk_ikc", "sink_b_openbot_pointer"]
+        },
+        "capability_ref": { "$ref": "#/$defs/DataCapabilityRef" },
+        "freshness_descriptor": { "$ref": "#/$defs/KnowledgeFreshnessDescriptor" },
+        "access_policy_ref": { "$ref": "#/$defs/NonEmptyString" },
+        "evidence_ref": { "$ref": "#/$defs/NonEmptyString" },
+        "lifecycle_status": {
+          "type": "string",
+          "enum": ["draft", "candidate", "active", "stale", "restricted", "archived", "revoked"]
+        },
+        "usage_purposes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/UsagePurpose" }
+        },
+        "policy_generation": { "type": "integer", "minimum": 1 },
+        "tombstone": { "type": "boolean" },
+        "space_id": { "$ref": "#/$defs/NonEmptyString" },
+        "core_doc_id": { "$ref": "#/$defs/NonEmptyString" },
+        "tags": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/NonEmptyString" }
+        }
+      }
+    },
+    "EnterpriseObjectReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "object_ref_id",
+        "tenant_id",
+        "semantic_type_id",
+        "canonical_object_id",
+        "source_system_id",
+        "source_record_id",
+        "authority_owner",
+        "match_confidence"
+      ],
+      "properties": {
+        "object_ref_id": { "$ref": "#/$defs/NonEmptyString" },
+        "tenant_id": { "$ref": "#/$defs/NonEmptyString" },
+        "semantic_type_id": { "$ref": "#/$defs/NonEmptyString" },
+        "canonical_object_id": { "$ref": "#/$defs/NonEmptyString" },
+        "display_label": { "$ref": "#/$defs/NonEmptyString" },
+        "source_system_id": { "$ref": "#/$defs/NonEmptyString" },
+        "source_record_id": { "$ref": "#/$defs/NonEmptyString" },
+        "source_version": { "$ref": "#/$defs/NonEmptyString" },
+        "authority_owner": { "type": "string", "enum": ["openbot", "enterprise_data_platform"] },
+        "match_confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "access_policy_ref": { "$ref": "#/$defs/NonEmptyString" },
+        "tombstone": { "type": "boolean" }
+      }
+    },
+    "KnowledgeProjectionManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifest_id",
+        "tenant_id",
+        "projection_id",
+        "projection_key",
+        "object_id",
+        "semantic_type_id",
+        "sink_mode",
+        "source_system_id",
+        "source_actions",
+        "publication",
+        "masking_receipt",
+        "policy_generation",
+        "generated_at",
+        "tombstone",
+        "usage_purposes"
+      ],
+      "properties": {
+        "manifest_id": { "$ref": "#/$defs/NonEmptyString" },
+        "tenant_id": { "$ref": "#/$defs/NonEmptyString" },
+        "projection_id": { "$ref": "#/$defs/NonEmptyString" },
+        "projection_key": { "$ref": "#/$defs/NonEmptyString" },
+        "object_id": { "$ref": "#/$defs/NonEmptyString" },
+        "semantic_type_id": { "$ref": "#/$defs/NonEmptyString" },
+        "title": { "$ref": "#/$defs/NonEmptyString" },
+        "sink_mode": {
+          "type": "string",
+          "enum": ["sink_a_sdk_ikc", "sink_b_openbot_pointer"]
+        },
+        "source_system_id": { "$ref": "#/$defs/NonEmptyString" },
+        "source_actions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/NonEmptyString" }
+        },
+        "publication": { "type": "string", "enum": ["complete", "partial"] },
+        "sar_verification": {
+          "type": "string",
+          "enum": ["passed", "unverified", "not_applicable"]
+        },
+        "account_binding_ref": { "$ref": "#/$defs/NonEmptyString" },
+        "masking_receipt": { "$ref": "#/$defs/NonEmptyString" },
+        "masked_fields": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/NonEmptyString" }
+        },
+        "scope_applied": { "$ref": "#/$defs/NonEmptyString" },
+        "policy_generation": { "type": "integer", "minimum": 1 },
+        "freshness_sla_minutes": { "type": "integer", "minimum": 1 },
+        "generated_at": { "$ref": "#/$defs/IsoTimestamp" },
+        "trace_refs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/NonEmptyString" }
+        },
+        "capability_ref": { "$ref": "#/$defs/DataCapabilityRef" },
+        "tombstone": { "type": "boolean" },
+        "usage_purposes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/UsagePurpose" }
+        }
+      }
+    },
+    "SemanticObjectType": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "semantic_type_id",
+        "tenant_id",
+        "name",
+        "version",
+        "authority_owner",
+        "properties",
+        "lifecycle_status"
+      ],
+      "properties": {
+        "semantic_type_id": { "$ref": "#/$defs/NonEmptyString" },
+        "tenant_id": { "$ref": "#/$defs/NonEmptyString" },
+        "name": { "$ref": "#/$defs/NonEmptyString" },
+        "display_name": { "$ref": "#/$defs/NonEmptyString" },
+        "version": { "type": "integer", "minimum": 1 },
+        "authority_owner": { "const": "knowledge_sdk" },
+        "description": { "type": "string", "maxLength": 2000 },
+        "properties": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "value_type", "required"],
+            "properties": {
+              "key": { "$ref": "#/$defs/NonEmptyString" },
+              "value_type": {
+                "type": "string",
+                "enum": ["string", "number", "integer", "boolean", "date", "timestamp", "enum", "reference"]
+              },
+              "required": { "type": "boolean" },
+              "sensitivity": {
+                "type": "string",
+                "enum": ["public", "internal", "confidential", "restricted"]
+              }
+            }
+          }
+        },
+        "allowed_relations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/NonEmptyString" }
+        },
+        "lifecycle_status": {
+          "type": "string",
+          "enum": ["draft", "approved", "deprecated"]
+        }
+      }
+    },
+    "SemanticRuntimeBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "binding_id",
+        "tenant_id",
+        "semantic_type_id",
+        "semantic_type_version",
+        "source_system_id",
+        "authority_owner",
+        "attribute_bindings",
+        "lifecycle_status"
+      ],
+      "properties": {
+        "binding_id": { "$ref": "#/$defs/NonEmptyString" },
+        "tenant_id": { "$ref": "#/$defs/NonEmptyString" },
+        "semantic_type_id": { "$ref": "#/$defs/NonEmptyString" },
+        "semantic_type_version": { "type": "integer", "minimum": 1 },
+        "source_system_id": { "$ref": "#/$defs/NonEmptyString" },
+        "authority_owner": { "const": "openbot" },
+        "capability_ref": { "$ref": "#/$defs/DataCapabilityRef" },
+        "attribute_bindings": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["semantic_property", "logical_field_ref", "authority_priority"],
+            "properties": {
+              "semantic_property": { "$ref": "#/$defs/NonEmptyString" },
+              "logical_field_ref": { "$ref": "#/$defs/NonEmptyString" },
+              "authority_priority": { "type": "integer", "minimum": 1 },
+              "masking_policy_ref": { "$ref": "#/$defs/NonEmptyString" }
+            }
+          }
+        },
+        "lifecycle_status": {
+          "type": "string",
+          "enum": ["active", "deprecated", "revoked"]
+        }
+      }
+    },
+    "KnowledgeRelation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relation_id",
+        "tenant_id",
+        "from_resource_id",
+        "to_resource_id",
+        "relation_type",
+        "trust_tier",
+        "source_system_id",
+        "evidence_ref",
+        "access_policy_ref",
+        "lifecycle_status"
+      ],
+      "properties": {
+        "relation_id": { "$ref": "#/$defs/NonEmptyString" },
+        "tenant_id": { "$ref": "#/$defs/NonEmptyString" },
+        "from_resource_id": { "$ref": "#/$defs/NonEmptyString" },
+        "to_resource_id": { "$ref": "#/$defs/NonEmptyString" },
+        "relation_type": { "$ref": "#/$defs/NonEmptyString" },
+        "trust_tier": { "$ref": "#/$defs/TrustTier" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "source_system_id": { "$ref": "#/$defs/NonEmptyString" },
+        "evidence_ref": { "$ref": "#/$defs/NonEmptyString" },
+        "access_policy_ref": { "$ref": "#/$defs/NonEmptyString" },
+        "valid_from": { "$ref": "#/$defs/IsoTimestamp" },
+        "valid_until": { "$ref": "#/$defs/IsoTimestamp" },
+        "lifecycle_status": {
+          "type": "string",
+          "enum": ["candidate", "active", "disputed", "revoked"]
+        }
+      }
+    },
+    "EvidenceEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "evidence_schema_version",
+        "evidence_type",
+        "provenance_kind",
+        "tenant_id",
+        "issuer",
+        "issued_at",
+        "expires_at",
+        "attestation_id",
+        "source_generation",
+        "integrity_hash",
+        "permission_context_ref",
+        "revocation_status"
+      ],
+      "properties": {
+        "evidence_id": { "$ref": "#/$defs/NonEmptyString" },
+        "evidence_schema_version": { "const": "ekf-evidence-v1" },
+        "evidence_type": {
+          "type": "string",
+          "enum": [
+            "document_excerpt",
+            "structured_data",
+            "live_data_query",
+            "materialized_snapshot",
+            "deterministic_calculation",
+            "semantic_inference",
+            "meeting_decision",
+            "external_reference"
+          ]
+        },
+        "provenance_kind": {
+          "type": "string",
+          "enum": ["document_authority", "openbot_data_authority", "joint_authority"]
+        },
+        "tenant_id": { "$ref": "#/$defs/NonEmptyString" },
+        "issuer": { "type": "string", "enum": ["knowledge_sdk", "openbot", "enterprise_data_platform"] },
+        "issued_at": { "$ref": "#/$defs/IsoTimestamp" },
+        "expires_at": { "$ref": "#/$defs/IsoTimestamp" },
+        "attestation_id": { "$ref": "#/$defs/NonEmptyString" },
+        "source_generation": { "type": "integer", "minimum": 1 },
+        "source_record_ref": { "$ref": "#/$defs/NonEmptyString" },
+        "kb_uri": { "type": "string", "pattern": "^kb://org/[^/]+/doc/[^@]+@[0-9]+(#(anchor|chunk)=[A-Za-z0-9_.:-]+)?$" },
+        "integrity_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "permission_context_ref": { "$ref": "#/$defs/NonEmptyString" },
+        "verification_endpoint": { "$ref": "#/$defs/NonEmptyString" },
+        "revocation_status": {
+          "type": "string",
+          "enum": ["active", "revoked", "expired", "unverified"]
+        },
+        "masking_receipt": { "$ref": "#/$defs/NonEmptyString" },
+        "freshness_ts": { "$ref": "#/$defs/IsoTimestamp" },
+        "tombstone": { "type": "boolean" },
+        "calculation_summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["result_ref", "masked_value_summary", "result_sha256", "unit", "classification", "metric_ref", "formula_version", "input_evidence_ids"],
+          "properties": {
+            "result_ref": { "$ref": "#/$defs/NonEmptyString" },
+            "masked_value_summary": { "$ref": "#/$defs/NonEmptyString" },
+            "result_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "unit": { "$ref": "#/$defs/NonEmptyString" },
+            "classification": { "type": "string", "enum": ["public", "internal", "confidential", "restricted"] },
+            "metric_ref": { "$ref": "#/$defs/NonEmptyString" },
+            "formula_version": { "type": "integer", "minimum": 1 },
+            "input_evidence_ids": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/NonEmptyString" }
+            }
+          }
+        },
+        "trace_context": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["trace_id"],
+          "properties": {
+            "trace_id": { "$ref": "#/$defs/NonEmptyString" },
+            "span_id": { "$ref": "#/$defs/NonEmptyString" }
+          }
+        }
+      }
+    },
+    "ResourceAccessContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_id",
+        "issuer",
+        "subject_id",
+        "actor_type",
+        "policy_generation",
+        "purpose",
+        "view_mode"
+      ],
+      "properties": {
+        "tenant_id": { "$ref": "#/$defs/NonEmptyString" },
+        "issuer": { "$ref": "#/$defs/NonEmptyString" },
+        "subject_id": { "$ref": "#/$defs/NonEmptyString" },
+        "actor_type": { "type": "string", "enum": ["human", "agent", "service"] },
+        "agent_id": { "$ref": "#/$defs/NonEmptyString" },
+        "department_id": { "$ref": "#/$defs/NonEmptyString" },
+        "role_codes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/NonEmptyString" }
+        },
+        "allowed_space_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/NonEmptyString" }
+        },
+        "policy_generation": { "type": "integer", "minimum": 1 },
+        "purpose": { "$ref": "#/$defs/UsagePurpose" },
+        "view_mode": { "type": "string", "enum": ["agent", "end_user", "audit", "governance"] }
+      }
+    },
+    "KnowledgeResourceDiscoveryRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id", "access_context", "query"],
+      "properties": {
+        "request_id": { "$ref": "#/$defs/NonEmptyString" },
+        "access_context": { "$ref": "#/$defs/ResourceAccessContext" },
+        "query": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "semantic_type_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/NonEmptyString" }
+        },
+        "resource_types": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/NonEmptyString" }
+        },
+        "include_stale": { "type": "boolean" },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 100 }
+      }
+    },
+    "KnowledgeResourceDiscoveryResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id", "view_mode", "resources"],
+      "properties": {
+        "request_id": { "$ref": "#/$defs/NonEmptyString" },
+        "view_mode": { "type": "string", "enum": ["agent", "end_user", "audit", "governance"] },
+        "resources": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/EnterpriseKnowledgeResource" }
+        },
+        "audit_excluded": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["resource_id", "reason_code"],
+            "properties": {
+              "resource_id": { "$ref": "#/$defs/NonEmptyString" },
+              "reason_code": { "$ref": "#/$defs/NonEmptyString" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
