@@ -1,0 +1,1601 @@
+# OpenBot × Knowledge SDK 企业业务理解与数据知识融合能力整改优化方案
+
+**文档性质：** 跨团队研发执行方案  
+**涉及团队：** OpenBot 团队、Knowledge SDK 团队  
+**总体目标：** 在现有产品和代码基础上，建立统一的企业业务语义与知识融合能力，使 OpenBot 前端数字员工能够理解企业业务对象、业务关系、业务规则和数据来源，能够在授权范围内调用企业系统数据、检索知识资产，并完成可追溯的业务分析与任务执行。
+
+---
+
+# 一、项目目标与总体原则
+
+## 1.1 建设目标
+
+本项目不是重新建设企业数据平台、知识库或 Agent Runtime，而是对 OpenBot 和 Knowledge SDK 已有能力进行整合和增强。
+
+最终形成以下能力：
+
+1. 企业不同业务系统中的数据能够映射为统一的企业业务对象。
+2. 同一个业务实体在 CRM、ERP、订单、财务等系统中的记录能够建立统一身份关联。
+3. 企业业务对象之间能够建立明确的业务关系。
+4. 系统能够理解业务对象属性、业务指标、业务规则和数据权威来源。
+5. Agent 能够根据用户任务自动识别相关业务对象、关系、数据资源和知识资源。
+6. Agent 能够通过受控的数据访问路径查询实时业务数据，并通过 Knowledge SDK 获取相关文档和专业知识。
+7. Agent 能够结合数据、知识、业务规则和 Evidence 形成可信的业务分析。
+8. 对于需要执行的业务操作，Agent 能够通过 OpenBot 现有 Data Capability、审批和 Workflow 体系完成授权执行。
+
+项目最终要实现：
+
+**从企业数据连接能力升级为企业业务理解能力，从知识检索能力升级为数据与知识协同的业务任务解决能力。**
+
+## 1.2 统一架构原则
+
+两个团队必须共同遵守以下原则。
+
+### 原则一：保留现有系统能力，不重复建设
+
+OpenBot 已有：
+
+- Enterprise Data Sources；
+- Connector / Connector Action；
+- Data Gateway；
+- Credential / OAuth；
+- Data Capability Registry；
+- Access Governance / Approval；
+- Semantic Object Catalog；
+- Agent Data Planner；
+- Context Broker；
+- Agent Runtime；
+- Tool / Workflow / MCP Runtime；
+- CogniWeave Memory。
+
+这些能力必须先增强和整合，不允许在 Knowledge SDK 中复制一套连接器、凭证管理、Data Capability Runtime 或 Agent Runtime。
+
+Knowledge SDK 已有：
+
+- Knowledge Base；
+- Document / Document Version；
+- Tenant / KB / Document ACL；
+- Parsing / Chunking；
+- Keyword / Vector / Hybrid Retrieval；
+- Evidence Reference；
+- Receipt Verification；
+- SQLite / PostgreSQL 存储支持；
+- Python SDK、HTTP Service 和 MCP 接口。
+
+这些能力必须继续作为知识资产和知识检索的基础，不允许 OpenBot 再建设第二套文档知识资产权威存储。
+
+### 原则二：业务语义与物理数据分离
+
+Customer 不等于 CRM.Customer 表。
+
+Order 不等于 ERP.Order 表。
+
+业务对象是企业真实业务实体的数字表达。一个业务对象可以由多个系统的数据共同构成，也可以关联多个文档知识资产。
+
+### 原则三：统一业务语义，但不统一底层存储
+
+企业原始数据继续由 CRM、ERP、财务系统、订单系统和其他业务系统管理。
+
+Knowledge SDK 负责知识资产、领域语义和知识关联。
+
+OpenBot 负责数据连接、数据访问和执行。
+
+不要求客户把全部业务数据迁移到 Knowledge SDK。
+
+### 原则四：权限先于语义和检索
+
+任何对象、字段、关系、查询结果、文档知识和业务动作，都必须受到当前用户、Agent、Tenant、资源和数据源权限约束。
+
+对象可被发现，不代表对象实例可被读取。
+
+对象关系存在，不代表关系两端的数据都可被访问。
+
+### 原则五：一个权威写主
+
+业务对象定义、知识资产、数据源、连接凭证、权限和执行记录都必须明确权威负责方。
+
+禁止两个仓库对同一业务对象定义或同一知识资产进行无治理双写。
+
+---
+
+# 二、当前代码基础与需要整改的实际问题
+
+本方案基于检查两个仓库当前默认分支的代码和文档形成。未执行完整仓库测试，因此下述内容是代码结构审查结论，不代表本次重新运行了全部 CI。
+
+## 2.1 OpenBot 当前基础
+
+重点检查文件：
+
+- `src/gateway/enterprise-data/semantic-object-types.ts`
+- `src/gateway/enterprise-data/semantic-object-store.ts`
+- `src/gateway/enterprise-data/agent-data-planner.ts`
+- `src/gateway/enterprise-data/agent-data-plan-types.ts`
+- `src/gateway/enterprise-data/data-capability-store.ts`
+- `src/gateway/enterprise-data/capability-agent-invoke-runtime.ts`
+- `src/gateway/enterprise-data/data-gateway.ts`
+- `src/agents/tools/data-capability-tool.test.ts`
+
+相关设计文档：
+
+- `.kiro/specs/semantic-object-catalog/design.md`
+- `.kiro/specs/agent-data-planner/design.md`
+
+### 已有能力
+
+**A. Semantic Object Catalog**
+
+已经有独立的 Metadata-First 语义对象目录。
+
+当前核心模型：
+
+- `SemanticObject`
+- `SemanticField`
+- `SemanticObjectSourceBinding`
+- `SemanticFieldMapping`
+- `SemanticObjectStore`
+
+当前支持：
+
+- objectKey；
+- displayName；
+- kind；
+- description；
+- fields；
+- sourceBindings；
+- field classification；
+- referenceObjectKey；
+- source action 映射；
+- primary source binding；
+- draft / active / deprecated 生命周期。
+
+当前演示对象包括 Customer、Sales Order、Product、Inventory。
+
+它已经解决了规范业务对象定义和物理数据字段映射的初步问题。
+
+但当前主要是对象类型元数据，还不是完整的业务对象实例、企业身份映射和业务关系系统。
+
+**B. Agent Data Planner**
+
+已有：
+
+- 业务对象目录读取；
+- Data Capability 关联；
+- 基于任务关键词的确定性对象匹配；
+- 字段选择；
+- 数据权限状态识别；
+- Data Plan；
+- Agent Context Pack；
+- Knowledge Projection 引用。
+
+目前规划逻辑主要采用显式 objectKeys / objectKinds 和对象、字段名称匹配。
+
+尚未形成完整的自然语言业务意图解析、跨对象关系遍历、指标计算和跨源查询规划。
+
+**C. Data Capability / Data Gateway**
+
+已有连接器、数据源、Action、Capability、授权、审批、脱敏和审计等基础设施。
+
+这些是 OpenBot 应继续承担的企业数据执行基础，不应由 SDK 重新建设。
+
+但必须特别注意：
+
+当前 `capability-agent-invoke-runtime.ts` 明确采用 `knowledge-object-only` Fail-Closed 边界；`data-capability-tool.test.ts` 也验证了 Agent-facing invoke 路径不会直接请求 Connector Action。
+
+因此，当前具备数据连接和受控执行基础，不等于 Agent 已经完成通用跨系统实时数据消费。
+
+后续必须建设经过审批的 Agent 数据执行桥接能力，不能通过删除 Fail-Closed 检查绕过现有安全边界。
+
+## 2.2 Knowledge SDK 当前基础
+
+检查文件：
+
+- `README.md`
+- `docs/architecture.md`
+- `pyproject.toml`
+
+当前已经具备：
+
+- Knowledge Base 和文档版本；
+- SQLite / PostgreSQL 存储能力；
+- Tenant、KB、Document 权限；
+- 文档解析和 Chunking；
+- FTS5、Vector Adapter 和 Hybrid Retrieval；
+- Evidence Reference；
+- Receipt Verification；
+- Python Client；
+- HTTP Service；
+- MCP Service。
+
+当前边界也非常明确：
+
+- SDK 是知识基础设施，不是完整企业数据集成平台。
+- 没有内置完整 OCR 引擎。
+- 没有内置后台异步任务队列。
+- Reranker 是扩展协议，不代表已提供完整执行实现。
+- 没有完整企业业务对象实例与关系查询引擎。
+- 没有完整 Enterprise Ontology、Domain Pack Runtime 和企业语义映射平台。
+- 不应宣称已完成金融、医疗等专业领域的完整语义理解。
+
+另外，当前 `README.md` 标注的版本与 `pyproject.toml` 声明的版本存在不一致，需要在本次整改中单独核对和统一发布版本管理口径。
+
+## 2.3 当前主要问题汇总
+
+| 问题 | 现状 | 整改方向 |
+|---|---|---|
+| 业务对象类型 | 已有基础模型 | 补齐主键、展示属性、版本和约束 |
+| 业务对象实例 | 尚未形成统一模型 | 建设 Object Identity / Object Instance |
+| 跨系统身份 | 尚未形成完整机制 | 建设 Identity Resolution |
+| 业务关系 | 只有字段引用的初步表达 | 建设 Relationship Model |
+| 多源字段映射 | 已有基础映射 | 增加转换、权威来源和冲突策略 |
+| 业务指标 | 尚未形成统一指标定义 | 建设 Business Metric / Rule |
+| Agent 任务规划 | 已有确定性 Planner | 增强业务意图、关系和查询规划 |
+| Agent 数据执行 | 有基础设施但存在明确 Fail-Closed 边界 | 建设受控执行桥接和端到端验收 |
+| 知识与业务对象关联 | 有 Knowledge Projection 基础 | 增加双向资源引用和 Evidence |
+| 企业语义平台 | 尚未形成完整能力 | SDK 建设通用语义和领域模型基础 |
+| 领域知识包 | 尚未形成完整运行机制 | 建设 Domain Pack Registry / Lifecycle |
+
+---
+
+# 三、目标总体架构
+
+采用统一的三层架构。
+
+## 3.1 第一层：Enterprise Systems & Knowledge Sources
+
+企业原有系统继续作为数据权威来源：
+
+- CRM；
+- ERP；
+- MES；
+- OA；
+- HR；
+- 财务系统；
+- 订单系统；
+- 合同系统；
+- 数据库和数据仓库；
+- 企业文档；
+- 专业知识库；
+- 企业 API；
+- 外部专业数据资源。
+
+不改变源系统的权威地位。
+
+## 3.2 第二层：Knowledge SDK — Enterprise Knowledge & Semantic Infrastructure
+
+负责：
+
+1. Knowledge Core；
+2. Enterprise Semantic Foundation；
+3. Enterprise Business Ontology；
+4. Domain Semantic Model；
+5. Domain Knowledge Pack Registry；
+6. Terminology / Ontology / Semantic Mapping；
+7. Knowledge Asset / Version / Evidence；
+8. Knowledge Relationship；
+9. Knowledge Resource Registry；
+10. Knowledge Resource Discovery；
+11. Knowledge Provenance / Lineage；
+12. Semantic Governance。
+
+SDK 不承担企业数据库连接器和通用 Agent 执行 Runtime。
+
+## 3.3 第三层：OpenBot — Enterprise Agent & Business Execution Platform
+
+负责：
+
+1. Enterprise Data Connector；
+2. Data Source / Credential；
+3. Data Gateway；
+4. Data Capability；
+5. Access Governance / Approval；
+6. Semantic Object Runtime Adapter；
+7. Business Context Engine；
+8. Agent Data Planner；
+9. Business Query Planner；
+10. Agent Context Broker；
+11. Agent Runtime；
+12. Skills / Workflow / Tool Execution；
+13. Business Action Execution；
+14. User Interface / Digital Employee。
+
+## 3.4 两个系统的协作关系
+
+OpenBot 负责理解用户任务和执行业务任务。
+
+Knowledge SDK 负责提供统一的业务语义、领域知识、知识资源和证据。
+
+双方通过稳定的 API、Adapter、Event 和 Trace 交互。
+
+统一任务链路：
+
+`User Task → Task Understanding → Business Ontology Resolution → Object Identity Resolution → Relationship Traversal → Resource Discovery → Authorization → Data / Knowledge Planning → OpenBot Execution → Evidence Assembly → Business Reasoning → Result / Action`
+
+---
+
+# 四、OpenBot 团队实施任务
+
+OpenBot 团队的目标是：把当前 Enterprise Data、Semantic Object Catalog、Agent Data Planner 和 Context Broker 升级为真正可执行的企业业务上下文与数据消费能力。
+
+## OB-01：升级 Semantic Object Catalog
+
+**优先级：P0**
+
+保留现有文件和数据结构，采用增量兼容升级，不推倒重建。
+
+建议补充以下模型。
+
+### A. SemanticObjectType
+
+在现有 `SemanticObject` 基础上逐步形成完整的 Object Type 定义。
+
+新增或明确：
+
+- `apiName`
+- `displayName`
+- `description`
+- `objectKey`
+- `primaryKeyDefinition`
+- `displayProperty`
+- `identityStrategy`
+- `properties`
+- `relationships`
+- `lifecycle`
+- `schemaVersion`
+- `createdBy`
+- `updatedBy`
+
+其中：
+
+- 主键用于稳定识别对象；
+- 展示属性用于前端和 Agent 识别对象；
+- 两者必须独立配置；
+- 不允许默认使用 displayName 作为唯一身份。
+
+兼容现有 `objectKey`、`displayName`、`fields` 和 `sourceBindings`。
+
+### B. SemanticProperty
+
+在现有 `SemanticField` 上增强：
+
+- `propertyKey`
+- `displayName`
+- `description`
+- `dataType`
+- `classification`
+- `required`
+- `nullable`
+- `unit`
+- `enumValues`
+- `referenceObjectType`
+- `sensitivity`
+- `semanticConceptRef`
+- `validationRules`
+
+不要求一次性支持全部复杂类型。
+
+首期必须支持：
+
+- Identifier；
+- String；
+- Number；
+- Boolean；
+- Date / DateTime；
+- Enum；
+- Money；
+- Reference。
+
+Money 必须逐步支持币种和金额精度，不允许只使用无单位的普通数字。
+
+### C. Primary Key / Display Property
+
+新增明确配置：
+
+- 单字段主键；
+- 复合主键；
+- 企业统一主键；
+- 外部系统主键；
+- 展示属性。
+
+不允许主键定义变更导致历史业务对象身份丢失。
+
+### 验收
+
+1. 能创建 Customer、Order、Contract 等对象类型。
+2. 能独立配置主键和展示属性。
+3. 能对字段类型、必填、引用和分类进行验证。
+4. 能升级 Object Type 版本。
+5. 原有 Semantic Object Catalog 数据可以兼容读取。
+
+## OB-02：建设 Object Identity Resolution
+
+**优先级：P0**
+
+这是本次整改的核心工作之一。
+
+目标是解决多个系统中不同记录是否属于同一个企业真实业务实体的问题。
+
+新增建议模型：
+
+`ObjectIdentity`
+
+```text
+ObjectIdentity
+- identityId
+- tenantId
+- objectTypeId
+- canonicalObjectId
+- identityStatus
+- createdAt
+- updatedAt
+```
+
+`ObjectSourceIdentity`
+
+```text
+ObjectSourceIdentity
+- sourceIdentityId
+- identityId
+- sourceId
+- sourceObjectType
+- sourceRecordId
+- sourceNaturalKey
+- validFrom
+- validTo
+- matchMethod
+- confidence
+- evidenceRef
+- verificationStatus
+```
+
+支持：
+
+- 企业统一 ID；
+- 外部系统 ID；
+- 多字段复合匹配；
+- 精确匹配；
+- 规则匹配；
+- AI 候选匹配；
+- 人工确认；
+- 合并；
+- 拆分；
+- 冲突处理。
+
+规则：
+
+1. 确定性 ID 匹配优先。
+2. AI 只能提供候选，不能仅凭名称相似自动合并高风险实体。
+3. 合并和拆分必须保留历史映射与审计。
+4. 不同 Tenant 之间禁止实体自动合并。
+5. 不得因实体合并而合并源系统权限。
+
+### 验收
+
+模拟：
+
+- CRM 客户 ID：CRM-001；
+- ERP 客户 ID：ERP-1001；
+- Order 系统客户 ID：ORD-9001。
+
+当三条记录经过可靠映射后，系统能够识别其属于同一个 Customer Object，同时保留三条来源身份记录。
+
+## OB-03：建设 Relationship Model
+
+**优先级：P0**
+
+现有 `referenceObjectKey` 只能表达字段指向另一对象类型，不能替代完整的企业业务关系模型。
+
+新增：
+
+`SemanticRelationshipType`
+
+建议字段：
+
+- `relationshipTypeId`
+- `tenantId`
+- `relationshipKey`
+- `sourceObjectType`
+- `targetObjectType`
+- `displayName`
+- `description`
+- `direction`
+- `cardinality`
+- `relationshipSemantics`
+- `validityPolicy`
+- `lifecycle`
+- `version`
+
+新增：
+
+`ObjectRelationship`
+
+建议字段：
+
+- `relationshipId`
+- `sourceObjectId`
+- `targetObjectId`
+- `relationshipTypeId`
+- `sourceRecordRef`
+- `validFrom`
+- `validTo`
+- `confidence`
+- `evidenceRef`
+- `verificationStatus`
+
+支持：
+
+- Customer → Order；
+- Customer → Contract；
+- Order → Invoice；
+- Invoice → Receivable；
+- Payment → Receivable；
+- Product → Inventory；
+- Employee → Department。
+
+必须区分：
+
+- 业务关系定义；
+- 业务关系实例；
+- 数据库外键；
+- AI 推断关系。
+
+数据库外键可以作为关系证据，但不能默认等于全部业务语义。
+
+AI 推断的关系需要明确状态，不能直接伪装成权威关系。
+
+### 验收
+
+Agent 能够从 Customer 出发，根据已定义的关系发现关联订单、合同、发票和应收账款，而不是依靠提示词猜测表名。
+
+## OB-04：升级 Property Mapping 与 Source Authority
+
+**优先级：P0**
+
+在现有 `SemanticObjectSourceBinding` 和 `SemanticFieldMapping` 基础上增强。
+
+新增：
+
+- 多数据源映射；
+- 字段转换；
+- 单位转换；
+- 枚举转换；
+- 时间标准化；
+- 空值策略；
+- 数据质量规则；
+- 来源优先级；
+- 属性级权威来源；
+- 冲突检测；
+- 更新时间和有效期。
+
+重点解决一个问题：
+
+同一个业务对象的不同属性可以来自不同权威系统。
+
+例如：
+
+| Customer 属性 | 权威来源示例 |
+|---|---|
+| 客户名称 | 主数据系统 |
+| 客户等级 | CRM |
+| 授信额度 | ERP / 信用管理系统 |
+| 应收余额 | 财务系统 |
+| 最近订单时间 | 订单系统 |
+
+不得只配置一个全局 primary source 就认为所有属性都来自该系统。
+
+数据冲突时必须输出冲突状态和依据，不能简单覆盖。
+
+## OB-05：升级 Agent Data Planner
+
+**优先级：P0**
+
+保留 `agent-data-planner.ts` 的纯规划思想和确定性基础。
+
+从当前：
+
+`Task Keywords → Semantic Objects → Data Capabilities → Data Plan`
+
+增强为：
+
+`Task Intent → Business Object Resolution → Identity Resolution → Relationship Traversal → Property Selection → Metric / Rule Resolution → Source Authority → Authorization → Data Plan`
+
+需要增加：
+
+### A. Business Intent
+
+识别：
+
+- 查询；
+- 统计；
+- 对比；
+- 分析；
+- 预测；
+- 诊断；
+- 风险识别；
+- 业务操作。
+
+### B. Object Resolution
+
+识别用户提到的业务实体和实体类型。
+
+### C. Relationship Traversal
+
+根据任务自动发现需要关联的对象和关系。
+
+### D. Metric Resolution
+
+识别任务涉及的业务指标、统计范围和计算口径。
+
+### E. Query Planning
+
+生成可审计的数据访问计划。
+
+建议模型：
+
+`BusinessContextPlan`
+
+```text
+BusinessContextPlan
+- planId
+- tenantId
+- actorContext
+- taskIntent
+- objectTypeRefs
+- objectInstanceRefs
+- relationshipTraversal
+- propertySelections
+- metricDefinitions
+- sourceSelections
+- authorizationDecisions
+- querySteps
+- knowledgeResourceRefs
+- evidenceRequirements
+- unresolvedItems
+- createdAt
+```
+
+规划器不能把自然语言任务直接转换成不受约束的 SQL。
+
+## OB-06：建设 Agent Data Execution Bridge
+
+**优先级：P0，安全评审后实施**
+
+当前 Agent-facing Capability Runtime 的 `knowledge-object-only` Fail-Closed 行为必须保留，直到新的执行链路经过独立安全评审。
+
+本任务不是取消安全限制，而是建设经过授权的执行路径。
+
+建议：
+
+`Agent → BusinessContextPlan → Data Capability → Trusted Execution Context → Data Gateway → Connector Action → Masking / Scope / Audit → Result`
+
+要求：
+
+1. 必须使用服务端可信身份上下文。
+2. Agent 不能自行指定或扩大 Tenant、Seat 和用户权限。
+3. 每一步重新校验 Capability Grant。
+4. 必须验证数据源和 Action 绑定关系。
+5. 必须执行字段、行和数据范围约束。
+6. 必须遵守脱敏策略。
+7. 必须有超时、取消、并发和调用配额控制。
+8. 必须记录 Trace ID 和 Audit ID。
+9. 权限或执行上下文不完整时 Fail-Closed。
+10. 不允许 Agent 自由 SQL 绕过 Data Capability。
+11. 不允许从 Knowledge SDK 直接访问企业数据库。
+12. 业务写操作必须单独经过审批和操作策略。
+
+优先复用现有 `data-gateway.ts`、Connector Action 和授权执行逻辑。
+
+禁止另建一个平行的 Connector Executor。
+
+## OB-07：建设 Business Context Engine
+
+**优先级：P1**
+
+将现有 Agent Data Planner 与 Context Broker 逐步升级为统一 Business Context Engine。
+
+输入：
+
+- 用户任务；
+- Agent Profile；
+- 用户身份；
+- Tenant；
+- Agent 权限；
+- 企业业务语义；
+- 知识资源。
+
+输出：
+
+- 相关业务对象；
+- 业务对象实例；
+- 业务关系；
+- 业务指标；
+- 权威数据源；
+- 可访问字段；
+- 数据访问计划；
+- 相关文档知识；
+- Evidence 要求；
+- 未解决问题。
+
+Context Pack 不应该无限制装载全部业务对象和全部知识。
+
+必须按任务动态选择上下文，并遵守 Token 预算、权限和相关性约束。
+
+## OB-08：建设 Business Metrics & Rules Adapter
+
+**优先级：P1**
+
+OpenBot 负责将业务指标和规则接入 Agent 规划及执行过程。
+
+指标定义的权威管理建议由 Knowledge SDK 的语义层负责，OpenBot 负责执行适配和结果消费。
+
+支持：
+
+- 指标名称；
+- 指标定义；
+- 计算公式；
+- 单位；
+- 时间范围；
+- 维度；
+- 聚合方式；
+- 数据来源；
+- 版本；
+- 审批状态。
+
+确定性计算必须由明确的计算组件完成，不能依赖 LLM 自行心算。
+
+---
+
+# 五、Knowledge SDK 团队实施任务
+
+Knowledge SDK 团队的目标是：在现有 Knowledge Core 基础上，建设通用企业语义基础设施，为 OpenBot 和第三方 Agent 提供稳定的业务语义、领域知识、关系、标准和 Evidence 服务。
+
+## KS-01：建设 Enterprise Semantic Foundation
+
+**优先级：P0**
+
+新增通用语义基础模型。
+
+建议覆盖：
+
+- Entity；
+- Concept；
+- Attribute；
+- Relationship；
+- Event；
+- Process；
+- State；
+- Role；
+- Measurement；
+- Unit；
+- Time；
+- Location；
+- Classification；
+- Evidence；
+- Source；
+- Rule；
+- Constraint；
+- Version；
+- Confidence。
+
+该层必须跨行业稳定，不允许将 Customer、ClinicalTrial、FinancialFact 等所有专业对象直接硬编码到通用基础模型中。
+
+建议将 Enterprise Semantic Foundation 作为横向共享能力，服务：
+
+- 文档知识；
+- 结构化数据；
+- 图片和多模态资料；
+- 业务对象；
+- 知识图谱；
+- Agent Memory Projection；
+- 外部知识资源。
+
+## KS-02：建设 Enterprise Business Ontology 基础能力
+
+**优先级：P0**
+
+建设可复用的业务语义模型和本体管理机制。
+
+首期建议支持：
+
+- Object Type / Concept Type；
+- Property / Attribute；
+- Relationship Type；
+- Constraint；
+- Business Rule；
+- Business Metric；
+- Semantic Mapping；
+- Source Reference；
+- Evidence Reference；
+- Model Version。
+
+必须支持：
+
+1. 对象类型和属性定义；
+2. 关系类型定义；
+3. 模型版本；
+4. 版本兼容检查；
+5. 标准概念引用；
+6. 语义映射；
+7. 来源追踪；
+8. 治理状态；
+9. 废弃和迁移；
+10. 多租户隔离。
+
+注意：SDK 当前没有完整企业业务对象实例和业务关系执行引擎，本任务先建设语义定义和治理能力，不要求立即把 OpenBot 所有运行时对象数据迁入 SDK。
+
+## KS-03：建设 Domain Knowledge Pack Registry
+
+**优先级：P1**
+
+Domain Knowledge Pack 是领域资源的可安装、可组合、可升级和可治理交付单元。
+
+首期建设：
+
+- Pack Manifest；
+- Pack Registry；
+- Dependency Resolution；
+- Version Locking；
+- Compatibility Validation；
+- License Metadata；
+- Installation；
+- Upgrade；
+- Deprecation；
+- Rollback；
+- Audit。
+
+Pack 内容可以包括：
+
+```text
+domain-pack/
+  manifest.yaml
+  schemas/
+  ontology/
+  terminology/
+  mappings/
+  rules/
+  metrics/
+  evaluation/
+  evidence/
+  skill-descriptors/
+```
+
+Skills 的实际运行仍由 OpenBot 负责。
+
+SDK 可以保存 Skill Descriptor、版本依赖、输入输出契约和语义引用，但不建设第二套 Skill Runtime。
+
+首批 Domain Pack 不追求覆盖大量行业，先支持：
+
+1. Healthcare Foundation；
+2. Life Sciences & Drug R&D；
+3. Hospital & Clinical Care。
+
+后续扩展 Finance、Manufacturing、Legal、Energy 等领域。
+
+## KS-04：建设 Terminology & Semantic Mapping
+
+**优先级：P0**
+
+该能力是 SDK 最重要的长期核心能力之一。
+
+需要支持：
+
+- 标准术语注册；
+- 概念 ID；
+- 同义词；
+- 缩写；
+- 多语言标签；
+- 标准版本；
+- 外部标准 URI；
+- 概念层级；
+- Semantic Mapping；
+- Mapping Confidence；
+- Mapping Evidence；
+- 审核状态；
+- 版本迁移。
+
+映射状态建议：
+
+- suggested；
+- reviewed；
+- approved；
+- rejected；
+- deprecated；
+- disputed。
+
+AI 可以生成映射候选，但不能自动把低置信度或高风险映射提升为 Approved。
+
+外部术语和本体优先复用，不重复建设已有标准。
+
+必须记录外部资源的许可、来源、版本和分发限制。
+
+## KS-05：建设 Knowledge Relationship 与 Provenance
+
+**优先级：P1**
+
+将现有文档 Evidence 和引用能力扩展为多类型知识关系 Evidence。
+
+需要支持：
+
+- 文档与业务对象关联；
+- 文档与业务概念关联；
+- 业务对象与专业知识关联；
+- 知识资产之间的关系；
+- 关系来源；
+- 关系置信度；
+- 关系验证状态；
+- 原始 Evidence；
+- 版本和有效时间。
+
+关系来源状态建议：
+
+- extracted；
+- inferred；
+- validated；
+- expert_confirmed；
+- disputed。
+
+推断关系不能伪装成原始事实。
+
+## KS-06：建设 Business Metric & Rule Semantic Registry
+
+**优先级：P1**
+
+建立跨行业业务指标和规则定义的统一注册能力。
+
+建议模型：
+
+`BusinessMetricDefinition`
+
+```text
+metricId
+metricKey
+displayName
+description
+formula
+unit
+dimensions
+aggregation
+timeSemantics
+sourceRefs
+domainPackRef
+version
+approvalStatus
+evidenceRefs
+```
+
+规则模型：
+
+`BusinessRuleDefinition`
+
+```text
+ruleId
+ruleKey
+displayName
+description
+conditions
+constraints
+severity
+domainPackRef
+version
+approvalStatus
+evidenceRefs
+```
+
+SDK 负责定义、版本、治理和语义引用。
+
+实际数据获取和计算执行由 OpenBot 或专业确定性执行器负责。
+
+不要在 SDK 内重复建设通用企业数据查询引擎。
+
+## KS-07：增强 Knowledge Resource Registry 与 Discovery
+
+**优先级：P1**
+
+在当前 Knowledge Resource Discovery 规划基础上，扩展对企业业务对象和语义资源的统一描述。
+
+资源类型建议支持：
+
+- Knowledge Base；
+- Knowledge Asset；
+- Asset Collection；
+- Domain Pack；
+- Ontology；
+- Terminology；
+- Business Object Type；
+- Business Object Collection；
+- Entity Collection；
+- External Reference；
+- Data Capability Reference；
+- Agent Deliverable Collection；
+- Cognitive Memory Projection。
+
+注意：SDK 只登记外部资源引用和语义描述，不替代 OpenBot 的 Data Capability 注册和执行权威。
+
+资源发现必须考虑：
+
+- 任务领域；
+- 业务对象；
+- 业务关系；
+- Tenant；
+- 用户权限；
+- Agent 权限；
+- 数据时效；
+- 可信等级；
+- 资源状态；
+- Evidence；
+- 适用范围。
+
+## KS-08：统一 Evidence 与 Data Provenance 契约
+
+**优先级：P0**
+
+知识证据与企业实时数据证据必须能够联合引用。
+
+建议定义统一 Evidence Envelope：
+
+```text
+Evidence
+- evidenceId
+- evidenceType
+- tenantId
+- resourceRef
+- sourceRef
+- objectRef
+- propertyRef
+- relationshipRef
+- sourceRecordRef
+- documentVersionRef
+- sourceLocation
+- observedAt
+- validTime
+- retrievalTime
+- snapshotRef
+- permissionContextRef
+- transformationRef
+- verificationStatus
+```
+
+不同 Evidence 类型可以有不同的扩展字段。
+
+要求：
+
+1. 文档 Evidence 继续复用现有 `kb://` 及 Receipt Verification 能力。
+2. 数据 Evidence 保留源系统、对象、记录、字段和查询追踪。
+3. 快照 Evidence 保留快照版本和时间。
+4. 实时查询 Evidence 保留查询执行 ID 和查询时间。
+5. 敏感字段只提供经过授权的引用，不泄露原始内容。
+6. Evidence 本身不能作为权限凭证。
+7. 所有 Evidence 消费前仍需重新校验当前 ACL。
+
+## KS-09：Knowledge Core 与企业语义模型集成
+
+**优先级：P1**
+
+将知识资产与 Enterprise Business Ontology 关联。
+
+例如：
+
+- 客户合同文档关联 Customer 和 Contract；
+- 产品手册关联 Product；
+- 订单履约制度关联 Order；
+- 财务制度关联 Receivable；
+- 临床指南关联 Disease、Clinical Concept；
+- 研发方案关联 Drug Candidate、Clinical Trial。
+
+文档不需要复制为业务对象。
+
+业务对象也不需要复制为文档。
+
+通过统一资源引用和语义关系建立关联。
+
+---
+
+# 六、双方共同实施任务
+
+## INT-01：统一跨仓库业务语义契约
+
+**优先级：P0**
+
+双方共同维护一份正式契约，避免 OpenBot 和 SDK 各自定义不同的 Object Type、Property 和 Relationship。
+
+必须统一：
+
+- Object Type Identifier；
+- Object Instance Identifier；
+- Property Identifier；
+- Relationship Type Identifier；
+- Tenant Identifier；
+- Domain Pack Reference；
+- Semantic Model Version；
+- Evidence Reference；
+- Source Reference；
+- Permission Context Reference。
+
+所有标识必须稳定，不能依赖展示名称。
+
+建议形成独立契约包：
+
+`enterprise-business-semantic-contract`
+
+具体归属和发布方式由双方架构负责人确认。
+
+## INT-02：统一身份和权限模型
+
+**优先级：P0**
+
+执行：
+
+`User ∩ Agent ∩ Tenant ∩ Resource ACL ∩ Source System Policy ∩ Purpose Policy`
+
+要求：
+
+- OpenBot 负责认证用户和 Agent；
+- 传递可信 Tenant 和身份上下文；
+- SDK 校验知识资源 ACL；
+- OpenBot Data Gateway 校验数据源权限；
+- Agent 权限不能扩大用户权限；
+- 外部数据源撤权后必须阻断消费；
+- 不允许缓存或历史 Context Pack 绕过实时授权；
+- 身份不完整时 Fail-Closed。
+
+不要因为一个业务对象具有公开元数据，就默认公开其所有实例和属性。
+
+## INT-03：统一 Business Context Plan
+
+**优先级：P0**
+
+由 OpenBot 负责运行时计划。
+
+Knowledge SDK 提供语义模型、领域模型、资源引用和 Evidence。
+
+建议双方共同维护 `BusinessContextPlan` 契约。
+
+必须记录：
+
+- Task Intent；
+- Object Types；
+- Object Instances；
+- Relationships；
+- Properties；
+- Metrics；
+- Data Sources；
+- Knowledge Resources；
+- Authorization Decisions；
+- Query Plan；
+- Evidence；
+- Unresolved Items；
+- Execution Trace。
+
+计划与执行必须分离。
+
+规划器不能绕过 Data Gateway。
+
+## INT-04：统一数据与知识的联合消费接口
+
+**优先级：P1**
+
+Agent 应能够同时消费：
+
+1. 实时业务数据；
+2. 经治理的物化数据；
+3. 文档知识；
+4. 专业领域知识；
+5. 业务对象关系；
+6. 指标和规则；
+7. Evidence。
+
+统一输出结构应区分：
+
+- source data；
+- materialized data；
+- knowledge asset；
+- semantic inference；
+- calculated result；
+- expert validated result。
+
+不得把模型推断结果伪装成源系统事实。
+
+## INT-05：统一 Trace 与 Audit
+
+**优先级：P0**
+
+一次数字员工任务需要能追踪：
+
+- 用户原始任务；
+- Agent 任务计划；
+- 业务对象解析；
+- 关系遍历；
+- 资源发现；
+- 权限决策；
+- 数据查询；
+- 知识检索；
+- 指标计算；
+- Evidence；
+- 最终回答；
+- 业务动作执行。
+
+OpenBot 保留 Agent 和执行 Trace 权威。
+
+Knowledge SDK 保留知识资产、知识生产和 Evidence 权威。
+
+通过统一 Correlation ID 关联。
+
+---
+
+# 七、首个端到端业务样板
+
+本项目不允许只完成对象模型 CRUD 就宣布成功。
+
+必须选取一个真实业务场景完成端到端验收。
+
+建议：
+
+**Customer 360 / 客户经营分析数字员工。**
+
+## 7.1 业务数据来源
+
+| 系统 | 数据内容 |
+|---|---|
+| CRM | 客户基本信息、客户等级、客户经理 |
+| ERP | 合同、订单、产品、交付信息 |
+| 财务系统 | 发票、应收账款、回款 |
+| 订单系统 | 订单状态和交易记录 |
+| Knowledge SDK | 合同条款、信用政策、销售制度、客户分析报告 |
+
+## 7.2 统一业务对象
+
+首期定义：
+
+- Customer；
+- SalesOrder；
+- Contract；
+- Invoice；
+- Payment；
+- Receivable；
+- Product。
+
+建立核心关系：
+
+- Customer → SalesOrder；
+- Customer → Contract；
+- SalesOrder → Invoice；
+- Invoice → Receivable；
+- Payment → Receivable；
+- SalesOrder → Product。
+
+## 7.3 用户任务
+
+示例：
+
+“分析华兴科技最近一个季度的经营情况，重点关注订单、回款、应收账款和潜在风险。”
+
+## 7.4 数字员工必须完成的工作
+
+1. 识别华兴科技对应的 Customer Object。
+2. 识别多个系统中的客户身份映射。
+3. 发现相关订单、合同、发票、回款和应收账款。
+4. 获取当前用户有权限访问的数据。
+5. 根据统一业务指标定义进行计算。
+6. 检索合同条款和信用管理制度。
+7. 将业务数据与知识 Evidence 关联。
+8. 输出客户经营分析。
+9. 标明数据时间、来源、计算口径和不确定性。
+10. 对需要执行的风险处理动作提供建议或走审批流程。
+
+## 7.5 场景验收指标
+
+- Customer 身份映射准确率；
+- Relationship 关联准确率；
+- Property Mapping 准确率；
+- Source Authority 冲突处理准确率；
+- 业务指标计算准确率；
+- Agent 数据计划准确率；
+- 数据权限违规访问次数；
+- Evidence 完整率；
+- 业务问题回答正确率；
+- 任务完成率。
+
+权限违规开放目标必须为零。
+
+---
+
+# 八、实施阶段和团队分工
+
+## 阶段 A：现状基线与契约冻结
+
+**目标：建立双方共同的实施边界。**
+
+OpenBot：
+
+- 整理 Semantic Object Catalog；
+- 整理 Agent Data Planner；
+- 梳理 Data Gateway 和 Capability 执行边界；
+- 梳理当前已有 Data Capability、Connector 和审批链路；
+- 输出执行路径缺口清单。
+
+Knowledge SDK：
+
+- 整理 Knowledge Core；
+- 梳理 Evidence、ACL、资源引用；
+- 定义 Enterprise Semantic Foundation；
+- 评估当前 Schema 和持久化扩展方式。
+
+双方：
+
+- 统一对象、关系、Evidence 和身份契约；
+- 明确单一写主；
+- 形成接口和兼容性 ADR。
+
+交付物：
+
+- Architecture Decision Records；
+- Data Contract；
+- Semantic Contract；
+- Integration Gap Report；
+- Baseline Test Report。
+
+## 阶段 B：业务对象与语义基础增强
+
+**OpenBot：**
+
+- OB-01 Semantic Object Type；
+- OB-02 Object Identity；
+- OB-03 Relationship Model；
+- OB-04 Property Mapping。
+
+**Knowledge SDK：**
+
+- KS-01 Semantic Foundation；
+- KS-02 Ontology；
+- KS-04 Terminology / Mapping。
+
+双方：
+
+- INT-01 Contract；
+- INT-02 Identity / Policy。
+
+验收：能够建立 Customer、Order、Contract 等业务对象类型，完成基本身份映射和关系定义。
+
+## 阶段 C：Agent Business Context
+
+**OpenBot：**
+
+- OB-05 Agent Data Planner；
+- OB-07 Business Context Engine；
+- BusinessContextPlan；
+- 业务任务理解和关系规划。
+
+**Knowledge SDK：**
+
+- KS-07 Resource Registry；
+- KS-08 Evidence；
+- KS-09 Knowledge / Business Object Association。
+
+双方：
+
+- INT-03 BusinessContextPlan；
+- INT-05 Trace。
+
+验收：Agent 能够从自然语言任务自动发现对象、关系、数据和知识资源。
+
+## 阶段 D：受控执行与业务分析
+
+**OpenBot：**
+
+- OB-06 Agent Data Execution Bridge；
+- OB-08 Business Metrics & Rules Adapter；
+- Data Gateway 集成；
+- 审批和执行审计。
+
+**Knowledge SDK：**
+
+- KS-06 Metric / Rule Registry；
+- Evidence 和 Provenance 增强。
+
+双方：
+
+- INT-04 联合消费；
+- Customer 360 端到端联调。
+
+验收：数字员工能够在权限范围内完成跨系统数据查询、知识检索和业务分析。
+
+## 阶段 E：Domain Knowledge Pack 与多行业扩展
+
+**Knowledge SDK：**
+
+- KS-03 Domain Knowledge Pack Registry；
+- Healthcare Foundation；
+- Life Sciences；
+- Hospital Clinical；
+- 后续 Finance / Manufacturing。
+
+**OpenBot：**
+
+- Skills Descriptor Adapter；
+- Domain Skill Execution；
+- Workflow；
+- 专业任务路由和评测。
+
+验收：安装领域包可以扩展专业语义能力，不需要修改 OpenBot 核心数据模型，也不需要重复建设 Skill Runtime。
+
+---
+
+# 九、研发管理与交付要求
+
+## 9.1 每个团队必须独立交付
+
+OpenBot 团队必须交付：
+
+1. 代码变更；
+2. 数据模型和兼容迁移；
+3. RPC / API；
+4. Data Plan / Business Context Plan；
+5. Agent 执行桥接；
+6. 单元测试；
+7. 集成测试；
+8. 安全测试；
+9. Customer 360 演示；
+10. 技术文档和变更报告。
+
+Knowledge SDK 团队必须交付：
+
+1. Enterprise Semantic Foundation；
+2. Ontology / Mapping 模型；
+3. Domain Pack Registry；
+4. Terminology 接口；
+5. Evidence / Provenance 增强；
+6. API / Python SDK / MCP 契约；
+7. 单元测试；
+8. 存储和兼容性测试；
+9. 安全测试；
+10. 领域包样例和文档。
+
+## 9.2 跨团队联调要求
+
+每个阶段结束必须进行联合验收。
+
+不得出现：
+
+- OpenBot 对接一个 SDK 尚未发布的接口；
+- SDK 直接依赖 OpenBot 内部数据库文件；
+- 两边分别创建相同业务对象定义；
+- 两边对同一个对象定义进行独立写入；
+- 通过硬编码测试数据代替真实数据映射；
+- 用 Mock 通过代替真实 Connector 联调；
+- 仅凭 Planner 返回 granted 就宣称数据已成功执行；
+- 用 Agent 输出看似合理代替计算正确性验证。
+
+## 9.3 测试要求
+
+必须覆盖：
+
+**模型测试：**
+
+- Object Type；
+- Property；
+- Identity；
+- Relationship；
+- Mapping；
+- Version；
+- Domain Pack。
+
+**数据测试：**
+
+- 多源数据；
+- 重复实体；
+- 冲突属性；
+- 数据缺失；
+- 过期数据；
+- 不同单位；
+- 不同时间口径。
+
+**安全测试：**
+
+- Tenant 隔离；
+- User / Agent 权限交集；
+- 字段级权限；
+- 行级权限；
+- 数据源撤权；
+- 知识 ACL；
+- 缓存失效；
+- 关系遍历越权；
+- 业务操作审批。
+
+**端到端测试：**
+
+- 自然语言任务；
+- 对象识别；
+- 跨系统关联；
+- 数据查询；
+- 知识检索；
+- 指标计算；
+- Evidence；
+- 最终回答；
+- 操作审计。
+
+---
+
+# 十、架构红线与禁止事项
+
+1. 不重建 OpenBot 已有 Connector、Credential、Data Gateway、Data Capability、Agent Runtime、Tool Runtime 和 Workflow Runtime。
+2. 不在 Knowledge SDK 中直接执行企业数据库查询。
+3. 不允许 Agent 自由 SQL 绕过 Data Gateway。
+4. 不允许 AI 仅凭名称相似自动合并高风险业务实体。
+5. 不允许将数据库表直接等同于企业业务对象。
+6. 不允许把推断关系当作权威业务事实。
+7. 不允许将业务对象可发现等同于数据可访问。
+8. 不允许用全局 primary source 替代属性级数据权威管理。
+9. 不允许以文档知识权限替代业务数据源权限。
+10. 不允许通过缓存、物化或 Context Pack 绕过实时 ACL。
+11. 不允许将业务指标交给 LLM 无约束地自行计算。
+12. 不允许将 Domain Skill Runtime 放入 Knowledge SDK 重复建设。
+13. 不允许两个系统双写同一份业务语义模型。
+14. 不允许将未审核的领域模型或专业映射标记为权威。
+15. 不允许为了新架构破坏现有生产数据和接口兼容性。
+
+**Space / Schema 冻结要求：**
+
+- SDK Schema v6 保持冻结。
+- `/v2/spaces` 现有语义保持不变。
+- 未获得正式书面裁决前，不实施 Schema v7 不可逆 DDL。
+- 不实施生产数据迁移、生产切流和破坏性历史数据清理。
+- 新语义能力优先通过独立模块、兼容接口和非破坏性原型实施。
+- 任何涉及既有租户、Space、KB、ACL 和历史数据的迁移，必须先完成 Dry Run、兼容验证和审批。
+
+---
+
+# 十一、最终验收标准
+
+项目不能以“新增了几个模块”“增加了几个对象类型”作为最终完成标准。
+
+必须以数字员工是否具备真正的企业业务理解能力作为最终验收依据。
+
+| 能力 | 最终验收标准 |
+|---|---|
+| 企业业务对象 | 能统一表达企业主要业务实体 |
+| 对象身份 | 能识别多个系统中的同一真实业务实体 |
+| 业务关系 | 能理解并正确遍历对象之间的业务关系 |
+| 数据映射 | 能正确映射属性、单位、枚举和数据来源 |
+| 数据权威 | 能处理多系统数据冲突和时效问题 |
+| 业务语义 | 能理解指标、规则和专业概念 |
+| 任务规划 | 能从自然语言生成业务上下文和数据计划 |
+| 数据执行 | 能通过 OpenBot 安全执行真实数据查询 |
+| 知识融合 | 能将文档知识与实时业务数据关联 |
+| Evidence | 能追溯关键结论的数据和知识依据 |
+| 权限 | 无越权访问，权限撤销及时生效 |
+| 扩展性 | 能通过 Domain Pack 增加专业语义能力 |
+| 兼容性 | 不破坏现有 OpenBot 和 Knowledge SDK 产品能力 |
+
+最终必须能够完成至少一个真实企业场景的端到端业务任务，而不是只展示对象模型和数据目录。
+
+---
+
+# 十二、项目最终定位
+
+本次整改完成后，两个产品形成明确的协同关系：
+
+**Knowledge SDK：Enterprise Knowledge & Semantic Infrastructure**
+
+提供企业知识资产、通用语义、领域模型、业务本体、标准映射、知识关系、Evidence 和资源发现能力。
+
+**OpenBot：Enterprise Agent & Business Execution Platform**
+
+提供企业数据接入、业务对象运行时、业务上下文规划、Agent 执行、Skills、Workflow、数据查询和业务动作能力。
+
+二者协同形成：
+
+**Enterprise Business Understanding & Knowledge Fusion**
+
+让数字员工不只是知道企业有哪些数据库和文档，而是真正理解：
+
+- 企业有哪些业务对象；
+- 每个对象代表什么；
+- 对象之间如何关联；
+- 数据来自哪个系统；
+- 哪个系统的数据具有权威性；
+- 指标和规则如何定义；
+- 当前用户和 Agent 能够访问什么；
+- 哪些文档和知识能够解释业务数据；
+- 如何根据这些信息完成实际业务任务。
+
+**最终目标：让 OpenBot 数字员工从“能够连接企业系统、调用工具和检索知识的 AI 助手”，升级为“理解企业业务对象、业务关系、业务规则和业务流程，并能够在权限范围内完成业务工作的企业数字员工”。**
+
