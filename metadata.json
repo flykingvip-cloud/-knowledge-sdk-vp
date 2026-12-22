@@ -1,0 +1,6 @@
+{
+  "name": "Knowledge SDK",
+  "description": "Framework-independent, permission-aware, versioned knowledge library and interactive workbench from flykingvip-cloud/knowledge-sdk.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

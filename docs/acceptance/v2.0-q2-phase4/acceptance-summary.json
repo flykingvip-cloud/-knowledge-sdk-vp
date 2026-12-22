@@ -1,0 +1,86 @@
+{
+  "source_commit": "3f3674fb2e56fe165cc870ab2df9ff0d3299a678",
+  "recorded_at": "2026-11-25T09:41:54.400979+08:00",
+  "timezone": "Asia/Shanghai",
+  "l1": {
+    "passed": 548,
+    "skipped": 222,
+    "failed": 0,
+    "resource_warnings": 0
+  },
+  "l2_unittest": {
+    "passed": 767,
+    "skipped": 3,
+    "failed": 0
+  },
+  "l2_pytest": {
+    "passed": 767,
+    "skipped": 3,
+    "failed": 0,
+    "subtests_passed_separately": 215,
+    "warnings": {
+      "StarletteDeprecationWarning": 1
+    }
+  },
+  "l3": {
+    "sqlite_http_assertions": 52,
+    "postgres_http_assertions": 52,
+    "rls": true,
+    "four_connection_generations": true,
+    "dr_v4": true
+  },
+  "golden": {
+    "sqlite": {
+      "complete": 100,
+      "legacy": 75
+    },
+    "postgres": {
+      "complete": 100,
+      "legacy": 75
+    },
+    "acl_violations": 0,
+    "implicit_model_calls": 0
+  },
+  "l4": "PASS_FOUR_HARD_REQUIREMENTS_INDEPENDENT_HOSTED_HEADLESS",
+  "l5_m4": "PENDING_INDEPENDENT",
+  "enterprise_approval": "PENDING_EXTERNAL",
+  "tests_commit": "3ffcb419683af282e44c03ca1554250a9884d790",
+  "l4_detail": {
+    "headless": "Runtime --headless argument + HeadlessChrome product and UA; GitHub-hosted runner verified",
+    "independent_new_contexts": 2,
+    "engines": [
+      "sqlite",
+      "postgres_pgvector"
+    ],
+    "grouped_assertions_per_engine": 12,
+    "independent_browser_content_json_bodies_per_engine": 8,
+    "page_responses_per_engine": 12,
+    "console_errors_per_engine": 0,
+    "page_errors_per_engine": 0,
+    "requestfailed_per_engine": 0,
+    "capture_scope": "Before initial application goto through genuine logout, networkidle and context close",
+    "browser_demo_status": 404,
+    "browser_demo_paths": [
+      "/ui/demo/sign",
+      "/kb-prod/ui/demo/sign"
+    ],
+    "browser_demo_methods": [
+      "GET",
+      "POST"
+    ],
+    "browser_api_body_inspection": "PASS relevant content endpoints with semantics and forbidden fixture checks",
+    "expected_direct_http_negatives_per_engine": {
+      "signer404": 4,
+      "post_logout401": 1
+    },
+    "failed_prior_ci_attempts": [
+      45525909492,
+      45526254425
+    ],
+    "strict_enterprise_regressions_passed": 46
+  },
+  "infrastructure": "BOX_STOPPED_CI_CLEANUP_AND_SERVICE_TEARDOWN_VERIFIED",
+  "l4_tested_source_sha": "1186b066e984c29fa347bdd946fdc63ecb50e950",
+  "l4_run_url": "https://github.com/flykingvip-cloud/knowledge-sdk/actions/runs/45526947873",
+  "q2_exit": "HOLD_FINAL_INDEPENDENT_L5_AND_EXTERNAL_ENTERPRISE_APPROVAL"
+}

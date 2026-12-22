@@ -1,0 +1,414 @@
+{
+  "schema": "m1-readiness-1",
+  "work_item": "SDK-22",
+  "status": "pending_joint_signoff",
+  "scope_authorization": "owner-t58u-engineering-only-not-joint-signoff",
+  "refs": {
+    "main": "b953c9922cc1096e0e88455dab6746c01a9d27f9",
+    "v2.0.0_object": "4afc1d71f9f5583d93c28f3f4380544a4e5fcc46",
+    "v2.0.0_peeled": "b953c9922cc1096e0e88455dab6746c01a9d27f9",
+    "q3_m1": "69b6c986251161ca02b1e77b0806e2c8861a30b6",
+    "q3_m2": "d1532951b08c8ef950dc604aa3427ceb9eab5d75",
+    "wave1": "60b6436ed9fccb4b49ae32e30f1664412e505888"
+  },
+  "source_hashes": {
+    "00_CURRENT_STATE_AUDIT.md": "1e81d14f58047a9c4fb26fbd3e92b01f0636142cb21221d1ec10f9a60908944c",
+    "01_OPENBOT_REQUIREMENTS_MAPPING.md": "f49981aba20434398abda986be87dd9c8f8d840c6c43828f55b638051d2dbfd7",
+    "02_DOMAIN_MODEL_ALIGNMENT.md": "ffe3c7a530f979f7ad93721116179bb1ce346ecbe6d3576cf6251e5d56c1968e",
+    "03_DOMAIN_CONTRACTS.md": "f91e79e9b5cfe8bd7b9fedc5e420fc85961e5079bc3b217e3ba686ee8519a825",
+    "04_TEAM_A_NEXT_STAGE_EXECUTION_PLAN.md": "05bc5296482b7c7218c7a4ecec6e93b7f7bb1c87fc61fe2cc34632ce692c4450",
+    "05_TEAM_A_EXECUTION_DIRECTIVE_WAVE1.md": "c8120808051d58f229e2e4d0138b5b7d3709ad874c99665663d01ef3609fd715"
+  },
+  "required_signoff_roles": [
+    "owner",
+    "architecture",
+    "team_a",
+    "team_b"
+  ],
+  "approvals": [],
+  "decisions": [
+    {
+      "id": "D1",
+      "title": "Abolish canReadViaRobotBinding authority shortcut",
+      "status": "pending_joint_signoff",
+      "owner_role": "joint_architecture_sdk_adapter_review",
+      "owner_identity": null,
+      "options": [
+        {
+          "id": "A",
+          "description": "User ∩ Agent with explicit Deny, current generation/clearance/scope",
+          "pros": [
+            "No user privilege expansion; auditable common policy path"
+          ],
+          "cons": [
+            "Requires adapter to preserve trusted human identity"
+          ],
+          "risks": [
+            "Misbound human/agent identity must fail closed"
+          ],
+          "migration": "Remove shortcut in future adapter only after joint review; SDK already intersects"
+        },
+        {
+          "id": "B",
+          "description": "Robot binding grants human access",
+          "pros": [
+            "Alternative to compare, not approved"
+          ],
+          "cons": [
+            "Does not satisfy the recommended compatibility/security direction without a separate design"
+          ],
+          "risks": [
+            "Misbound human/agent identity must fail closed"
+          ],
+          "migration": "Not authorized; requires joint written decision and explicit implementation scope"
+        }
+      ],
+      "recommendation": "A",
+      "selected_option": null,
+      "dissent": [],
+      "open_questions": [
+        "Joint reviewers must record acceptance or dissent; absence is not agreement"
+      ],
+      "evidence": [
+        "docs/agent-runtime-compat.md",
+        "docs/architecture/knowledge-sdk-alignment/03_DOMAIN_CONTRACTS.md",
+        "docs/acceptance/v2.1-align-wave1/ALIGN_WAVE1_HANDOFF_REPORT.md"
+      ],
+      "approvals": []
+    },
+    {
+      "id": "D2",
+      "title": "Stable user_id for membership and ACL",
+      "status": "pending_joint_signoff",
+      "owner_role": "joint_architecture_sdk_adapter_review",
+      "owner_identity": null,
+      "options": [
+        {
+          "id": "A",
+          "description": "Canonical stable tenant+user_id; issuer/subject mapping upstream",
+          "pros": [
+            "Renames cannot transfer access"
+          ],
+          "cons": [
+            "Migration requires verified identity mapping"
+          ],
+          "risks": [
+            "Email recycling/ambiguous mappings must never grant access"
+          ],
+          "migration": "Future explicit mapping/backfill with orphan/duplicate checks; no current ACL migration"
+        },
+        {
+          "id": "B",
+          "description": "Email/username as ACL identity",
+          "pros": [
+            "Alternative to compare, not approved"
+          ],
+          "cons": [
+            "Does not satisfy the recommended compatibility/security direction without a separate design"
+          ],
+          "risks": [
+            "Email recycling/ambiguous mappings must never grant access"
+          ],
+          "migration": "Not authorized; requires joint written decision and explicit implementation scope"
+        }
+      ],
+      "recommendation": "A",
+      "selected_option": null,
+      "dissent": [],
+      "open_questions": [
+        "Joint reviewers must record acceptance or dissent; absence is not agreement"
+      ],
+      "evidence": [
+        "docs/agent-runtime-compat.md",
+        "docs/architecture/knowledge-sdk-alignment/03_DOMAIN_CONTRACTS.md",
+        "docs/acceptance/v2.1-align-wave1/ALIGN_WAVE1_HANDOFF_REPORT.md"
+      ],
+      "approvals": []
+    },
+    {
+      "id": "D3",
+      "title": "Personal-space tenant ownership",
+      "status": "pending_joint_signoff",
+      "owner_role": "joint_architecture_sdk_adapter_review",
+      "owner_identity": null,
+      "options": [
+        {
+          "id": "A",
+          "description": "Personal space stays inside explicit canonical tenant with owner_user_id",
+          "pros": [
+            "Preserves tenant hard boundary and current v5 behavior"
+          ],
+          "cons": [
+            "Cross-tenant personal portability requires separate future design"
+          ],
+          "risks": [
+            "Never guess tenant from URI or robot binding"
+          ],
+          "migration": "No current data moves; future explicit owner/tenant migration needs signed plan"
+        },
+        {
+          "id": "B",
+          "description": "Implicit personal tenant inferred from user/email/OpenBot alias",
+          "pros": [
+            "Alternative to compare, not approved"
+          ],
+          "cons": [
+            "Does not satisfy the recommended compatibility/security direction without a separate design"
+          ],
+          "risks": [
+            "Never guess tenant from URI or robot binding"
+          ],
+          "migration": "Not authorized; requires joint written decision and explicit implementation scope"
+        }
+      ],
+      "recommendation": "A",
+      "selected_option": null,
+      "dissent": [],
+      "open_questions": [
+        "Joint reviewers must record acceptance or dissent; absence is not agreement"
+      ],
+      "evidence": [
+        "docs/agent-runtime-compat.md",
+        "docs/architecture/knowledge-sdk-alignment/03_DOMAIN_CONTRACTS.md",
+        "docs/acceptance/v2.1-align-wave1/ALIGN_WAVE1_HANDOFF_REPORT.md"
+      ],
+      "approvals": []
+    },
+    {
+      "id": "D4",
+      "title": "version + opaque version_id dual identity",
+      "status": "pending_joint_signoff",
+      "owner_role": "joint_architecture_sdk_adapter_review",
+      "owner_identity": null,
+      "options": [
+        {
+          "id": "A",
+          "description": "Keep v1 integer version and authoritative bijective coordinate mapping",
+          "pros": [
+            "Lossless compatibility and evidence identity"
+          ],
+          "cons": [
+            "Requires trusted lookup and ambiguity rejection"
+          ],
+          "risks": [
+            "Wrong mapping can cite another resource; mapping grants no authority"
+          ],
+          "migration": "Future physical version_id only in approved reversible migration; current TS helper is reference mapping only"
+        },
+        {
+          "id": "B",
+          "description": "Replace integer version or derive opaque ID heuristically",
+          "pros": [
+            "Alternative to compare, not approved"
+          ],
+          "cons": [
+            "Does not satisfy the recommended compatibility/security direction without a separate design"
+          ],
+          "risks": [
+            "Wrong mapping can cite another resource; mapping grants no authority"
+          ],
+          "migration": "Not authorized; requires joint written decision and explicit implementation scope"
+        }
+      ],
+      "recommendation": "A",
+      "selected_option": null,
+      "dissent": [],
+      "open_questions": [
+        "Joint reviewers must record acceptance or dissent; absence is not agreement"
+      ],
+      "evidence": [
+        "docs/agent-runtime-compat.md",
+        "docs/architecture/knowledge-sdk-alignment/03_DOMAIN_CONTRACTS.md",
+        "docs/acceptance/v2.1-align-wave1/ALIGN_WAVE1_HANDOFF_REPORT.md"
+      ],
+      "approvals": []
+    },
+    {
+      "id": "D5",
+      "title": "Future standard JSON v2 route evolution",
+      "status": "pending_joint_signoff",
+      "owner_role": "joint_architecture_sdk_adapter_review",
+      "owner_identity": null,
+      "options": [
+        {
+          "id": "A",
+          "description": "Parallel draft /v2 JSON and stable v1; unified error envelope",
+          "pros": [
+            "Backwards-compatible adapter preparation"
+          ],
+          "cons": [
+            "Two contracts need explicit version governance"
+          ],
+          "risks": [
+            "Draft fields are not frozen/implemented API promises"
+          ],
+          "migration": "Only assets now; no runtime routes until signed M1/Wave2 taskbook"
+        },
+        {
+          "id": "B",
+          "description": "Rewrite/wrap existing v1 immediately",
+          "pros": [
+            "Alternative to compare, not approved"
+          ],
+          "cons": [
+            "Does not satisfy the recommended compatibility/security direction without a separate design"
+          ],
+          "risks": [
+            "Draft fields are not frozen/implemented API promises"
+          ],
+          "migration": "Not authorized; requires joint written decision and explicit implementation scope"
+        }
+      ],
+      "recommendation": "A",
+      "selected_option": null,
+      "dissent": [],
+      "open_questions": [
+        "Joint reviewers must record acceptance or dissent; absence is not agreement"
+      ],
+      "evidence": [
+        "docs/agent-runtime-compat.md",
+        "docs/architecture/knowledge-sdk-alignment/03_DOMAIN_CONTRACTS.md",
+        "docs/acceptance/v2.1-align-wave1/ALIGN_WAVE1_HANDOFF_REPORT.md"
+      ],
+      "approvals": []
+    },
+    {
+      "id": "D6",
+      "title": "Baseline convergence and 1.2.0/v2.0.0 metadata drift",
+      "status": "pending_joint_signoff",
+      "owner_role": "joint_architecture_sdk_adapter_review",
+      "owner_identity": null,
+      "options": [
+        {
+          "id": "A",
+          "description": "Preserve exact refs; make future release/version decision explicitly",
+          "pros": [
+            "No unapproved consequential Git/release operation"
+          ],
+          "cons": [
+            "Known historical SemVer drift remains visible"
+          ],
+          "risks": [
+            "v2.0.0 is historical Q2+CI marker, not package metadata2.0"
+          ],
+          "migration": "No current main/tag/version mutation; future owner release approval must define version/breaking policy"
+        },
+        {
+          "id": "B",
+          "description": "Move tag, merge Q3 into main, or silently relabel package now",
+          "pros": [
+            "Alternative to compare, not approved"
+          ],
+          "cons": [
+            "Does not satisfy the recommended compatibility/security direction without a separate design"
+          ],
+          "risks": [
+            "v2.0.0 is historical Q2+CI marker, not package metadata2.0"
+          ],
+          "migration": "Not authorized; requires joint written decision and explicit implementation scope"
+        }
+      ],
+      "recommendation": "A",
+      "selected_option": null,
+      "dissent": [],
+      "open_questions": [
+        "Joint reviewers must record acceptance or dissent; absence is not agreement"
+      ],
+      "evidence": [
+        "docs/agent-runtime-compat.md",
+        "docs/architecture/knowledge-sdk-alignment/03_DOMAIN_CONTRACTS.md",
+        "docs/acceptance/v2.1-align-wave1/ALIGN_WAVE1_HANDOFF_REPORT.md"
+      ],
+      "approvals": []
+    },
+    {
+      "id": "D7",
+      "title": "Future Schema6 NON-security metadata_snapshot",
+      "status": "pending_joint_signoff",
+      "owner_role": "joint_architecture_sdk_adapter_review",
+      "owner_identity": null,
+      "options": [
+        {
+          "id": "A",
+          "description": "Consider allowlisted business metadata snapshot after joint schema review",
+          "pros": [
+            "Could support real historical title/business metadata rollback"
+          ],
+          "cons": [
+            "New model/migration/storage/privacy requirements; absent old history remains absent"
+          ],
+          "risks": [
+            "Explicitly exclude ACL, rights, principals, generations, secrets, grants; current security always authoritative"
+          ],
+          "migration": "Future approved Schema6 only; forward/backward restore/retention design required"
+        },
+        {
+          "id": "B",
+          "description": "No snapshots, or security/ACL historical snapshots",
+          "pros": [
+            "Alternative to compare, not approved"
+          ],
+          "cons": [
+            "Does not satisfy the recommended compatibility/security direction without a separate design"
+          ],
+          "risks": [
+            "Explicitly exclude ACL, rights, principals, generations, secrets, grants; current security always authoritative"
+          ],
+          "migration": "Not authorized; requires joint written decision and explicit implementation scope"
+        }
+      ],
+      "recommendation": "A",
+      "selected_option": null,
+      "dissent": [],
+      "open_questions": [
+        "Joint reviewers must record acceptance or dissent; absence is not agreement"
+      ],
+      "evidence": [
+        "docs/agent-runtime-compat.md",
+        "docs/architecture/knowledge-sdk-alignment/03_DOMAIN_CONTRACTS.md",
+        "docs/acceptance/v2.1-align-wave1/ALIGN_WAVE1_HANDOFF_REPORT.md"
+      ],
+      "approvals": []
+    }
+  ],
+  "freeze_authorized": false,
+  "contract_delta_status": "VERIFIED_DRAFT_CONTRACTS_PENDING_JOINT_SIGNOFF",
+  "contract_asset_hashes": {
+    "docs/architecture/knowledge-sdk-alignment/M1_DECISION_PACKAGE.md": "45d017cda4038718c7f12c0d89d2aa4cbc406e40ab45e8051f0a21a8129a9c73",
+    "docs/architecture/knowledge-sdk-alignment/WAVE1P5B_SOURCE_PROVENANCE.json": "4ecf13191c87f362bf4c5cfe878ad914742c9e55789feaea53f7b886895a92d3",
+    "docs/architecture/knowledge-sdk-alignment/contracts/.gitignore": "4d56952b0fb13bf8f9b6c13a6d4c34a075bac3af447636a1df4335d7576e2f97",
+    "docs/architecture/knowledge-sdk-alignment/contracts/README.md": "14144e90a621b3d5dc3eadeefbb3b4e8a312b82d0b7ea9dd74390ca3d2d17830",
+    "docs/architecture/knowledge-sdk-alignment/contracts/contract-fixtures/agent-intersection-deny.json": "d535a70749500fd903c4e27d7024d270557af6c88cbdc1864456a74b415a3f10",
+    "docs/architecture/knowledge-sdk-alignment/contracts/contract-fixtures/calibrated-search-response.json": "ffbc876db333ee0fdbfe219b4e9db442173c665c0f41ab98f1495fcd777c11e2",
+    "docs/architecture/knowledge-sdk-alignment/contracts/contract-fixtures/dual-uri-evidence.json": "4d62459fed7ed4da4dabf6604cdf06e59d318f78485f8de15b08e17f2c495791",
+    "docs/architecture/knowledge-sdk-alignment/contracts/contract-fixtures/error-envelope.json": "f1c0538c45f9323383e4ce9e0fe1ebda0f8faabafc8bdf0e9d88cc47eedccef6",
+    "docs/architecture/knowledge-sdk-alignment/contracts/contract-fixtures/hash-vectors-utf8.json": "c350210a595ede70f6a7d420069fc4a1fda5409783f9225550706b44842119ca",
+    "docs/architecture/knowledge-sdk-alignment/contracts/contract-fixtures/identity-context.json": "16588221f0d1a2366f735266dd7ecd7d594408544601d8eb8025f7c6dece4f34",
+    "docs/architecture/knowledge-sdk-alignment/contracts/contract-fixtures/identity-lifecycle-fixtures.json": "9ee7ff9148341f4f80405525c2366d0ca665f727cbc38e9b1dd6f1149eb6be3d",
+    "docs/architecture/knowledge-sdk-alignment/contracts/contract-fixtures/kb-lifecycle.json": "500ec24e25bcd20755ffeecc61cda98f2349e0eb19b4bd2becd03c833173ce10",
+    "docs/architecture/knowledge-sdk-alignment/contracts/contract-fixtures/policy-generation-cases.json": "18b4d60a1c9e3e4817f34cd44300bc00e1efcfe4bfe73924c700a68480fbce7f",
+    "docs/architecture/knowledge-sdk-alignment/contracts/contract-fixtures/rollback-activation-cases.json": "cf32b61bce87c131eed6285011a3a99d0ba0840676be8e9bb94c7f7e82b9c9c8",
+    "docs/architecture/knowledge-sdk-alignment/contracts/contract-fixtures/signed-request-canonicalization.json": "84e95ce2534838e050a11fb08c33f96c24e6dd927764e72584399c15eaa27fc6",
+    "docs/architecture/knowledge-sdk-alignment/contracts/delta_contracts.py": "07e86adb06b84854995f3d2d2b564860379282c4b1ede5da91b4746554396271",
+    "docs/architecture/knowledge-sdk-alignment/contracts/fixture-evidence-boundaries.json": "a024b8066ae0edd5ed3575e516027c160da86f29aa7a930981fc80b410c3cbd9",
+    "docs/architecture/knowledge-sdk-alignment/contracts/fixture-schemas.json": "17a454d94398f8aef26858d2c02e87c8919bb489c33e475ddc857be8a3a132f5",
+    "docs/architecture/knowledge-sdk-alignment/contracts/generate_assets.py": "0a3f689e760e1ea278749b137e4f5b6c046e0fb76bf5ac2ecb8b94a0e0790247",
+    "docs/architecture/knowledge-sdk-alignment/contracts/minimum-slice-checklist.json": "b789df23561b9bb2f9a5f17bd90d29ba1b2677248ad05e7a3929eb91cdd5e3f9",
+    "docs/architecture/knowledge-sdk-alignment/contracts/openapi-v2-draft.yaml": "824b74a3bcb44dcda63938624779d4f32b361ea2567d471690f751e6afcaf12b",
+    "docs/architecture/knowledge-sdk-alignment/contracts/openbot-adapter-dto.d.ts": "815f447d9c1ac6d5e9b614caa427941f14b780ac2c37fb67f8552705005e3d26",
+    "docs/architecture/knowledge-sdk-alignment/contracts/package-lock.json": "529ef0f02a19d9dbe7e8563fae9ae1745c169b373e6b6ba3cd656c1e37e4cf56",
+    "docs/architecture/knowledge-sdk-alignment/contracts/package.json": "dbf08a7c408387765d2f63b5708d7d105750542f676a548aaca978406a0e2c8e",
+    "docs/architecture/knowledge-sdk-alignment/contracts/uri-mapping.test.ts": "0aa6832477a886f69a53d6452f546299e57a70580f9d038d960578dbae088a17",
+    "docs/architecture/knowledge-sdk-alignment/contracts/uri-mapping.ts": "e90ebc7ceb5d28fac50edbdb1f4bd47f3ed47cca2ac5fc8588772269d10408c4",
+    "docs/architecture/knowledge-sdk-alignment/contracts/validate_assets.py": "77995e2400f7e3a7cc41e462b033240edd3e5ad915131c0ef5480775c8b1e4a4",
+    "docs/architecture/knowledge-sdk-alignment/validate_m1_manifest.py": "ca9c75ab38a44487e76991a54bec70effcd94289501f8a445741ed69b30903eb"
+  },
+  "delta_source_hashes": {
+    "06_WAVE1_ACCEPTANCE_AND_NEXT_DIRECTIVE.md": "aa4adb3c73ef4488f24540f73f05f2f79567b635cea1ae39936709184c28d560",
+    "07_TEAM_A_TO_TEAM_B_CONSENSUS_RESPONSE.md": "1cfe9b4b60522ed48871ce5272cfd2bfa8c35baaf7f6dc528de59731e696a70c",
+    "08_TEAM_A_DELTA_SIGNOFF_AND_MIN_SLICE.md": "78efad1e4bc90c179edf46226475d4f3c1acfd4ba25b30390234c75cfb230096",
+    "09_WAVE1P5_CONSOLIDATED_EXECUTION_DIRECTIVE.md": "0ed8076cf0fffda4dd794c9438cfd581e6a2c7c430a70fe4f03a3464cd4f3cac",
+    "10_WAVE1P5_ACCEPTANCE_AND_DELTA_DIRECTIVE.md": "d7c3330c0c2c7ae9756fe23a2cab0de8b3c14bc192ea7eb2d4105d32e82a401d",
+    "SOURCE10_STANDALONE_T59_ORIGINAL.md": "3c01cfb0e8fb43f675116ffb0963273a6edcc58596b01685172d854ccf0afc2c"
+  }
+}

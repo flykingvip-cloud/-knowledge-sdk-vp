@@ -1,0 +1,1824 @@
+{
+  "runtime_captured": true,
+  "nonproduction_only": true,
+  "source_base_sha": "5a139e574ef68bcc045b70af32aee67f92c172b3",
+  "capture_method": "Actual signed loopback HTTP requests, parsed actual response bytes; test-only pseudosecret and synthetic fixture identities/content. No production captures.",
+  "engines": [
+    {
+      "engine": "sqlite",
+      "runtime_captured": true,
+      "test_only_pseudo_secret": "WAVE2-TEST-ONLY-PSEUDO-SECRET-DO-NOT-USE-REAL",
+      "assertions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10"
+      ],
+      "events": [
+        {
+          "method": "POST",
+          "target": "/v2/assets",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjoxLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "4845a1455b7e5d3dac33804506d590b6",
+            "X-KB-Signature": "3621d654185fd781fc1b226a981b3c9898bb2460ce61e734daa2e38c16cc9bdf",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json",
+            "Idempotency-Key": "ingest"
+          },
+          "request_body": {
+            "kb_id": "primary",
+            "content": "alpha evidence",
+            "filename": "fixture.txt",
+            "asset_type": "document",
+            "idempotency_key": "ingest"
+          },
+          "response_status": 200,
+          "response_body": {
+            "activated": true,
+            "author_id": "owner",
+            "created_at": "2026-11-25T12:53:06.257983+00:00",
+            "created_version": 1,
+            "current_version": 1,
+            "doc_id": "cba3e6e7-4187-4605-9fab-c892042dee26",
+            "filename": "fixture.txt",
+            "hash_algorithm": "sha256",
+            "lifecycle_state": "published",
+            "published_at": "",
+            "publisher_id": "",
+            "raw_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "reviewer_id": "",
+            "rollback_from_version": null,
+            "rollback_scope": "content_and_filename_only",
+            "semantic_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "source_issue_id": "",
+            "version": 1,
+            "version_id": "755c0a84cbac46c7a7cf9fe93f24ec6b",
+            "version_label": "1"
+          }
+        },
+        {
+          "method": "GET",
+          "target": "/v2/assets/cba3e6e7-4187-4605-9fab-c892042dee26",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOltdLCJwb2xpY3lfZ2VuZXJhdGlvbiI6MSwicm9sZXMiOltdLCJzZXNzaW9uX2lkIjoidGVzdC1zZXNzaW9uIiwic3ViamVjdF9pZCI6InJlYWRlciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjoxLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "1b1af5db34e43fc805ed5a9c0a0d7d65",
+            "X-KB-Signature": "d6e4a2bd596a3185cd217005a707dc0f69761079a08a9fbcb437ff4d708c0fc2",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": null,
+          "response_status": 200,
+          "response_body": {
+            "doc_id": "cba3e6e7-4187-4605-9fab-c892042dee26",
+            "tenant_id": "enterprise-a",
+            "kb_id": "primary",
+            "owner_id": "owner",
+            "title": "fixture.txt",
+            "asset_type": "document",
+            "source_kind": "upload",
+            "source_ref": "",
+            "visibility": "private",
+            "current_version": 1,
+            "current_version_id": "755c0a84cbac46c7a7cf9fe93f24ec6b",
+            "lifecycle_state": "published",
+            "archived": false,
+            "archived_at": null,
+            "tags": [],
+            "metadata": {
+              "asset_type": "document"
+            },
+            "domain_metadata": {
+              "schema_ref": null,
+              "payload": {}
+            },
+            "valid_from": null,
+            "valid_to": null
+          }
+        },
+        {
+          "method": "GET",
+          "target": "/v2/assets/cba3e6e7-4187-4605-9fab-c892042dee26",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOltdLCJwb2xpY3lfZ2VuZXJhdGlvbiI6MSwicm9sZXMiOltdLCJzZXNzaW9uX2lkIjoidGVzdC1zZXNzaW9uIiwic3ViamVjdF9pZCI6Im91dHNpZGVyIn0sImFnZW50Ijp7ImFnZW50X2lkIjoiYm91bmQtYWdlbnQiLCJwcm9maWxlX2dlbmVyYXRpb24iOjEsInRhc2tfaWQiOiIifSwicHVycG9zZSI6InJlYWQiLCJyZXF1ZXN0X2lkIjoid2F2ZTItdGVzdCIsInRlbmFudF9pZCI6ImVudGVycHJpc2UtYSJ9",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "a77f0d17ecf39f4a3821de87cf0dcc2a",
+            "X-KB-Signature": "baf3fcce9f9f8d885aab2abd1227d711600fb4de9b0a982f90034ec76d650d30",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": null,
+          "response_status": 403,
+          "response_body": {
+            "error": {
+              "code": "PERMISSION_DENIED",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "target": "/v2/assets/cba3e6e7-4187-4605-9fab-c892042dee26",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOltdLCJwb2xpY3lfZ2VuZXJhdGlvbiI6MSwicm9sZXMiOltdLCJzZXNzaW9uX2lkIjoidGVzdC1zZXNzaW9uIiwic3ViamVjdF9pZCI6InJlYWRlciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6InVuYm91bmQtYWdlbnQiLCJwcm9maWxlX2dlbmVyYXRpb24iOjEsInRhc2tfaWQiOiIifSwicHVycG9zZSI6InJlYWQiLCJyZXF1ZXN0X2lkIjoid2F2ZTItdGVzdCIsInRlbmFudF9pZCI6ImVudGVycHJpc2UtYSJ9",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "8979f087628a9f49046b87133eda48f1",
+            "X-KB-Signature": "9e6ed84737be47043ee392ca9281b06583dc104b45ffad3784ef8fcd4cafce91",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": null,
+          "response_status": 403,
+          "response_body": {
+            "error": {
+              "code": "PERMISSION_DENIED",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "target": "/v2/assets/cba3e6e7-4187-4605-9fab-c892042dee26",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicm9sZXMiOltdLCJzZXNzaW9uX2lkIjoidGVzdC1zZXNzaW9uIiwic3ViamVjdF9pZCI6Im93bmVyIn0sImFnZW50Ijp7ImFnZW50X2lkIjoiYm91bmQtYWdlbnQiLCJwcm9maWxlX2dlbmVyYXRpb24iOjEsInRhc2tfaWQiOiIifSwicHVycG9zZSI6InJlYWQiLCJyZXF1ZXN0X2lkIjoid2F2ZTItdGVzdCIsInRlbmFudF9pZCI6ImVudGVycHJpc2UtYSJ9",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "ce605df6f7c429e141b7ea57fa4c0ac5",
+            "X-KB-Signature": "25c7bd03450cd176a14030399396242bcad889c2e21919e5fe7d483a9f2de400",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": null,
+          "response_status": 400,
+          "response_body": {
+            "error": {
+              "code": "VALIDATION_ERROR",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "target": "/v2/assets/cba3e6e7-4187-4605-9fab-c892042dee26",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjoxLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "77e6f529742557733939b02f57d381ad",
+            "X-KB-Signature": "bf4f6c9ba5e7594ff9f6157ffa2d5a061d49db622632d6f8a1c4b8ada9ff87bd",
+            "X-Tenant-Id": "",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": null,
+          "response_status": 403,
+          "response_body": {
+            "error": {
+              "code": "PERMISSION_DENIED",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "target": "/v2/assets/cba3e6e7-4187-4605-9fab-c892042dee26",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjoxLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWIifQ==",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "b470e3ffb91002cfbce050f5fb1ce95d",
+            "X-KB-Signature": "7b1992aede503bed2a42b8616cb8e0b52370111b3934cc766f9dd08f7d6dca7c",
+            "X-Tenant-Id": "enterprise-b",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": null,
+          "response_status": 403,
+          "response_body": {
+            "error": {
+              "code": "PERMISSION_DENIED",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "target": "/v2/assets/cba3e6e7-4187-4605-9fab-c892042dee26",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOltdLCJwb2xpY3lfZ2VuZXJhdGlvbiI6MSwicm9sZXMiOltdLCJzZXNzaW9uX2lkIjoidGVzdC1zZXNzaW9uIiwic3ViamVjdF9pZCI6InJlYWRlciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjoxLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "5b5f2d7b59566b7ea826a5df21213e18",
+            "X-KB-Signature": "a3ea3704e9d74f0b338bc623429403978e0bca7c6ceaeab09d14a98b355d15df",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": null,
+          "response_status": 403,
+          "response_body": {
+            "error": {
+              "code": "PERMISSION_DENIED",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "target": "/v2/assets/cba3e6e7-4187-4605-9fab-c892042dee26",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOltdLCJwb2xpY3lfZ2VuZXJhdGlvbiI6MSwicm9sZXMiOltdLCJzZXNzaW9uX2lkIjoidGVzdC1zZXNzaW9uIiwic3ViamVjdF9pZCI6InJlYWRlciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjoxLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "6f31a7b32c5e4535f56539896b228e6c",
+            "X-KB-Signature": "ecd8872c880957f73db3cfd9c91f8c2a147d6eecb22bf757288bd3fa7954fe22",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": null,
+          "response_status": 403,
+          "response_body": {
+            "error": {
+              "code": "IDENTITY_REVOKED",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "target": "/v2/assets/cba3e6e7-4187-4605-9fab-c892042dee26",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOltdLCJwb2xpY3lfZ2VuZXJhdGlvbiI6MSwicm9sZXMiOltdLCJzZXNzaW9uX2lkIjoidGVzdC1zZXNzaW9uIiwic3ViamVjdF9pZCI6InJlYWRlciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjoxLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "e4288900cfd4b464265b9eeaec99811d",
+            "X-KB-Signature": "66786a783fc4c6a21d2850d56fdf6c82f58cb0fbecb42604dcef2e83d7bd8e67",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": null,
+          "response_status": 403,
+          "response_body": {
+            "error": {
+              "code": "PERMISSION_DENIED",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "target": "/v2/assets/cba3e6e7-4187-4605-9fab-c892042dee26",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "62d7c9987e7e85c10666c5b040d152bf",
+            "X-KB-Signature": "843367926b43bb766ac44f8b980b03bb00e7643f6f605d41d69d3525ece7cfd1",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": null,
+          "response_status": 503,
+          "response_body": {
+            "error": {
+              "code": "BACKEND_UNAVAILABLE",
+              "message": "Request unavailable",
+              "retryable": true,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/retrieval:search",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "94af67861395eb56614ad51a0c28d12e",
+            "X-KB-Signature": "c843702949a181c8c91ea40f62743a4411a8027bafd19280a04f42483eb48359",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": {
+            "query": "alpha",
+            "mode": "keyword",
+            "limit": 10,
+            "scope": {
+              "mode": "all"
+            },
+            "filters": {
+              "asset_types": [],
+              "tags": [],
+              "lifecycle_states": []
+            },
+            "rerank": {
+              "enabled": false,
+              "reranker_id": "",
+              "top_k": 40
+            },
+            "calibration": {
+              "enabled": false,
+              "min_calibrated_score": 0
+            }
+          },
+          "response_status": 200,
+          "response_body": {
+            "mode": "keyword",
+            "reranker_id": "",
+            "calibrator_id": "",
+            "calibration_applied": false,
+            "candidate_budget_exhausted": false,
+            "filtered_below_threshold": 0,
+            "hits": [
+              {
+                "doc_id": "cba3e6e7-4187-4605-9fab-c892042dee26",
+                "kb_id": "primary",
+                "version": 1,
+                "version_id": "755c0a84cbac46c7a7cf9fe93f24ec6b",
+                "chunk_id": "70a6ee653abb4f6c24970a3a1c31c49e",
+                "title": "fixture.txt",
+                "score": 0.01639344262295082,
+                "raw_score": 0.01639344262295082,
+                "rerank_score": 0.0,
+                "calibrated_score": 0.0,
+                "excerpt": "alpha evidence",
+                "excerpt_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+                "source_uri": "kb://org/enterprise-a/doc/cba3e6e7-4187-4605-9fab-c892042dee26@1#chunk=70a6ee653abb4f6c24970a3a1c31c49e",
+                "truncated": false,
+                "masking_summary": "",
+                "score_breakdown": {
+                  "keyword_rank": 1,
+                  "vector_rank": 0,
+                  "fusion_method": "rrf"
+                },
+                "hash_algorithm": "sha256"
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/citations:verify",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "11f99f4c481273e0e19f7506d3b7dadb",
+            "X-KB-Signature": "4768227b6db3b367bdea25a776c018411ec26258c0d424e8aacffccea3baad4d",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": {
+            "evidence_id": "test-evidence",
+            "tenant_id": "enterprise-a",
+            "kb_id": "primary",
+            "doc_id": "cba3e6e7-4187-4605-9fab-c892042dee26",
+            "version": 1,
+            "version_id": "755c0a84cbac46c7a7cf9fe93f24ec6b",
+            "chunk_id": "70a6ee653abb4f6c24970a3a1c31c49e",
+            "anchor_id": "",
+            "title": "fixture.txt",
+            "section_path": [],
+            "excerpt": "alpha evidence",
+            "excerpt_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "canonical_uri": "kb://org/enterprise-a/doc/cba3e6e7-4187-4605-9fab-c892042dee26@1#chunk=70a6ee653abb4f6c24970a3a1c31c49e",
+            "locator": {
+              "page": 0,
+              "char_start": 0,
+              "char_end": 14,
+              "table_cell": null
+            },
+            "masking_summary": "",
+            "verification_status": "unverified",
+            "hash_algorithm": "sha256"
+          },
+          "response_status": 200,
+          "response_body": {
+            "evidence_id": "test-evidence",
+            "tenant_id": "enterprise-a",
+            "kb_id": "primary",
+            "doc_id": "cba3e6e7-4187-4605-9fab-c892042dee26",
+            "version": 1,
+            "version_id": "755c0a84cbac46c7a7cf9fe93f24ec6b",
+            "chunk_id": "70a6ee653abb4f6c24970a3a1c31c49e",
+            "anchor_id": "",
+            "title": "fixture.txt",
+            "section_path": [],
+            "excerpt": "alpha evidence",
+            "excerpt_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "canonical_uri": "kb://org/enterprise-a/doc/cba3e6e7-4187-4605-9fab-c892042dee26@1#chunk=70a6ee653abb4f6c24970a3a1c31c49e",
+            "locator": {
+              "page": 0,
+              "char_start": 0,
+              "char_end": 14,
+              "table_cell": null
+            },
+            "masking_summary": "",
+            "verification_status": "verified",
+            "hash_algorithm": "sha256"
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/citations:verify",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "f057c01da52578b0186b59e6e5d5e887",
+            "X-KB-Signature": "69a023ed6f007dbd966ac39d1f239a8905749aa36be6bc46d38ced325daf805b",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": {
+            "evidence_id": "test-evidence",
+            "tenant_id": "enterprise-a",
+            "kb_id": "primary",
+            "doc_id": "cba3e6e7-4187-4605-9fab-c892042dee26",
+            "version": 1,
+            "version_id": "755c0a84cbac46c7a7cf9fe93f24ec6b",
+            "chunk_id": "70a6ee653abb4f6c24970a3a1c31c49e",
+            "anchor_id": "",
+            "title": "fixture.txt",
+            "section_path": [],
+            "excerpt": "tampered",
+            "excerpt_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "canonical_uri": "kb://org/enterprise-a/doc/cba3e6e7-4187-4605-9fab-c892042dee26@1#chunk=70a6ee653abb4f6c24970a3a1c31c49e",
+            "locator": {
+              "page": 0,
+              "char_start": 0,
+              "char_end": 14,
+              "table_cell": null
+            },
+            "masking_summary": "",
+            "verification_status": "unverified",
+            "hash_algorithm": "sha256"
+          },
+          "response_status": 400,
+          "response_body": {
+            "error": {
+              "code": "TAMPERED_EXCERPT",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/citations:verify",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "226bda17998cd51e573b128b5ed88cf3",
+            "X-KB-Signature": "33a77e36c5ebeea429c26c9055ce48e8034af4aef3a1589e9c97179dd1d161d1",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": {
+            "evidence_id": "test-evidence",
+            "tenant_id": "enterprise-a",
+            "kb_id": "primary",
+            "doc_id": "cba3e6e7-4187-4605-9fab-c892042dee26",
+            "version": 1,
+            "version_id": "755c0a84cbac46c7a7cf9fe93f24ec6b",
+            "chunk_id": "70a6ee653abb4f6c24970a3a1c31c49e",
+            "anchor_id": "70a7c77b44d80dca2fefd65e8b27ad5f",
+            "title": "fixture.txt",
+            "section_path": [],
+            "excerpt": "alpha evidence",
+            "excerpt_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "canonical_uri": "kb://org/enterprise-a/doc/cba3e6e7-4187-4605-9fab-c892042dee26@1#anchor=70a7c77b44d80dca2fefd65e8b27ad5f",
+            "locator": {
+              "page": 0,
+              "char_start": 0,
+              "char_end": 14,
+              "table_cell": null
+            },
+            "masking_summary": "",
+            "verification_status": "unverified",
+            "hash_algorithm": "sha256"
+          },
+          "response_status": 200,
+          "response_body": {
+            "evidence_id": "test-evidence",
+            "tenant_id": "enterprise-a",
+            "kb_id": "primary",
+            "doc_id": "cba3e6e7-4187-4605-9fab-c892042dee26",
+            "version": 1,
+            "version_id": "755c0a84cbac46c7a7cf9fe93f24ec6b",
+            "chunk_id": "70a6ee653abb4f6c24970a3a1c31c49e",
+            "anchor_id": "70a7c77b44d80dca2fefd65e8b27ad5f",
+            "title": "fixture.txt",
+            "section_path": [],
+            "excerpt": "alpha evidence",
+            "excerpt_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "canonical_uri": "kb://org/enterprise-a/doc/cba3e6e7-4187-4605-9fab-c892042dee26@1#anchor=70a7c77b44d80dca2fefd65e8b27ad5f",
+            "locator": {
+              "page": 0,
+              "char_start": 0,
+              "char_end": 14,
+              "table_cell": null
+            },
+            "masking_summary": "",
+            "verification_status": "verified",
+            "hash_algorithm": "sha256"
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/citations:verify",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "48666556ec9c3e967116393471a98b16",
+            "X-KB-Signature": "9d674a885bc4dbc43d2483934cb620528928a83d3f168241406cdfa3e2ccc67e",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": {
+            "evidence_id": "test-evidence",
+            "tenant_id": "enterprise-a",
+            "kb_id": "primary",
+            "doc_id": "cba3e6e7-4187-4605-9fab-c892042dee26",
+            "version": 1,
+            "version_id": "755c0a84cbac46c7a7cf9fe93f24ec6b",
+            "chunk_id": "70a6ee653abb4f6c24970a3a1c31c49e",
+            "anchor_id": "",
+            "title": "forged-title",
+            "section_path": [],
+            "excerpt": "alpha evidence",
+            "excerpt_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "canonical_uri": "kb://org/enterprise-a/doc/cba3e6e7-4187-4605-9fab-c892042dee26@1#chunk=70a6ee653abb4f6c24970a3a1c31c49e",
+            "locator": {
+              "page": 0,
+              "char_start": 0,
+              "char_end": 14,
+              "table_cell": null
+            },
+            "masking_summary": "",
+            "verification_status": "unverified",
+            "hash_algorithm": "sha256"
+          },
+          "response_status": 400,
+          "response_body": {
+            "error": {
+              "code": "VALIDATION_ERROR",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/citations:verify",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "a65941ad786838c9087c2148a8d4df3c",
+            "X-KB-Signature": "180b673d3b4199cc8b666a8a4e8e5a949e48b67ad3e20b3be5bc5450f8e447c4",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": {
+            "evidence_id": "test-evidence",
+            "tenant_id": "enterprise-a",
+            "kb_id": "primary",
+            "doc_id": "cba3e6e7-4187-4605-9fab-c892042dee26",
+            "version": 1,
+            "version_id": "755c0a84cbac46c7a7cf9fe93f24ec6b",
+            "chunk_id": "70a6ee653abb4f6c24970a3a1c31c49e",
+            "anchor_id": "",
+            "title": "fixture.txt",
+            "section_path": [],
+            "excerpt": "alpha evidence",
+            "excerpt_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "canonical_uri": "kb://org/enterprise-a/doc/cba3e6e7-4187-4605-9fab-c892042dee26@1#chunk=70a6ee653abb4f6c24970a3a1c31c49e",
+            "locator": {
+              "page": 0,
+              "char_start": 0,
+              "char_end": 999999,
+              "table_cell": null
+            },
+            "masking_summary": "",
+            "verification_status": "unverified",
+            "hash_algorithm": "sha256"
+          },
+          "response_status": 400,
+          "response_body": {
+            "error": {
+              "code": "VALIDATION_ERROR",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/citations:verify",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "901a4f2040737a1cc6062ff9190ec7d0",
+            "X-KB-Signature": "93bd93bc7bbdc73bf791cb67446fbf34a1042b8fe826895f7fcd2d8536f34736",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": {
+            "evidence_id": "test-evidence",
+            "tenant_id": "enterprise-a",
+            "kb_id": "primary",
+            "doc_id": "cba3e6e7-4187-4605-9fab-c892042dee26",
+            "version": 1,
+            "version_id": "unknown-history",
+            "chunk_id": "70a6ee653abb4f6c24970a3a1c31c49e",
+            "anchor_id": "",
+            "title": "fixture.txt",
+            "section_path": [],
+            "excerpt": "alpha evidence",
+            "excerpt_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "canonical_uri": "kb://org/enterprise-a/doc/cba3e6e7-4187-4605-9fab-c892042dee26@1#chunk=70a6ee653abb4f6c24970a3a1c31c49e",
+            "locator": {
+              "page": 0,
+              "char_start": 0,
+              "char_end": 14,
+              "table_cell": null
+            },
+            "masking_summary": "",
+            "verification_status": "unverified",
+            "hash_algorithm": "sha256"
+          },
+          "response_status": 404,
+          "response_body": {
+            "error": {
+              "code": "ANCHOR_UNRESOLVABLE",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/assets",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "a464b3fd4b9aad4a2c1d32fd98045976",
+            "X-KB-Signature": "0cb4499ab0c345dc6735f4e0800728143ba9330f494c68a8c4b5b70845ff6fac",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json",
+            "Idempotency-Key": "draft"
+          },
+          "request_body": {
+            "kb_id": "controlled",
+            "content": "alpha evidence",
+            "filename": "fixture.txt",
+            "asset_type": "document",
+            "idempotency_key": "draft"
+          },
+          "response_status": 200,
+          "response_body": {
+            "activated": false,
+            "author_id": "owner",
+            "created_at": "2026-11-25T12:53:06.344328+00:00",
+            "created_version": 1,
+            "current_version": 1,
+            "doc_id": "c3cb4e45-0049-405f-ac0a-e71620a911d4",
+            "filename": "fixture.txt",
+            "hash_algorithm": "sha256",
+            "lifecycle_state": "draft",
+            "published_at": "",
+            "publisher_id": "",
+            "raw_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "reviewer_id": "",
+            "rollback_from_version": null,
+            "rollback_scope": "content_and_filename_only",
+            "semantic_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "source_issue_id": "",
+            "version": 1,
+            "version_id": "bc41e8faebb94ed7a2a431b5c3bfaeeb",
+            "version_label": "1"
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/assets",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "d4a70f861b9223554d94fce190595cc7",
+            "X-KB-Signature": "429e88c227837ba902d2a368571c86b6e6497fc237f7adae83c072cd16537ab5",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json",
+            "Idempotency-Key": "ingest"
+          },
+          "request_body": {
+            "kb_id": "primary",
+            "content": "alpha evidence",
+            "filename": "fixture.txt",
+            "asset_type": "document",
+            "idempotency_key": "ingest"
+          },
+          "response_status": 200,
+          "response_body": {
+            "activated": true,
+            "author_id": "owner",
+            "created_at": "2026-11-25T12:53:06.257983+00:00",
+            "created_version": 1,
+            "current_version": 1,
+            "doc_id": "cba3e6e7-4187-4605-9fab-c892042dee26",
+            "filename": "fixture.txt",
+            "hash_algorithm": "sha256",
+            "lifecycle_state": "published",
+            "published_at": "",
+            "publisher_id": "",
+            "raw_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "reviewer_id": "",
+            "rollback_from_version": null,
+            "rollback_scope": "content_and_filename_only",
+            "semantic_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "source_issue_id": "",
+            "version": 1,
+            "version_id": "755c0a84cbac46c7a7cf9fe93f24ec6b",
+            "version_label": "1"
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/assets",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "7536bca9fb6afcfe262c63f6a567354f",
+            "X-KB-Signature": "31bbaa689f2a7eb86eac8ee4f6c33676285df162b2c2d0da9e96529c70b72720",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json",
+            "Idempotency-Key": "retry"
+          },
+          "request_body": {
+            "kb_id": "primary",
+            "content": "alpha evidence",
+            "filename": "fixture.txt",
+            "asset_type": "document",
+            "idempotency_key": "retry"
+          },
+          "response_status": 200,
+          "response_body": {
+            "activated": true,
+            "author_id": "owner",
+            "created_at": "2026-11-25T12:53:06.357583+00:00",
+            "created_version": 1,
+            "current_version": 1,
+            "doc_id": "87603d38-ced5-44e2-b2da-785dfbd9c33f",
+            "filename": "fixture.txt",
+            "hash_algorithm": "sha256",
+            "lifecycle_state": "published",
+            "published_at": "",
+            "publisher_id": "",
+            "raw_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "reviewer_id": "",
+            "rollback_from_version": null,
+            "rollback_scope": "content_and_filename_only",
+            "semantic_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "source_issue_id": "",
+            "version": 1,
+            "version_id": "b148ab3c94f646378566f377d460dc50",
+            "version_label": "1"
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/assets",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "8eac28348c07ebf824cea75064a3cb97",
+            "X-KB-Signature": "bd63d79093b305947e3bf8814650bbfb1f14c078e55dd745e72f76b6619f27a9",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json",
+            "Idempotency-Key": "retry"
+          },
+          "request_body": {
+            "kb_id": "primary",
+            "content": "alpha evidence",
+            "filename": "fixture.txt",
+            "asset_type": "document",
+            "idempotency_key": "retry"
+          },
+          "response_status": 200,
+          "response_body": {
+            "activated": true,
+            "author_id": "owner",
+            "created_at": "2026-11-25T12:53:06.357583+00:00",
+            "created_version": 1,
+            "current_version": 1,
+            "doc_id": "87603d38-ced5-44e2-b2da-785dfbd9c33f",
+            "filename": "fixture.txt",
+            "hash_algorithm": "sha256",
+            "lifecycle_state": "published",
+            "published_at": "",
+            "publisher_id": "",
+            "raw_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "reviewer_id": "",
+            "rollback_from_version": null,
+            "rollback_scope": "content_and_filename_only",
+            "semantic_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "source_issue_id": "",
+            "version": 1,
+            "version_id": "b148ab3c94f646378566f377d460dc50",
+            "version_label": "1"
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/assets",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611186",
+            "X-KB-Nonce": "32af99cb11965c218f63d38e7f58f643",
+            "X-KB-Signature": "ca5d2676f6c7992d58287bb4a91fd6d13d128f1adb751be089065374eb98a9e2",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json",
+            "Idempotency-Key": "retry"
+          },
+          "request_body": {
+            "kb_id": "primary",
+            "content": "different",
+            "filename": "fixture.txt",
+            "asset_type": "document",
+            "idempotency_key": "retry"
+          },
+          "response_status": 409,
+          "response_body": {
+            "error": {
+              "code": "IDEMPOTENCY_CONFLICT",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "engine": "postgres",
+      "runtime_captured": true,
+      "test_only_pseudo_secret": "WAVE2-TEST-ONLY-PSEUDO-SECRET-DO-NOT-USE-REAL",
+      "assertions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10"
+      ],
+      "events": [
+        {
+          "method": "POST",
+          "target": "/v2/assets",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjoxLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611183",
+            "X-KB-Nonce": "29720bea9eba598f43d5e7e0ce5bc2c7",
+            "X-KB-Signature": "b10e76d585230b8cd774e24a497157fdd4e8dfc3ca82510767ef6617778900b4",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json",
+            "Idempotency-Key": "ingest"
+          },
+          "request_body": {
+            "kb_id": "primary",
+            "content": "alpha evidence",
+            "filename": "fixture.txt",
+            "asset_type": "document",
+            "idempotency_key": "ingest"
+          },
+          "response_status": 200,
+          "response_body": {
+            "activated": true,
+            "author_id": "owner",
+            "created_at": "2026-11-25T12:53:03.801692+00:00",
+            "created_version": 1,
+            "current_version": 1,
+            "doc_id": "ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+            "filename": "fixture.txt",
+            "hash_algorithm": "sha256",
+            "lifecycle_state": "published",
+            "published_at": "",
+            "publisher_id": "",
+            "raw_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "reviewer_id": "",
+            "rollback_from_version": null,
+            "rollback_scope": "content_and_filename_only",
+            "semantic_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "source_issue_id": "",
+            "version": 1,
+            "version_id": "4b04402c5afa4edbb316d81d938e5cc9",
+            "version_label": "1"
+          }
+        },
+        {
+          "method": "GET",
+          "target": "/v2/assets/ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOltdLCJwb2xpY3lfZ2VuZXJhdGlvbiI6MSwicm9sZXMiOltdLCJzZXNzaW9uX2lkIjoidGVzdC1zZXNzaW9uIiwic3ViamVjdF9pZCI6InJlYWRlciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjoxLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611183",
+            "X-KB-Nonce": "6734491bb681812e7171cdfc89e1bb9c",
+            "X-KB-Signature": "3d53d9cb88912fec6697c8359e21c1d6eb1af8d60bcc8f097ed7664389edba13",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": null,
+          "response_status": 200,
+          "response_body": {
+            "doc_id": "ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+            "tenant_id": "enterprise-a",
+            "kb_id": "primary",
+            "owner_id": "owner",
+            "title": "fixture.txt",
+            "asset_type": "document",
+            "source_kind": "upload",
+            "source_ref": "",
+            "visibility": "private",
+            "current_version": 1,
+            "current_version_id": "4b04402c5afa4edbb316d81d938e5cc9",
+            "lifecycle_state": "published",
+            "archived": false,
+            "archived_at": null,
+            "tags": [],
+            "metadata": {
+              "asset_type": "document"
+            },
+            "domain_metadata": {
+              "schema_ref": null,
+              "payload": {}
+            },
+            "valid_from": null,
+            "valid_to": null
+          }
+        },
+        {
+          "method": "GET",
+          "target": "/v2/assets/ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOltdLCJwb2xpY3lfZ2VuZXJhdGlvbiI6MSwicm9sZXMiOltdLCJzZXNzaW9uX2lkIjoidGVzdC1zZXNzaW9uIiwic3ViamVjdF9pZCI6Im91dHNpZGVyIn0sImFnZW50Ijp7ImFnZW50X2lkIjoiYm91bmQtYWdlbnQiLCJwcm9maWxlX2dlbmVyYXRpb24iOjEsInRhc2tfaWQiOiIifSwicHVycG9zZSI6InJlYWQiLCJyZXF1ZXN0X2lkIjoid2F2ZTItdGVzdCIsInRlbmFudF9pZCI6ImVudGVycHJpc2UtYSJ9",
+            "X-KB-Timestamp": "1795611183",
+            "X-KB-Nonce": "3ac672141d7f3506982023b8828cce12",
+            "X-KB-Signature": "b7159982d5c26db9880f354881621bd7d79e75dd065399fc0bd49861ccccc3a2",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": null,
+          "response_status": 403,
+          "response_body": {
+            "error": {
+              "code": "PERMISSION_DENIED",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "target": "/v2/assets/ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOltdLCJwb2xpY3lfZ2VuZXJhdGlvbiI6MSwicm9sZXMiOltdLCJzZXNzaW9uX2lkIjoidGVzdC1zZXNzaW9uIiwic3ViamVjdF9pZCI6InJlYWRlciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6InVuYm91bmQtYWdlbnQiLCJwcm9maWxlX2dlbmVyYXRpb24iOjEsInRhc2tfaWQiOiIifSwicHVycG9zZSI6InJlYWQiLCJyZXF1ZXN0X2lkIjoid2F2ZTItdGVzdCIsInRlbmFudF9pZCI6ImVudGVycHJpc2UtYSJ9",
+            "X-KB-Timestamp": "1795611183",
+            "X-KB-Nonce": "cf005c0458d6f4fb611e04383b37b915",
+            "X-KB-Signature": "0647e6c82fc4a1aee2632f4c8682e2f0265da90535c403b265efa901dc318d6e",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": null,
+          "response_status": 403,
+          "response_body": {
+            "error": {
+              "code": "PERMISSION_DENIED",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "target": "/v2/assets/ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicm9sZXMiOltdLCJzZXNzaW9uX2lkIjoidGVzdC1zZXNzaW9uIiwic3ViamVjdF9pZCI6Im93bmVyIn0sImFnZW50Ijp7ImFnZW50X2lkIjoiYm91bmQtYWdlbnQiLCJwcm9maWxlX2dlbmVyYXRpb24iOjEsInRhc2tfaWQiOiIifSwicHVycG9zZSI6InJlYWQiLCJyZXF1ZXN0X2lkIjoid2F2ZTItdGVzdCIsInRlbmFudF9pZCI6ImVudGVycHJpc2UtYSJ9",
+            "X-KB-Timestamp": "1795611183",
+            "X-KB-Nonce": "88f22de253aa76ac1c8df101e6a9a149",
+            "X-KB-Signature": "1c9c11606d7273a2ac32a057d06234013678766a45b6e49175c317218abf7354",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": null,
+          "response_status": 400,
+          "response_body": {
+            "error": {
+              "code": "VALIDATION_ERROR",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "target": "/v2/assets/ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjoxLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611183",
+            "X-KB-Nonce": "e158ceff28ed381c3fad4429753dca06",
+            "X-KB-Signature": "5309cc4a5fca744b12159b4cb8e9e0f5081791583ef28e7c508006f7abea64cd",
+            "X-Tenant-Id": "",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": null,
+          "response_status": 403,
+          "response_body": {
+            "error": {
+              "code": "PERMISSION_DENIED",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "target": "/v2/assets/ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjoxLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWIifQ==",
+            "X-KB-Timestamp": "1795611183",
+            "X-KB-Nonce": "e43a172e6b6ce928153536f42cf4937f",
+            "X-KB-Signature": "6c5e8fe8e819defb0022f5fa945949d3a804fd92e6f1355290b7c089bad45371",
+            "X-Tenant-Id": "enterprise-b",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": null,
+          "response_status": 403,
+          "response_body": {
+            "error": {
+              "code": "PERMISSION_DENIED",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "target": "/v2/assets/ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOltdLCJwb2xpY3lfZ2VuZXJhdGlvbiI6MSwicm9sZXMiOltdLCJzZXNzaW9uX2lkIjoidGVzdC1zZXNzaW9uIiwic3ViamVjdF9pZCI6InJlYWRlciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjoxLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611183",
+            "X-KB-Nonce": "292bb8080dae1a35487e35724494b16e",
+            "X-KB-Signature": "f92480cbd1d504e7bf56e1d3e3c0d3e894f36849b31071cd9bc7b08124d5c12a",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": null,
+          "response_status": 403,
+          "response_body": {
+            "error": {
+              "code": "PERMISSION_DENIED",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "target": "/v2/assets/ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOltdLCJwb2xpY3lfZ2VuZXJhdGlvbiI6MSwicm9sZXMiOltdLCJzZXNzaW9uX2lkIjoidGVzdC1zZXNzaW9uIiwic3ViamVjdF9pZCI6InJlYWRlciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjoxLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611183",
+            "X-KB-Nonce": "0f5f81d389cb095008817f332e1efa89",
+            "X-KB-Signature": "7aa8dfc8f6dfd74171e542c438ff19936d7a918b7482642fee5d4c9cdad98279",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": null,
+          "response_status": 403,
+          "response_body": {
+            "error": {
+              "code": "IDENTITY_REVOKED",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "target": "/v2/assets/ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOltdLCJwb2xpY3lfZ2VuZXJhdGlvbiI6MSwicm9sZXMiOltdLCJzZXNzaW9uX2lkIjoidGVzdC1zZXNzaW9uIiwic3ViamVjdF9pZCI6InJlYWRlciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjoxLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611183",
+            "X-KB-Nonce": "de2854cf8992b5e3a1e5254b795bde05",
+            "X-KB-Signature": "4b9c4bd911031ef8a0a0086078e23e2ffa4b2ce39a4159b56c2f29e406575c5c",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": null,
+          "response_status": 403,
+          "response_body": {
+            "error": {
+              "code": "PERMISSION_DENIED",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "target": "/v2/assets/ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611183",
+            "X-KB-Nonce": "718c9d763df37203a549d9301f59c033",
+            "X-KB-Signature": "45cf7787ffb25ef2fefc715c23328b29a851e1289578b05d408d4c8665bd3fbd",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": null,
+          "response_status": 503,
+          "response_body": {
+            "error": {
+              "code": "BACKEND_UNAVAILABLE",
+              "message": "Request unavailable",
+              "retryable": true,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/retrieval:search",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611183",
+            "X-KB-Nonce": "9c342d8f8d6c0cabe777fdfac5af4b0f",
+            "X-KB-Signature": "b09faf96e3adc4f0af5f73b41b147f0cc36d75a3716b4b413379d7ad9dd65dce",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": {
+            "query": "alpha",
+            "mode": "keyword",
+            "limit": 10,
+            "scope": {
+              "mode": "all"
+            },
+            "filters": {
+              "asset_types": [],
+              "tags": [],
+              "lifecycle_states": []
+            },
+            "rerank": {
+              "enabled": false,
+              "reranker_id": "",
+              "top_k": 40
+            },
+            "calibration": {
+              "enabled": false,
+              "min_calibrated_score": 0
+            }
+          },
+          "response_status": 200,
+          "response_body": {
+            "mode": "keyword",
+            "reranker_id": "",
+            "calibrator_id": "",
+            "calibration_applied": false,
+            "candidate_budget_exhausted": false,
+            "filtered_below_threshold": 0,
+            "hits": [
+              {
+                "doc_id": "ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+                "kb_id": "primary",
+                "version": 1,
+                "version_id": "4b04402c5afa4edbb316d81d938e5cc9",
+                "chunk_id": "c80a3e81aa11604b3d2d9aa5b5deb82e",
+                "title": "fixture.txt",
+                "score": 0.01639344262295082,
+                "raw_score": 0.01639344262295082,
+                "rerank_score": 0.0,
+                "calibrated_score": 0.0,
+                "excerpt": "alpha evidence",
+                "excerpt_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+                "source_uri": "kb://org/enterprise-a/doc/ab804ef4-ed22-4aeb-8cd3-acc2dab66014@1#chunk=c80a3e81aa11604b3d2d9aa5b5deb82e",
+                "truncated": false,
+                "masking_summary": "",
+                "score_breakdown": {
+                  "keyword_rank": 1,
+                  "vector_rank": 0,
+                  "fusion_method": "rrf"
+                },
+                "hash_algorithm": "sha256"
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/citations:verify",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611183",
+            "X-KB-Nonce": "436568354fb1ce79944fe43e62af94a4",
+            "X-KB-Signature": "eb5d02023c9463a6bf99c27c4826c393cc862b0f358c85c2f15e662e35a3b780",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": {
+            "evidence_id": "test-evidence",
+            "tenant_id": "enterprise-a",
+            "kb_id": "primary",
+            "doc_id": "ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+            "version": 1,
+            "version_id": "4b04402c5afa4edbb316d81d938e5cc9",
+            "chunk_id": "c80a3e81aa11604b3d2d9aa5b5deb82e",
+            "anchor_id": "",
+            "title": "fixture.txt",
+            "section_path": [],
+            "excerpt": "alpha evidence",
+            "excerpt_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "canonical_uri": "kb://org/enterprise-a/doc/ab804ef4-ed22-4aeb-8cd3-acc2dab66014@1#chunk=c80a3e81aa11604b3d2d9aa5b5deb82e",
+            "locator": {
+              "page": 0,
+              "char_start": 0,
+              "char_end": 14,
+              "table_cell": null
+            },
+            "masking_summary": "",
+            "verification_status": "unverified",
+            "hash_algorithm": "sha256"
+          },
+          "response_status": 200,
+          "response_body": {
+            "evidence_id": "test-evidence",
+            "tenant_id": "enterprise-a",
+            "kb_id": "primary",
+            "doc_id": "ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+            "version": 1,
+            "version_id": "4b04402c5afa4edbb316d81d938e5cc9",
+            "chunk_id": "c80a3e81aa11604b3d2d9aa5b5deb82e",
+            "anchor_id": "",
+            "title": "fixture.txt",
+            "section_path": [],
+            "excerpt": "alpha evidence",
+            "excerpt_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "canonical_uri": "kb://org/enterprise-a/doc/ab804ef4-ed22-4aeb-8cd3-acc2dab66014@1#chunk=c80a3e81aa11604b3d2d9aa5b5deb82e",
+            "locator": {
+              "page": 0,
+              "char_start": 0,
+              "char_end": 14,
+              "table_cell": null
+            },
+            "masking_summary": "",
+            "verification_status": "verified",
+            "hash_algorithm": "sha256"
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/citations:verify",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611184",
+            "X-KB-Nonce": "4fc101c80bf4111a0b864ab3c0e4197d",
+            "X-KB-Signature": "58d4485e2f297dcb4a917c67bf83f58460f84b33e19dc67e27bb34e5d9e3228d",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": {
+            "evidence_id": "test-evidence",
+            "tenant_id": "enterprise-a",
+            "kb_id": "primary",
+            "doc_id": "ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+            "version": 1,
+            "version_id": "4b04402c5afa4edbb316d81d938e5cc9",
+            "chunk_id": "c80a3e81aa11604b3d2d9aa5b5deb82e",
+            "anchor_id": "",
+            "title": "fixture.txt",
+            "section_path": [],
+            "excerpt": "tampered",
+            "excerpt_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "canonical_uri": "kb://org/enterprise-a/doc/ab804ef4-ed22-4aeb-8cd3-acc2dab66014@1#chunk=c80a3e81aa11604b3d2d9aa5b5deb82e",
+            "locator": {
+              "page": 0,
+              "char_start": 0,
+              "char_end": 14,
+              "table_cell": null
+            },
+            "masking_summary": "",
+            "verification_status": "unverified",
+            "hash_algorithm": "sha256"
+          },
+          "response_status": 400,
+          "response_body": {
+            "error": {
+              "code": "TAMPERED_EXCERPT",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/citations:verify",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611184",
+            "X-KB-Nonce": "9113ee1b786344d46efb837367ba68e8",
+            "X-KB-Signature": "6a604c2a9b8b929d8dbf108d55ed1c1c13a3d28e2afd3eb27e9ae78fef05afcc",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": {
+            "evidence_id": "test-evidence",
+            "tenant_id": "enterprise-a",
+            "kb_id": "primary",
+            "doc_id": "ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+            "version": 1,
+            "version_id": "4b04402c5afa4edbb316d81d938e5cc9",
+            "chunk_id": "c80a3e81aa11604b3d2d9aa5b5deb82e",
+            "anchor_id": "4c060144dd6e727e2b29239777d88c73",
+            "title": "fixture.txt",
+            "section_path": [],
+            "excerpt": "alpha evidence",
+            "excerpt_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "canonical_uri": "kb://org/enterprise-a/doc/ab804ef4-ed22-4aeb-8cd3-acc2dab66014@1#anchor=4c060144dd6e727e2b29239777d88c73",
+            "locator": {
+              "page": 0,
+              "char_start": 0,
+              "char_end": 14,
+              "table_cell": null
+            },
+            "masking_summary": "",
+            "verification_status": "unverified",
+            "hash_algorithm": "sha256"
+          },
+          "response_status": 200,
+          "response_body": {
+            "evidence_id": "test-evidence",
+            "tenant_id": "enterprise-a",
+            "kb_id": "primary",
+            "doc_id": "ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+            "version": 1,
+            "version_id": "4b04402c5afa4edbb316d81d938e5cc9",
+            "chunk_id": "c80a3e81aa11604b3d2d9aa5b5deb82e",
+            "anchor_id": "4c060144dd6e727e2b29239777d88c73",
+            "title": "fixture.txt",
+            "section_path": [],
+            "excerpt": "alpha evidence",
+            "excerpt_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "canonical_uri": "kb://org/enterprise-a/doc/ab804ef4-ed22-4aeb-8cd3-acc2dab66014@1#anchor=4c060144dd6e727e2b29239777d88c73",
+            "locator": {
+              "page": 0,
+              "char_start": 0,
+              "char_end": 14,
+              "table_cell": null
+            },
+            "masking_summary": "",
+            "verification_status": "verified",
+            "hash_algorithm": "sha256"
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/citations:verify",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611184",
+            "X-KB-Nonce": "502c511e73570c4e6198f70b13d037bf",
+            "X-KB-Signature": "941d406d13a5c9b10613ff12204fd544c5c362f73b7aec71a589003942b71f91",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": {
+            "evidence_id": "test-evidence",
+            "tenant_id": "enterprise-a",
+            "kb_id": "primary",
+            "doc_id": "ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+            "version": 1,
+            "version_id": "4b04402c5afa4edbb316d81d938e5cc9",
+            "chunk_id": "c80a3e81aa11604b3d2d9aa5b5deb82e",
+            "anchor_id": "",
+            "title": "forged-title",
+            "section_path": [],
+            "excerpt": "alpha evidence",
+            "excerpt_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "canonical_uri": "kb://org/enterprise-a/doc/ab804ef4-ed22-4aeb-8cd3-acc2dab66014@1#chunk=c80a3e81aa11604b3d2d9aa5b5deb82e",
+            "locator": {
+              "page": 0,
+              "char_start": 0,
+              "char_end": 14,
+              "table_cell": null
+            },
+            "masking_summary": "",
+            "verification_status": "unverified",
+            "hash_algorithm": "sha256"
+          },
+          "response_status": 400,
+          "response_body": {
+            "error": {
+              "code": "VALIDATION_ERROR",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/citations:verify",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611184",
+            "X-KB-Nonce": "86529ad1962c26715e73b28620cc429f",
+            "X-KB-Signature": "d710c216e9834a5d84fe3e1e612dc0c55cdf4f2c1bfd1ae8e0b15be41ff19377",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": {
+            "evidence_id": "test-evidence",
+            "tenant_id": "enterprise-a",
+            "kb_id": "primary",
+            "doc_id": "ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+            "version": 1,
+            "version_id": "4b04402c5afa4edbb316d81d938e5cc9",
+            "chunk_id": "c80a3e81aa11604b3d2d9aa5b5deb82e",
+            "anchor_id": "",
+            "title": "fixture.txt",
+            "section_path": [],
+            "excerpt": "alpha evidence",
+            "excerpt_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "canonical_uri": "kb://org/enterprise-a/doc/ab804ef4-ed22-4aeb-8cd3-acc2dab66014@1#chunk=c80a3e81aa11604b3d2d9aa5b5deb82e",
+            "locator": {
+              "page": 0,
+              "char_start": 0,
+              "char_end": 999999,
+              "table_cell": null
+            },
+            "masking_summary": "",
+            "verification_status": "unverified",
+            "hash_algorithm": "sha256"
+          },
+          "response_status": 400,
+          "response_body": {
+            "error": {
+              "code": "VALIDATION_ERROR",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/citations:verify",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611184",
+            "X-KB-Nonce": "553819334d30bbc89188793cb119a982",
+            "X-KB-Signature": "734188c34c5bb1da491413819850de711c369e70b829f0ae998678c57aa0a0cb",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json"
+          },
+          "request_body": {
+            "evidence_id": "test-evidence",
+            "tenant_id": "enterprise-a",
+            "kb_id": "primary",
+            "doc_id": "ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+            "version": 1,
+            "version_id": "unknown-history",
+            "chunk_id": "c80a3e81aa11604b3d2d9aa5b5deb82e",
+            "anchor_id": "",
+            "title": "fixture.txt",
+            "section_path": [],
+            "excerpt": "alpha evidence",
+            "excerpt_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "canonical_uri": "kb://org/enterprise-a/doc/ab804ef4-ed22-4aeb-8cd3-acc2dab66014@1#chunk=c80a3e81aa11604b3d2d9aa5b5deb82e",
+            "locator": {
+              "page": 0,
+              "char_start": 0,
+              "char_end": 14,
+              "table_cell": null
+            },
+            "masking_summary": "",
+            "verification_status": "unverified",
+            "hash_algorithm": "sha256"
+          },
+          "response_status": 404,
+          "response_body": {
+            "error": {
+              "code": "ANCHOR_UNRESOLVABLE",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/assets",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611184",
+            "X-KB-Nonce": "f8301511e470758a87b6c96bb1a21855",
+            "X-KB-Signature": "bd366cfe9dad62e321732567d339dad308617ddfcfdbcd1dfd02ed4bbe69faf3",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json",
+            "Idempotency-Key": "draft"
+          },
+          "request_body": {
+            "kb_id": "controlled",
+            "content": "alpha evidence",
+            "filename": "fixture.txt",
+            "asset_type": "document",
+            "idempotency_key": "draft"
+          },
+          "response_status": 200,
+          "response_body": {
+            "activated": false,
+            "author_id": "owner",
+            "created_at": "2026-11-25T12:53:04.186295+00:00",
+            "created_version": 1,
+            "current_version": 1,
+            "doc_id": "c91a2803-8b63-4d6c-8bac-c733fbe9c4ea",
+            "filename": "fixture.txt",
+            "hash_algorithm": "sha256",
+            "lifecycle_state": "draft",
+            "published_at": "",
+            "publisher_id": "",
+            "raw_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "reviewer_id": "",
+            "rollback_from_version": null,
+            "rollback_scope": "content_and_filename_only",
+            "semantic_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "source_issue_id": "",
+            "version": 1,
+            "version_id": "93d9b61ff24d4406844094c9f0a3d179",
+            "version_label": "1"
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/assets",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611184",
+            "X-KB-Nonce": "80351766585fc5704feb12ee644cdd6c",
+            "X-KB-Signature": "d5488dfc1629830e3ae470e00f160e832159ecf23215ed82fa31f972ae65ace2",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json",
+            "Idempotency-Key": "ingest"
+          },
+          "request_body": {
+            "kb_id": "primary",
+            "content": "alpha evidence",
+            "filename": "fixture.txt",
+            "asset_type": "document",
+            "idempotency_key": "ingest"
+          },
+          "response_status": 200,
+          "response_body": {
+            "activated": true,
+            "author_id": "owner",
+            "created_at": "2026-11-25T12:53:03.801692+00:00",
+            "created_version": 1,
+            "current_version": 1,
+            "doc_id": "ab804ef4-ed22-4aeb-8cd3-acc2dab66014",
+            "filename": "fixture.txt",
+            "hash_algorithm": "sha256",
+            "lifecycle_state": "published",
+            "published_at": "",
+            "publisher_id": "",
+            "raw_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "reviewer_id": "",
+            "rollback_from_version": null,
+            "rollback_scope": "content_and_filename_only",
+            "semantic_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "source_issue_id": "",
+            "version": 1,
+            "version_id": "4b04402c5afa4edbb316d81d938e5cc9",
+            "version_label": "1"
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/assets",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611184",
+            "X-KB-Nonce": "20306b6a607543f36b400eaa48811dc2",
+            "X-KB-Signature": "f6c16b4cafefba3877649e79d40ef6e338390a5e62ee0c0866d37978dde80921",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json",
+            "Idempotency-Key": "retry"
+          },
+          "request_body": {
+            "kb_id": "primary",
+            "content": "alpha evidence",
+            "filename": "fixture.txt",
+            "asset_type": "document",
+            "idempotency_key": "retry"
+          },
+          "response_status": 200,
+          "response_body": {
+            "activated": true,
+            "author_id": "owner",
+            "created_at": "2026-11-25T12:53:04.263729+00:00",
+            "created_version": 1,
+            "current_version": 1,
+            "doc_id": "10675439-0e7c-476d-9ed3-406289e64ead",
+            "filename": "fixture.txt",
+            "hash_algorithm": "sha256",
+            "lifecycle_state": "published",
+            "published_at": "",
+            "publisher_id": "",
+            "raw_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "reviewer_id": "",
+            "rollback_from_version": null,
+            "rollback_scope": "content_and_filename_only",
+            "semantic_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "source_issue_id": "",
+            "version": 1,
+            "version_id": "d1e46c0771004004930cc6833a956532",
+            "version_label": "1"
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/assets",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611184",
+            "X-KB-Nonce": "3da2191637fbcdec8435b09eff31dae1",
+            "X-KB-Signature": "b66340c0e3de4c84e2b8afea62e9deb928fd52d670cfc73a33ac121be1135554",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json",
+            "Idempotency-Key": "retry"
+          },
+          "request_body": {
+            "kb_id": "primary",
+            "content": "alpha evidence",
+            "filename": "fixture.txt",
+            "asset_type": "document",
+            "idempotency_key": "retry"
+          },
+          "response_status": 200,
+          "response_body": {
+            "activated": true,
+            "author_id": "owner",
+            "created_at": "2026-11-25T12:53:04.263729+00:00",
+            "created_version": 1,
+            "current_version": 1,
+            "doc_id": "10675439-0e7c-476d-9ed3-406289e64ead",
+            "filename": "fixture.txt",
+            "hash_algorithm": "sha256",
+            "lifecycle_state": "published",
+            "published_at": "",
+            "publisher_id": "",
+            "raw_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "reviewer_id": "",
+            "rollback_from_version": null,
+            "rollback_scope": "content_and_filename_only",
+            "semantic_hash": "6d821f2a541fe912714c3285118da83656218f4b12421ed3db79385da8d51696",
+            "source_issue_id": "",
+            "version": 1,
+            "version_id": "d1e46c0771004004930cc6833a956532",
+            "version_label": "1"
+          }
+        },
+        {
+          "method": "POST",
+          "target": "/v2/assets",
+          "request_headers": {
+            "X-KB-Actor": "eyJhY3RvciI6eyJhY3Rvcl90eXBlIjoiaHVtYW4iLCJhbmNlc3Rvcl9kZXBhcnRtZW50X2lkcyI6W10sImNsZWFyYW5jZV9sZXZlbCI6ImludGVybmFsIiwiY2xlYXJhbmNlX3RhZ3MiOltdLCJkZXBhcnRtZW50X2lkcyI6W10sImlzc3VlciI6Imh0dHBzOi8vZ2F0ZXdheS5leGFtcGxlLmludmFsaWQiLCJvcmdfcm9sZXMiOlsiYWRtaW4iXSwicG9saWN5X2dlbmVyYXRpb24iOjEsInJvbGVzIjpbXSwic2Vzc2lvbl9pZCI6InRlc3Qtc2Vzc2lvbiIsInN1YmplY3RfaWQiOiJvd25lciJ9LCJhZ2VudCI6eyJhZ2VudF9pZCI6ImJvdW5kLWFnZW50IiwicHJvZmlsZV9nZW5lcmF0aW9uIjozLCJ0YXNrX2lkIjoiIn0sInB1cnBvc2UiOiJyZWFkIiwicmVxdWVzdF9pZCI6IndhdmUyLXRlc3QiLCJ0ZW5hbnRfaWQiOiJlbnRlcnByaXNlLWEifQ==",
+            "X-KB-Timestamp": "1795611184",
+            "X-KB-Nonce": "656574ee27f5a982cd1ef32161b16b5b",
+            "X-KB-Signature": "9efd4e5a07cf62af97075764a5ecd616339ed4486c94bddcd08e36911a23c8c3",
+            "X-Tenant-Id": "enterprise-a",
+            "X-Request-Id": "wave2-test",
+            "Content-Type": "application/json",
+            "Idempotency-Key": "retry"
+          },
+          "request_body": {
+            "kb_id": "primary",
+            "content": "different",
+            "filename": "fixture.txt",
+            "asset_type": "document",
+            "idempotency_key": "retry"
+          },
+          "response_status": 409,
+          "response_body": {
+            "error": {
+              "code": "IDEMPOTENCY_CONFLICT",
+              "message": "Request unavailable",
+              "retryable": false,
+              "request_id": "wave2-test",
+              "details": {}
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
