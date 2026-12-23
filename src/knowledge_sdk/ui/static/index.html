@@ -20,12 +20,21 @@
 <button class="nav" data-view="search"><span aria-hidden="true" class="nav-icon">⌕</span><span class="nav-label" data-i18n="检索与问答">检索与问答</span><small aria-hidden="true" class="nav-index">03</small></button>
 <button class="nav" data-view="receipts"><span aria-hidden="true" class="nav-icon">◎</span><span class="nav-label" data-i18n="消费与回执">消费与回执</span><small aria-hidden="true" class="nav-index">04</small></button>
 </nav>
-<div class="sidebar-note"><span class="status-dot"></span><span data-i18n="LOCAL-FIRST BY DESIGN">本地优先设计</span><p><span data-i18n="权限在后端执行。">权限在后端执行。</span><br/><span data-i18n="引用可追溯，消费可核验。">引用可追溯，消费可核验。</span></p><span class="version"><span data-i18n="v1.1 / OPTIONAL UI">v1.1 / 可选界面</span></span></div>
+<div class="ekf-nav-group" hidden="" id="ekf-nav-group">
+<div class="workspace-label workspace-label-ekf"><span data-i18n="企业知识基础设施">企业知识基础设施</span></div>
+<nav aria-label="企业知识基础设施" class="sidebar-nav sidebar-nav-ekf" data-i18n-aria-label="企业知识基础设施">
+<button class="nav nav-ekf" data-ekf-view="semantics"><span aria-hidden="true" class="nav-icon">⬡</span><span class="nav-label" data-i18n="语义与指标">语义与指标</span><small aria-hidden="true" class="nav-index">05</small></button>
+<button class="nav nav-ekf" data-ekf-view="resources"><span aria-hidden="true" class="nav-icon">❖</span><span class="nav-label" data-i18n="资源与图谱">资源与图谱</span><small aria-hidden="true" class="nav-index">06</small></button>
+<button class="nav nav-ekf" data-ekf-view="ikc"><span aria-hidden="true" class="nav-icon">⊞</span><span class="nav-label" data-i18n="生产与审核">生产与审核</span><small aria-hidden="true" class="nav-index">07</small></button>
+<button class="nav nav-ekf" data-ekf-view="governance"><span aria-hidden="true" class="nav-icon">◈</span><span class="nav-label" data-i18n="证据与治理">证据与治理</span><small aria-hidden="true" class="nav-index">08</small></button>
+</nav>
+</div>
+<div class="sidebar-note"><span data-i18n="LOCAL-FIRST BY DESIGN">本地优先设计</span><p><span data-i18n="权限在后端执行。">权限在后端执行。</span><br/><span data-i18n="引用可追溯，消费可核验。">引用可追溯，消费可核验。</span></p><span class="version"><span data-i18n="v1.1 / OPTIONAL UI">v1.1 / 可选界面</span></span></div>
 </aside>
 <div class="workspace">
 <header class="topbar"><span class="breadcrumb"><span data-i18n="Knowledge SDK">知识库开发工具包</span><span>/</span><span data-i18n="Workbench">工作台</span></span><div class="topbar-actions"><label class="language-control"><span data-i18n="语言">语言</span><select aria-label="语言" data-i18n-aria-label="语言" id="language"><option value="zh-CN">简体中文</option><option value="en">English</option></select></label><span class="badge" id="auth-badge"><span data-i18n="连接中">连接中</span></span><span class="offline"><span data-i18n="◎ 离线资源">◎ 离线资源</span></span></div></header>
 <main id="main">
-<section class="page-heading"><div><p class="eyebrow"><span data-i18n="PERMISSION-AWARE KNOWLEDGE">权限感知知识库</span></p><h1 id="view-title"><span data-i18n="知识空间">知识空间</span></h1><p id="view-description"><span data-i18n="把知识放在正确的位置，让每一次访问都有边界。">把知识放在正确的位置，让每一次访问都有边界。</span></p></div><span class="heading-mark">K/</span></section>
+<section class="page-heading"><div><p class="eyebrow"><span data-i18n="PERMISSION-AWARE KNOWLEDGE">权限感知知识库</span></p><h1 id="view-title"><span data-i18n="知识空间">知识空间</span></h1><p id="view-description"><span data-i18n="把知识放在正确的位置，让每一次访问都有边界。">把知识放在正确的位置，让每一次访问都有边界。</span></p></div></section>
 <details class="identity card" id="identity-panel">
 <summary><span class="avatar"><span data-i18n="ID">身份</span></span><span class="identity-main"><strong id="identity-label"><span data-i18n="等待连接">等待连接</span></strong></span><span class="identity-hint"><span data-i18n="身份与组织树 ▾">身份与组织树 ▾</span></span></summary>
 <div class="identity-content"><p class="notice" id="identity-warning"><span data-i18n="生产模式由宿主网关鉴权，浏览器不保存 HMAC 密钥。">生产模式由宿主网关鉴权，浏览器不保存签名密钥。</span></p>
@@ -43,8 +52,21 @@
 <div class="form-footer"><small><span data-i18n="部门树：engineering → engineering/platform；marketing 独立。多值以逗号分隔。">部门树标识：engineering → engineering/platform；marketing 独立。多值以逗号分隔。</span></small><button class="primary"><span data-i18n="应用身份">应用身份</span></button></div></form>
 </div>
 </details>
+<div class="quick-personas" hidden="" id="quick-personas">
+<span class="quick-personas-label" data-i18n="quick_persona_label">快速切换身份体验权限隔离</span>
+<div class="segmented" role="group">
+<button class="seg-btn active" data-preset="admin" type="button"><span data-i18n="企业管理员">企业管理员</span></button>
+<button class="seg-btn" data-preset="lead" type="button"><span data-i18n="研发部负责人">研发部负责人</span></button>
+<button class="seg-btn" data-preset="marketing" type="button"><span data-i18n="市场部员工">市场部员工</span></button>
+<button class="seg-btn" data-preset="visitor" type="button"><span data-i18n="普通访客">普通访客</span></button>
+</div>
+</div>
 <div aria-live="polite" hidden="" id="feedback" role="status"></div>
 <section class="view" id="view-spaces">
+<div class="ekf-value-wrap" hidden="" id="ekf-value-strip">
+<div class="section-heading ekf-value-head"><h2><span data-i18n="ekf_value_strip_title">核心能力全景 · 实时数据联动</span></h2><span class="muted" data-i18n="ekf_value_strip_hint">切换上方身份即可实时验证全链路权限边界</span></div>
+<div class="ekf-value-grid" id="ekf-value-cards"></div>
+</div>
 <div class="stats" id="space-stats"></div>
 <div class="section-heading"><h2><span data-i18n="你的知识空间">你的知识空间</span><small id="space-count"></small></h2><label class="compact"><span data-i18n="筛选">筛选</span><select id="space-filter"><option data-i18n="全部空间" value="">全部空间</option><option data-i18n="企业公共库" value="enterprise_public">企业公共库</option><option data-i18n="部门库" value="department">部门库</option><option data-i18n="个人库" value="personal">个人库</option></select></label></div>
 <div class="space-grid" id="space-list"></div>
@@ -75,6 +97,72 @@
 <details class="card create"><summary><span data-i18n="＋ 创建消费范围绑定">＋ 创建消费范围绑定</span></summary><form id="binding-form" novalidate=""><div class="form-grid"><label><span data-i18n="消费类型">消费类型</span><input name="consumer_type" required="" value="agent"/></label><label><span data-i18n="消费 ID">消费者标识</span><input name="consumer_id" placeholder="research-assistant" required=""/></label><label><span data-i18n="业务阶段">业务阶段</span><input name="stage" placeholder="cycle-background"/></label><label><span data-i18n="范围">范围</span><select name="mode"><option data-i18n="全部已授权" value="all_authorized">全部已授权</option><option data-i18n="指定空间" value="spaces">指定空间</option><option data-i18n="指定文档" value="documents">指定文档</option></select></label><label><span data-i18n="空间 / 文档 IDs">空间 / 文档标识</span><input data-i18n-placeholder="逗号分隔" name="ids" placeholder="逗号分隔"/></label></div><div class="form-footer"><small><span data-i18n="范围只缩小授权，绝不提升访问权限。绑定按组织 + 用户隔离。">范围只缩小授权，绝不提升访问权限。绑定按组织 + 用户隔离。</span></small><button class="primary"><span data-i18n="保存绑定">保存绑定</span></button></div></form></details>
 <div class="section-heading"><h2><span data-i18n="引用与消费回执">引用与消费回执</span></h2><span class="muted"><span data-i18n="当前身份 · 本次会话（不持久化）">当前身份 · 本次会话（不持久化）</span></span></div><p class="notice"><span data-i18n="从检索结果点击「引用并挂载」，或显式提问生成引用。切换身份后清空；不是全局审计日志。">从检索结果点击「引用并挂载」，或显式提问生成引用。切换身份后清空；不是全局审计日志。</span></p><div id="receipt-list"></div>
 <details class="card create"><summary><span data-i18n="◎ 手动核验 KnowledgeRef / 防篡改演示">◎ 手动核验引用 / 防篡改演示</span></summary><form id="verify-form" novalidate=""><label><span data-i18n="KnowledgeRef JSON">引用技术数据</span><textarea name="reference" placeholder='{"__type__":"KnowledgeRef", "org_id":"…", "doc_id":"…", "version":1, "source_uri":"kb://…", "excerpt":"…", "excerpt_hash":"…", "chunk_ids":[]}' required="" rows="6"></textarea></label><button class="primary"><span data-i18n="verify_ref 核验">核验引用</span></button></form><pre id="verify-result"></pre></details>
+</section>
+<section class="view" hidden="" id="view-semantics">
+<div class="stats ekf-stats" id="ekf-sem-stats"></div>
+<div class="section-heading"><h2><span data-i18n="ekf_sem_packs_title">领域语义包生命周期</span><small data-i18n="ekf_sem_packs_sub">纯声明式安装 · 升级前自动影响分析 · 支持回滚</small></h2><div class="actions"><button class="secondary" id="ekf-sem-impact-btn" type="button"><span data-i18n="ekf_sem_impact_btn">分析 Customer 类型变更影响</span></button><button class="primary" id="ekf-sem-upgrade-btn" type="button"><span data-i18n="ekf_sem_upgrade_btn">升级核心包至 v1.1.0（含影响分析）</span></button><button class="secondary" id="ekf-sem-rollback-btn" type="button"><span data-i18n="ekf_sem_rollback_btn">回滚至 v1.0.0</span></button></div></div>
+<div class="ekf-grid" id="ekf-sem-packs"></div>
+<div id="ekf-sem-impact-panel"></div>
+<div class="section-heading"><h2><span data-i18n="ekf_sem_ontology_title">统一企业本体对象模型</span></h2></div>
+<div class="card ekf-table-card" id="ekf-sem-ontology"></div>
+<details class="card create" id="ekf-sem-seed-panel"><summary><span data-i18n="ekf_sem_seed_title">◎ 查看只读 OpenBot 逻辑语义目录种子</span></summary><pre id="ekf-sem-seed-json"></pre></details>
+<div class="ekf-two-col">
+<div><div class="section-heading"><h2><span data-i18n="ekf_sem_mappings_title">业务术语与六态语义映射</span></h2></div><div id="ekf-sem-mappings"></div></div>
+<div><div class="section-heading"><h2><span data-i18n="ekf_sem_metrics_title">指标与规则定义（受控语法树）</span></h2></div><div id="ekf-sem-metrics"></div></div>
+</div>
+</section>
+<section class="view" hidden="" id="view-resources">
+<div class="card ekf-toolbar-card">
+<div class="panel-top"><h2><span data-i18n="ekf_res_toolbar_title">客户全景资源发现与权限视角对照</span></h2><div class="actions"><button class="danger" id="ekf-res-revoke-btn" type="button"><span data-i18n="ekf_res_revoke_btn">触发 ERP 账号撤权级联</span></button><button class="secondary" id="ekf-res-reset-btn" type="button"><span data-i18n="ekf_reset_demo">重置 Customer 360 演示数据</span></button></div></div>
+<form class="ekf-inline-form" id="ekf-res-form" novalidate="">
+<label><span data-i18n="ekf_res_query_label">发现查询词</span><input data-i18n-placeholder="ekf_res_query_ph" id="ekf-res-query" placeholder="输入 ABC、Contract、Project Phoenix…" value="ABC"/></label>
+<label><span data-i18n="ekf_res_view_mode">访问视角</span><select id="ekf-res-view-mode"><option data-i18n="ekf_res_mode_agent" value="agent">代理视角（零侧信道）</option><option data-i18n="ekf_res_mode_audit" value="audit">审计视角（含排除与审计记录）</option></select></label>
+<div class="ekf-inline-submit"><button class="primary" type="submit"><span data-i18n="ekf_res_search_btn">执行发现与图谱遍历</span></button></div>
+</form>
+<div id="ekf-res-banner"></div>
+</div>
+<div class="section-heading"><h2><span data-i18n="ekf_res_graph_title">客户全景跨源知识图谱（节点 + 边双权限过滤）</span></h2><span class="muted" id="ekf-graph-meta"></span></div>
+<div class="card ekf-graph-card"><div class="ekf-graph-stage" id="ekf-graph-stage"></div><div class="ekf-graph-inspector" id="ekf-graph-inspector"></div></div>
+<div class="section-heading"><h2><span data-i18n="ekf_res_list_title">统一知识资源目录（十四类资源 · 五类新鲜度）</span></h2><span class="muted" id="ekf-res-count"></span></div>
+<div class="segmented ekf-filter-bar" id="ekf-res-filters" role="tablist"></div>
+<div class="ekf-grid" id="ekf-res-list"></div>
+</section>
+<section class="view" hidden="" id="view-ikc">
+<div class="stats ekf-stats" id="ekf-ikc-stats"></div>
+<div class="section-heading"><h2><span data-i18n="ekf_ikc_gate_title">人工发布审核门禁（禁止自动发布）</span></h2><div class="actions"><button class="secondary" id="ekf-ikc-submit-collab" type="button"><span data-i18n="ekf_ikc_submit_collab">＋ 提交协作记忆晋升示例</span></button><button class="secondary" id="ekf-ikc-submit-cad" type="button"><span data-i18n="ekf_ikc_submit_cad">＋ 提交工程图纸抽取示例</span></button></div></div>
+<div id="ekf-ikc-banner"></div>
+<div class="ekf-grid" id="ekf-ikc-gate"></div>
+<div class="section-heading"><h2><span data-i18n="ekf_ikc_jobs_title">智能知识构建异步流水线</span></h2></div>
+<div class="card ekf-table-card" id="ekf-ikc-jobs"></div>
+<div class="section-heading"><h2><span data-i18n="ekf_ikc_dedup_title">去重关联与原生结构化锚点抽取</span></h2></div>
+<div class="ekf-two-col"><div id="ekf-ikc-dedup"></div><div id="ekf-ikc-extracts"></div></div>
+</section>
+<section class="view" hidden="" id="view-governance">
+<div class="card ekf-toolbar-card">
+<div class="panel-top"><h2><span data-i18n="ekf_gov_verify_title">双权威联合证据包在线重验沙箱</span></h2><button class="secondary" id="ekf-gov-reset-btn" type="button"><span data-i18n="ekf_reset_demo">重置 Customer 360 演示数据</span></button></div>
+<form class="ekf-inline-form" id="ekf-gov-verify-form" novalidate="">
+<label><span data-i18n="ekf_gov_sim_label">模拟外部数据权威响应场景</span><select id="ekf-gov-sim-mode">
+<option data-i18n="ekf_gov_sim_active" value="active">正常有效（双权威全部通过）</option>
+<option data-i18n="ekf_gov_sim_timeout" value="timeout">外部重验超时（严格失效关闭）</option>
+<option data-i18n="ekf_gov_sim_tombstone" value="tombstone">上游凭证已置墓碑 / 撤权</option>
+<option data-i18n="ekf_gov_sim_gen" value="policy_gen_rollback">权限策略代次不一致</option>
+<option data-i18n="ekf_gov_sim_sar" value="sar_unverified">未通过来源验证与签名失效</option>
+<option data-i18n="ekf_gov_sim_unavail" value="unavailable">缺少外部核验器回调</option>
+</select></label>
+<div class="ekf-inline-submit"><button class="primary" type="submit"><span data-i18n="ekf_gov_verify_btn">执行双权威在线重验</span></button></div>
+</form>
+<div id="ekf-gov-verify-result"></div>
+</div>
+<div class="ekf-two-col">
+<div><div class="section-heading"><h2><span data-i18n="ekf_gov_quality_title">六维语义质量评估基线</span></h2></div><div class="card ekf-pad-card" id="ekf-gov-quality"></div></div>
+<div><div class="section-heading"><h2><span data-i18n="ekf_gov_contracts_title">跨仓契约与冻结边界状态</span></h2></div><div class="card ekf-pad-card" id="ekf-gov-contracts"></div></div>
+</div>
+<div class="ekf-two-col">
+<div><div class="section-heading"><h2><span data-i18n="ekf_gov_training_title">模型训练数据用途隔离导出</span></h2></div><div id="ekf-gov-training"></div></div>
+<div><div class="section-heading"><h2><span data-i18n="ekf_gov_gaps_title">知识缺口治理队列（仅治理管理员可见）</span></h2></div><div id="ekf-gov-gaps"></div></div>
+</div>
+<div class="section-heading"><h2><span data-i18n="ekf_gov_audit_title">近期审计访问事件记录</span></h2></div>
+<div class="card ekf-table-card" id="ekf-gov-audits"></div>
 </section>
 <footer class="footer"><span data-i18n="KNOWLEDGE SDK">知识库开发工具包</span><span><span data-i18n="权限先行 / 引用可证 / 核心零依赖">权限先行 / 引用可证 / 核心零依赖</span></span></footer>
 </main>

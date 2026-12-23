@@ -19,6 +19,7 @@ export function shouldProxyToBridge(pathname: string): boolean {
   return (
     pathname === '/ui/config' ||
     pathname === '/ui/demo/sign' ||
+    pathname.startsWith('/ui/ekf/') ||
     pathname === '/v1' ||
     pathname.startsWith('/v1/')
   );

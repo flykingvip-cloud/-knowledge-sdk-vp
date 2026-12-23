@@ -178,6 +178,7 @@ async function proxyToBridge(req: express.Request, res: express.Response): Promi
 
 app.get('/ui/config', proxyToBridge);
 app.post('/ui/demo/sign', rawBody, proxyToBridge);
+app.all(/^\/ui\/ekf\/.*$/, rawBody, proxyToBridge);
 app.all(/^\/v1(?:\/.*)?$/, rawBody, proxyToBridge);
 
 async function start(): Promise<void> {

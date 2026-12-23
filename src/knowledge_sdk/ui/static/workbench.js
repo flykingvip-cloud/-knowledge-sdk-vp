@@ -5,11 +5,16 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const split = value => value.split(',').map(v => v.trim()).filter(Boolean);
 const tagged = (type, value) => ({...value, __type__: type});
 const spaceTypes = () => ({enterprise_public: t("企业公共库"), department: t("部门库"), personal: t("个人库")});
+const spaceHints = () => ({enterprise_public: t("全组织共享知识空间"), department: t("部门协作与子部门继承"), personal: t("个人专属私有空间")});
 const viewMeta = () => ({
   spaces: [t("知识空间"), t("把知识放在正确的位置，让每一次访问都有边界。")],
   documents: [t("文档与权限"), t("从正文到版本，从部门到密级，始终由后端执行访问控制。")],
   search: [t("检索与问答"), t("先检索已授权证据，再回答。没有证据，明确拒答。")],
-  receipts: [t("消费与回执"), t("连接业务范围，追溯版本引用，核验每一份证据。")]
+  receipts: [t("消费与回执"), t("连接业务范围，追溯版本引用，核验每一份证据。")],
+  semantics: [t("语义与指标"), t("统一企业本体、术语映射、指标契约与领域语义包生命周期治理。")],
+  resources: [t("资源与图谱"), t("跨源资源目录、五类新鲜度、客户全景知识图谱与零侧信道权限边界。")],
+  ikc: [t("生产与审核"), t("四类知识生产流水线、检查点与死信队列、保留独立权限去重及人工发布门禁。")],
+  governance: [t("证据与治理"), t("八类双权威在线重验防篡改证据、六维语义质量评估、训练数据隔离与知识缺口闭环。")]
 });
 const presets = {
   admin: {user_id: 'admin', org_roles: ['admin', 'analyst'], department_ids: ['engineering'], managed_department_ids: ['engineering'], clearance_level: 'restricted'},
@@ -23,6 +28,8 @@ let config, spaces = [], docs = [], receipts = [], bindings = [], selectedDocume
 let epoch = 0;
 let documentDetail, lastHits, lastAnswer;
 let busy = 0;
+let ekfBridge = null;
+const activeView = () => $('.nav.active')?.dataset?.view || $('.nav.active')?.dataset?.ekfView || 'spaces';
 localize();
 $('#language').value = getLanguage();
 
@@ -83,6 +90,14 @@ function aclFrom(form) {
   result.include_sub_departments = data.has('include_sub_departments'); result.required_clearance = data.get('required_clearance') || '';
   return tagged('DocumentACL', result);
 }
+function syncQuickPersonas() {
+  const current = $('#preset')?.value || '';
+  $$('#quick-personas .seg-btn').forEach(btn => {
+    const isMatch = btn.dataset.preset === current;
+    btn.classList.toggle('active', isMatch);
+    btn.setAttribute('aria-pressed', String(isMatch));
+  });
+}
 function populateIdentity(updateInputs = true) {
   const form = $('#identity-form');
   if (updateInputs) $$('input,select', form).filter(n => n.name).forEach(n => {
@@ -91,6 +106,7 @@ function populateIdentity(updateInputs = true) {
   });
   $('#identity-label').textContent = $('#preset').value === 'custom' ? t('自定义') : $('#preset').selectedOptions[0].textContent;
   $('#identity-label').append(el('code', '', ` · ${actor.user_id} / ${actor.org_id}`));
+  syncQuickPersonas();
 }
 function resetIdentity() {
   epoch++; spaces = []; docs = []; receipts = []; bindings = []; selectedDocument = null; documentDetail = lastHits = lastAnswer = null;
@@ -99,6 +115,7 @@ function resetIdentity() {
   $('#space-count').textContent = ''; $('#hit-count').textContent = '';
   $('#file-name').textContent = t('未选择文件');
   $('#upload-form').reset(); $('#binding-form').reset(); $('#verify-form').reset(); $('#query-form').reset();
+  ekfBridge?.onIdentityReset?.();
   populateIdentity(); feedback(t("身份已切换；结果、引用、回执与选择范围已清空。"));
 }
 async function loadSpaces() {
@@ -122,16 +139,19 @@ async function loadSpaces() {
 }
 function renderSpaces() {
   const stats = $('#space-stats'); stats.replaceChildren();
+  const hints = spaceHints();
   for (const [type, name] of Object.entries(spaceTypes())) {
-    const stat = el('div', 'stat'); stat.append(el('span', 'stat-icon', type === 'enterprise_public' ? '◈' : type === 'department' ? '▦' : '◉'), el('small', '', name), el('strong', '', spaces.filter(k => k.space_type === type).length), el('small', '', name)); stats.append(stat);
+    const stat = el('div', 'stat');
+    stat.append(el('span', 'stat-icon', type === 'enterprise_public' ? '◈' : type === 'department' ? '▦' : '◉'), el('small', '', name), el('strong', '', spaces.filter(k => k.space_type === type).length), el('small', '', hints[type]));
+    stats.append(stat);
   }
   const filter = $('#space-filter').value, list = $('#space-list'); list.replaceChildren();
   const visible = spaces.filter(k => !filter || k.space_type === filter); $('#space-count').textContent = t('spaceCount', visible.length);
   visible.forEach(kb => {
     const card = el('article', 'space-card card');
-    card.append(el('div', 'space-icon', kb.space_type === 'enterprise_public' ? '◈' : kb.space_type === 'department' ? '▦' : '◉'), el('h3', '', kb.name), el('div', 'space-meta', `${spaceTypes()[kb.space_type]} / ${kb.owner_department_id || kb.owner_user_id || kb.owner_id}`));
-    const permissions = el('div', 'actions'); permissions.append(badge(kb.manage ? t("可管理 · 可上传") : t("只读"), kb.manage ? 'green' : ''), button(t("打开文档 →"), async () => { $('#doc-space').value = kb.kb_id; await showView('documents'); }));
-    card.append(badge(enumLabel(kb.space_type)), el('code', '', kb.kb_id), permissions); list.append(card);
+    card.append(el('div', 'space-icon', kb.space_type === 'enterprise_public' ? '◈' : kb.space_type === 'department' ? '▦' : '◉'), el('h3', '', kb.name), el('div', 'space-meta', `${enumLabel(kb.space_type)} · ${kb.owner_department_id || kb.owner_user_id || kb.owner_id}`));
+    const permissions = el('div', 'actions'); permissions.append(el('span', `ekf-status ${kb.manage ? 'ekf-tone-ok' : 'ekf-tone-muted'}`, kb.manage ? t("可管理 · 可上传") : t("只读")), button(t("打开文档 →"), async () => { $('#doc-space').value = kb.kb_id; await showView('documents'); }));
+    card.append(el('code', '', kb.kb_id), permissions); list.append(card);
   });
   if (!visible.length) empty(list, t("当前身份没有匹配的知识空间。"));
 }
@@ -246,11 +266,18 @@ function renderReceipts() {
 }
 async function showView(view) {
   $$('.view').forEach(n => { n.hidden = n.id !== `view-${view}`; });
-  $$('.nav').forEach(n => { n.classList.toggle('active', n.dataset.view === view); if (n.dataset.view === view) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current'); });
-  $('#view-title').textContent = viewMeta()[view][0]; $('#view-description').textContent = viewMeta()[view][1];
+  $$('.nav').forEach(n => {
+    const key = n.dataset.view || n.dataset.ekfView;
+    const isMatch = key === view;
+    n.classList.toggle('active', isMatch);
+    if (isMatch) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current');
+  });
+  const meta = viewMeta()[view] || viewMeta().spaces;
+  $('#view-title').textContent = meta[0]; $('#view-description').textContent = meta[1];
   if (view === 'documents') await loadDocuments();
   if (view === 'search') await loadBindings();
   if (view === 'receipts') { await loadBindings(); renderReceipts(); }
+  if (['semantics', 'resources', 'ikc', 'governance'].includes(view)) await ekfBridge?.loadView?.(view);
 }
 function wireEvents() {
   $$('form').forEach(form => {
@@ -261,13 +288,21 @@ function wireEvents() {
       }
     });
   });
-  $$('.nav').forEach(node => node.addEventListener('click', () => task(() => showView(node.dataset.view))));
-  $('#preset').addEventListener('change', event => { if (event.target.value === 'custom') return; actor = {org_id: 'demo-org', ...presets[event.target.value]}; resetIdentity(); task(async () => { await loadSpaces(); await showView($('.nav.active').dataset.view); }); });
+  $$('.nav').forEach(node => node.addEventListener('click', () => task(() => showView(node.dataset.view || node.dataset.ekfView))));
+  const applyPreset = presetKey => {
+    if (!presets[presetKey]) return;
+    $('#preset').value = presetKey;
+    actor = {org_id: 'demo-org', ...presets[presetKey]};
+    resetIdentity();
+    task(async () => { await loadSpaces(); await showView(activeView()); await ekfBridge?.loadOverview?.(spaces.length); });
+  };
+  $('#preset').addEventListener('change', event => { if (event.target.value !== 'custom') applyPreset(event.target.value); });
+  $$('#quick-personas .seg-btn').forEach(btn => btn.addEventListener('click', () => applyPreset(btn.dataset.preset)));
   $('#identity-form').addEventListener('submit', event => {
     event.preventDefault(); const form = event.currentTarget, values = new FormData(form), next = {};
     for (const key of ['org_id', 'user_id', 'clearance_level']) next[key] = values.get(key).trim();
     for (const key of ['department_ids', 'ancestor_department_ids', 'org_roles', 'roles', 'managed_department_ids', 'clearance_tags']) next[key] = split(values.get(key));
-    next.public_kb_admin = values.has('public_kb_admin'); actor = next; $('#preset').value = 'custom'; resetIdentity(); task(async () => { await loadSpaces(); await showView($('.nav.active').dataset.view); });
+    next.public_kb_admin = values.has('public_kb_admin'); actor = next; $('#preset').value = 'custom'; resetIdentity(); task(async () => { await loadSpaces(); await showView(activeView()); await ekfBridge?.loadOverview?.(spaces.length); });
   });
   $('#space-filter').addEventListener('change', renderSpaces);
   $('#doc-space').addEventListener('change', () => task(loadDocuments));
@@ -291,7 +326,18 @@ function wireEvents() {
       const uploaded = await api('ingest', params); await loadDocuments();
       // A newly restrictive ACL may remove even the creator's content access.
       if (docs.some(d => d.doc_id === uploaded.doc_id)) await openDocument(uploaded.doc_id, uploaded.version);
-      feedback(t('uploaded', uploaded.doc_id, uploaded.version));
+      if (ekfBridge?.onCoreDocumentIngested) {
+        await ekfBridge.onCoreDocumentIngested({
+          doc_id: uploaded.doc_id,
+          title: params.title,
+          access_level: params.acl?.access_level || 'org_public',
+          version: uploaded.version || 1,
+          excerpt: typeof params.content === 'string' ? params.content.slice(0, 300) : params.title,
+        });
+        feedback(t('ekf_core_synced', uploaded.doc_id, uploaded.version));
+      } else {
+        feedback(t('uploaded', uploaded.doc_id, uploaded.version));
+      }
     });
   });
   $('#query-form').addEventListener('submit', event => {
@@ -317,10 +363,39 @@ async function start() {
   if (config.demo_enabled) populateIdentity();
   renderConnection();
   wireEvents(); renderReceipts(); await loadSpaces();
+  if (config.ekf_enabled) {
+    const mod = await import('./ekf_workbench.js');
+    ekfBridge = mod.initEKFWorkbench({
+      uiBase: config.ui_base,
+      getActor: () => actor,
+      getEpoch: () => epoch,
+      getSpacesCount: () => spaces.length,
+      showView,
+      openCoreDocument: async docId => {
+        $('#doc-space').value = '';
+        await showView('documents');
+        if (docs.some(d => d.doc_id === docId)) await openDocument(docId);
+      },
+      t,
+      getLanguage,
+      feedback,
+      task,
+      el,
+      button,
+      details,
+      json,
+      empty,
+    });
+    const navGroup = $('#ekf-nav-group');
+    if (navGroup) navGroup.hidden = false;
+    await ekfBridge.loadOverview(spaces.length);
+  }
 }
 function renderConnection() {
   if (!config) return;
   $('#auth-badge').textContent = config.demo_enabled ? t("LOCAL DEMO / 演示模式") : t("HMAC / 生产网关模式");
+  const quickBar = $('#quick-personas');
+  if (quickBar) quickBar.hidden = !config.demo_enabled;
   if (config.demo_enabled) {
     $('#identity-warning').textContent = t("仅限本地隔离演示：可任意模拟身份。请勿在真实数据服务启用开发签名器。密钥仅保留在服务端。");
     populateIdentity(false);
@@ -337,9 +412,10 @@ function renderConnection() {
 // Locale changes only rerender cached data. They never search, ask, or sign a request.
 function changeLanguage(value) {
   setLanguage(value); localize(); $('#language').value = getLanguage();
-  const view = $('.nav.active').dataset.view;
-  $('#view-title').textContent = viewMeta()[view][0];
-  $('#view-description').textContent = viewMeta()[view][1];
+  const view = activeView();
+  const meta = viewMeta()[view] || viewMeta().spaces;
+  $('#view-title').textContent = meta[0];
+  $('#view-description').textContent = meta[1];
   renderConnection();
   renderSpaces(); renderDocuments();
   if (documentDetail) {
@@ -354,6 +430,7 @@ function changeLanguage(value) {
   if (lastHits) renderHits(lastHits);
   if (lastAnswer) renderAnswer(lastAnswer, false);
   renderBindings(); renderReceipts();
+  ekfBridge?.onLanguageChange?.();
   // Select options are data, not text inputs: refresh only the localized empty caption.
   const allOption = $('#doc-space option[value=""]');
   if (allOption) allOption.textContent = t('所有可访问空间');

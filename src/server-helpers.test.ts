@@ -18,6 +18,7 @@ test('parseReadyPort extracts valid READY port from bridge stdout', () => {
 test('shouldProxyToBridge matches only knowledge-sdk API and workbench control routes', () => {
   assert.equal(shouldProxyToBridge('/ui/config'), true);
   assert.equal(shouldProxyToBridge('/ui/demo/sign'), true);
+  assert.equal(shouldProxyToBridge('/ui/ekf/semantics'), true);
   assert.equal(shouldProxyToBridge('/v1/health'), true);
   assert.equal(shouldProxyToBridge('/v1/kbs/list'), true);
   assert.equal(shouldProxyToBridge('/ui'), false);

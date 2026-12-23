@@ -42,6 +42,7 @@ from knowledge_sdk.server.auth import (
     verify_headers,
 )
 from knowledge_sdk.ui.demo import seed_demo
+from knowledge_sdk.ui.ekf_demo import EKFWorkbenchController
 
 MAX_BODY_BYTES = 48 * 1024 * 1024
 
@@ -69,17 +70,24 @@ def status_for_error(exc: KnowledgeSDKError) -> int:
 
 def create_bridge_state():
     db_path = os.environ.get("KNOWLEDGE_DB_PATH", "/tmp/knowledge_sdk_demo.db")
+    sidecar_db_path = os.environ.get("KNOWLEDGE_SIDECAR_DB_PATH", "/tmp/knowledge_sdk_ekf_sidecar_demo.db")
     auth_secret = os.environ.get("KNOWLEDGE_AUTH_SECRET", "")
     if len(auth_secret) < 32:
         auth_secret = secrets.token_hex(32)
     store = SQLiteStore(db_path)
     client = LocalKnowledgeClient(store)
     seed_demo(client)
+    ekf_controller = EKFWorkbenchController(client, sidecar_db_path)
     replay_store = InMemoryReplayStore()
-    return client, auth_secret, replay_store
+    return client, auth_secret, replay_store, ekf_controller
 
 
-def make_handler(client: LocalKnowledgeClient, auth_secret: str, replay_store: InMemoryReplayStore):
+def make_handler(
+    client: LocalKnowledgeClient,
+    auth_secret: str,
+    replay_store: InMemoryReplayStore,
+    ekf_controller: EKFWorkbenchController | None = None,
+):
     class KnowledgeBridgeHandler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -155,6 +163,7 @@ def make_handler(client: LocalKnowledgeClient, auth_secret: str, replay_store: I
                     200,
                     {
                         "demo_enabled": True,
+                        "ekf_enabled": ekf_controller is not None,
                         "operations": OPERATIONS,
                         "vector_available": getattr(client, "vector_index", None) is not None,
                         "auth": "hmac-gateway",
@@ -202,6 +211,126 @@ def make_handler(client: LocalKnowledgeClient, auth_secret: str, replay_store: I
                     self._send_json(200, {"headers": sig_headers})
                 except (KeyError, TypeError, ValueError, ValidationError, json.JSONDecodeError) as exc:
                     self._send_json(400, {"error": "ValidationError", "message": f"Invalid demo signing request: {exc}"})
+                return
+
+            if path.startswith("/ui/ekf/"):
+                if ekf_controller is None:
+                    self._send_json(404, {"error": "NotFoundError", "message": "EKF demo unavailable"})
+                    return
+                headers = self._headers_dict()
+                if headers.get("x-kb-demo") != "1":
+                    self._send_json(403, {"error": "PermissionDeniedError", "message": "Missing demo header"})
+                    return
+                try:
+                    payload = json.loads(body.decode("utf-8")) if body else {}
+                    if not isinstance(payload, dict):
+                        raise ValidationError("Expected JSON object payload")
+                    actor_payload = payload.get("actor")
+                    if method == "POST" and path == "/ui/ekf/overview":
+                        self._send_json(200, ekf_controller.get_overview_summary(actor_payload))
+                        return
+                    if method == "POST" and path == "/ui/ekf/core-doc-sync":
+                        self._send_json(
+                            200,
+                            ekf_controller.sync_core_document(
+                                actor_payload,
+                                doc_id=str(payload.get("doc_id") or ""),
+                                title=str(payload.get("title") or ""),
+                                access_level=str(payload.get("access_level") or "org_public"),
+                                version=int(payload.get("version") or 1),
+                                excerpt=str(payload.get("excerpt") or ""),
+                            ),
+                        )
+                        return
+                    if method == "POST" and path == "/ui/ekf/semantics":
+                        self._send_json(200, ekf_controller.get_semantics_view(actor_payload))
+                        return
+                    if method == "POST" and path == "/ui/ekf/mappings/transition":
+                        self._send_json(
+                            200,
+                            ekf_controller.transition_mapping(
+                                actor_payload,
+                                str(payload.get("mapping_id") or ""),
+                                str(payload.get("new_state") or "approved"),
+                            ),
+                        )
+                        return
+                    if method == "POST" and path == "/ui/ekf/packs/action":
+                        self._send_json(
+                            200,
+                            ekf_controller.domain_pack_action(
+                                actor_payload,
+                                str(payload.get("action") or ""),
+                                str(payload.get("pack_id") or ""),
+                            ),
+                        )
+                        return
+                    if method == "POST" and path == "/ui/ekf/resources":
+                        self._send_json(
+                            200,
+                            ekf_controller.discover_and_graph(
+                                actor_payload,
+                                query=str(payload.get("query") or "ABC"),
+                                view_mode=str(payload.get("view_mode") or "agent"),
+                                seed_resource_id=str(payload.get("seed_resource_id") or "c360_customer_abc"),
+                                max_hops=int(payload.get("max_hops") or 2),
+                            ),
+                        )
+                        return
+                    if method == "POST" and path == "/ui/ekf/revoke":
+                        self._send_json(
+                            200,
+                            ekf_controller.trigger_revocation_cascade(
+                                actor_payload,
+                                account_binding_ref=str(payload.get("account_binding_ref") or "acct_bind_erp_abc"),
+                                reason=str(payload.get("reason") or "OPENBOT_ACCOUNT_BINDING_REVOKED"),
+                            ),
+                        )
+                        return
+                    if method == "POST" and path == "/ui/ekf/reset":
+                        self._send_json(200, ekf_controller.reset_demo())
+                        return
+                    if method == "POST" and path == "/ui/ekf/ikc":
+                        self._send_json(200, ekf_controller.get_ikc_view(actor_payload))
+                        return
+                    if method == "POST" and path == "/ui/ekf/ikc/publish":
+                        self._send_json(
+                            200,
+                            ekf_controller.publish_gate_action(
+                                actor_payload,
+                                target_kind=str(payload.get("target_kind") or "publication"),
+                                target_id=str(payload.get("target_id") or ""),
+                                reason=str(payload.get("reason") or "Human reviewer confirmed"),
+                            ),
+                        )
+                        return
+                    if method == "POST" and path == "/ui/ekf/ikc/submit-sample":
+                        self._send_json(
+                            200,
+                            ekf_controller.submit_sample_ikc_job(
+                                actor_payload,
+                                sample_kind=str(payload.get("sample_kind") or "collaboration"),
+                            ),
+                        )
+                        return
+                    if method == "POST" and path == "/ui/ekf/governance":
+                        self._send_json(200, ekf_controller.get_governance_view(actor_payload))
+                        return
+                    if method == "POST" and path == "/ui/ekf/evidence/verify":
+                        self._send_json(
+                            200,
+                            ekf_controller.verify_joint_pack_live(
+                                actor_payload,
+                                pack_id=str(payload.get("pack_id") or "pack_c360_abc_q3"),
+                                openbot_mode=str(payload.get("openbot_mode") or "active"),
+                            ),
+                        )
+                        return
+                    self._send_json(404, {"error": "NotFoundError", "message": "Unknown EKF endpoint"})
+                except KnowledgeSDKError as exc:
+                    self._send_json(status_for_error(exc), {"error": type(exc).__name__, "message": str(exc)})
+                except (ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
+                    self._send_json(400, {"error": "ValidationError", "message": f"Invalid EKF request: {exc}"})
                 return
 
             auth_result = self._authenticate(method, target, body)
@@ -327,8 +456,8 @@ def make_handler(client: LocalKnowledgeClient, auth_secret: str, replay_store: I
 
 def main() -> None:
     port = int(os.environ.get("KNOWLEDGE_BRIDGE_PORT", "0"))
-    client, auth_secret, replay_store = create_bridge_state()
-    handler = make_handler(client, auth_secret, replay_store)
+    client, auth_secret, replay_store, ekf_controller = create_bridge_state()
+    handler = make_handler(client, auth_secret, replay_store, ekf_controller)
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     actual_port = server.server_address[1]
     print(f"READY {actual_port}", flush=True)
@@ -338,6 +467,7 @@ def main() -> None:
         pass
     finally:
         server.server_close()
+        ekf_controller.close()
         client.store.close()
 
 

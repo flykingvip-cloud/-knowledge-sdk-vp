@@ -49,8 +49,8 @@ export const messages = {
     "en": "Traceable citations, verifiable consumption."
   },
   "v1.1 / OPTIONAL UI": {
-    "zh-CN": "v1.1 / 可选界面",
-    "en": "v1.1 / OPTIONAL UI"
+    "zh-CN": "v2.1 · 独立工作台",
+    "en": "v2.1 · STANDALONE UI"
   },
   "Knowledge SDK": {
     "zh-CN": "知识库开发工具包",
@@ -995,6 +995,290 @@ export const messages = {
   "不可用": {
     "zh-CN": "不可用",
     "en": "Unavailable"
+  },
+  "全组织共享知识空间": {
+    "zh-CN": "全组织共享知识空间",
+    "en": "Organization-wide shared spaces"
+  },
+  "部门协作与子部门继承": {
+    "zh-CN": "部门协作与子部门继承",
+    "en": "Departmental & subdepartment spaces"
+  },
+  "个人专属私有空间": {
+    "zh-CN": "个人专属私有空间",
+    "en": "Private personal spaces"
+  },
+  "企业知识基础设施": {
+    "zh-CN": "企业知识基础设施",
+    "en": "ENTERPRISE INFRASTRUCTURE"
+  },
+  "语义与指标": {
+    "zh-CN": "语义与指标",
+    "en": "Semantics & metrics"
+  },
+  "资源与图谱": {
+    "zh-CN": "资源与图谱",
+    "en": "Resources & graph"
+  },
+  "生产与审核": {
+    "zh-CN": "生产与审核",
+    "en": "Production & review"
+  },
+  "证据与治理": {
+    "zh-CN": "证据与治理",
+    "en": "Evidence & governance"
+  },
+  "统一企业本体、术语映射、指标契约与领域语义包生命周期治理。": {
+    "zh-CN": "统一企业本体、术语映射、指标契约与领域语义包生命周期治理。",
+    "en": "Unified ontology, terminology mappings, metric contracts, and domain pack governance."
+  },
+  "跨源资源目录、五类新鲜度、客户全景知识图谱与零侧信道权限边界。": {
+    "zh-CN": "跨源资源目录、五类新鲜度、客户全景知识图谱与零侧信道权限边界。",
+    "en": "Cross-source resource registry, five freshness models, Customer 360 graph, and zero-side-channel boundaries."
+  },
+  "四类知识生产流水线、检查点与死信队列、保留独立权限去重及人工发布门禁。": {
+    "zh-CN": "四类知识生产流水线、检查点与死信队列、保留独立权限去重及人工发布门禁。",
+    "en": "Four-pipeline knowledge production, checkpoints & DLQ, ACL-preserving dedup, and human publication gates."
+  },
+  "八类双权威在线重验防篡改证据、六维语义质量评估、训练数据隔离与知识缺口闭环。": {
+    "zh-CN": "八类双权威在线重验防篡改证据、六维语义质量评估、训练数据隔离与知识缺口闭环。",
+    "en": "Dual-authority Fail-Closed evidence verification, 6-dimension quality scoring, training isolation, and knowledge gaps."
+  },
+  "ekf_refresh": {
+    "zh-CN": "刷新数据",
+    "en": "Refresh"
+  },
+  "ekf_reset_demo": {
+    "zh-CN": "重置 Customer 360 演示数据",
+    "en": "Reset Customer 360 demo"
+  },
+  "ekf_reset_done": {
+    "zh-CN": "Customer 360 演示数据已重置为初始健康状态。",
+    "en": "Customer 360 demo dataset restored to baseline."
+  },
+  "ekf_sem_packs_title": {
+    "zh-CN": "领域语义包生命周期",
+    "en": "Domain semantic packs"
+  },
+  "ekf_sem_packs_sub": {
+    "zh-CN": "纯声明式安装 · 升级前自动影响分析 · 支持回滚",
+    "en": "Declarative install · Automatic pre-upgrade impact analysis · Rollback"
+  },
+  "ekf_sem_upgrade_btn": {
+    "zh-CN": "升级核心包至 v1.1.0（含影响分析）",
+    "en": "Upgrade Core Pack to v1.1.0 (with impact)"
+  },
+  "ekf_sem_rollback_btn": {
+    "zh-CN": "回滚至 v1.0.0",
+    "en": "Rollback to v1.0.0"
+  },
+  "ekf_sem_impact_btn": {
+    "zh-CN": "分析 Customer 类型变更影响",
+    "en": "Analyze Customer type impact"
+  },
+  "ekf_sem_ontology_title": {
+    "zh-CN": "统一企业本体对象模型",
+    "en": "Unified ontology object types"
+  },
+  "ekf_sem_seed_title": {
+    "zh-CN": "◎ 查看只读 OpenBot 逻辑语义目录种子",
+    "en": "◎ Inspect read-only OpenBot logical catalog seed"
+  },
+  "ekf_sem_mappings_title": {
+    "zh-CN": "业务术语与六态语义映射",
+    "en": "Terminology & 6-state semantic mappings"
+  },
+  "ekf_sem_metrics_title": {
+    "zh-CN": "指标与规则定义（受控语法树）",
+    "en": "Metrics & business rules (typed formula AST)"
+  },
+  "ekf_sem_approve_mapping": {
+    "zh-CN": "核准映射",
+    "en": "Approve mapping"
+  },
+  "ekf_sem_mapping_approved": {
+    "zh-CN": "语义映射已核准生效。",
+    "en": "Semantic mapping approved."
+  },
+  "ekf_sem_pack_upgraded": {
+    "zh-CN": "核心语义包已升级并生成升级前影响分析报告。",
+    "en": "Core semantic pack upgraded with pre-upgrade impact report."
+  },
+  "ekf_sem_pack_rolled_back": {
+    "zh-CN": "语义包已回滚至上一稳定版本。",
+    "en": "Domain pack rolled back to previous version."
+  },
+  "ekf_res_toolbar_title": {
+    "zh-CN": "客户全景资源发现与权限视角对照",
+    "en": "Customer 360 discovery & access perspective"
+  },
+  "ekf_res_query_label": {
+    "zh-CN": "发现查询词",
+    "en": "Discovery query"
+  },
+  "ekf_res_query_ph": {
+    "zh-CN": "输入 ABC、Contract、Project Phoenix…",
+    "en": "Try ABC, Contract, Project Phoenix…"
+  },
+  "ekf_res_view_mode": {
+    "zh-CN": "访问视角",
+    "en": "Access view mode"
+  },
+  "ekf_res_mode_agent": {
+    "zh-CN": "代理视角（零侧信道）",
+    "en": "Agent view (zero-side-channel)"
+  },
+  "ekf_res_mode_audit": {
+    "zh-CN": "审计视角（含排除与审计记录）",
+    "en": "Audit view (exclusions & audit event)"
+  },
+  "ekf_res_search_btn": {
+    "zh-CN": "执行发现与图谱遍历",
+    "en": "Run discovery & graph traversal"
+  },
+  "ekf_res_revoke_btn": {
+    "zh-CN": "触发 ERP 账号撤权级联",
+    "en": "Trigger ERP revocation cascade"
+  },
+  "ekf_res_graph_title": {
+    "zh-CN": "客户全景跨源知识图谱（节点 + 边双权限过滤）",
+    "en": "Customer 360 cross-source knowledge graph (node + edge ACL)"
+  },
+  "ekf_res_list_title": {
+    "zh-CN": "统一知识资源目录（十四类资源 · 五类新鲜度）",
+    "en": "Unified knowledge resource registry (14 types · 5 freshness models)"
+  },
+  "ekf_res_audit_denied": {
+    "zh-CN": "当前身份不具备安全审计角色，服务端已按权限边界拒绝审计视角请求。",
+    "en": "Current identity lacks auditor clearance; server denied audit-view access."
+  },
+  "ekf_res_revoked_done": {
+    "zh-CN": "已执行上游撤权级联：关联快照、指针、衍生知识与证据已置为墓碑状态。",
+    "en": "Upstream revocation cascade complete: linked snapshots, pointers, derived assets, and evidence tombstoned."
+  },
+  "ekf_ikc_jobs_title": {
+    "zh-CN": "智能知识构建异步流水线",
+    "en": "Intelligent knowledge creation pipelines"
+  },
+  "ekf_ikc_gate_title": {
+    "zh-CN": "人工发布审核门禁（禁止自动发布）",
+    "en": "Human publication gate (zero auto-publish)"
+  },
+  "ekf_ikc_dedup_title": {
+    "zh-CN": "去重关联与原生结构化锚点抽取",
+    "en": "ACL-preserving dedup & structured anchor extracts"
+  },
+  "ekf_ikc_submit_collab": {
+    "zh-CN": "＋ 提交协作记忆晋升示例",
+    "en": "＋ Submit collaboration memory sample"
+  },
+  "ekf_ikc_submit_cad": {
+    "zh-CN": "＋ 提交工程图纸抽取示例",
+    "en": "＋ Submit CAD drawing extract sample"
+  },
+  "ekf_ikc_approve_publish": {
+    "zh-CN": "人工确认并发布",
+    "en": "Confirm & publish"
+  },
+  "ekf_ikc_published_done": {
+    "zh-CN": "资产已通过人工审核并原子发布生效。",
+    "en": "Asset confirmed by human reviewer and published atomically."
+  },
+  "ekf_ikc_submitted_done": {
+    "zh-CN": "已提交并执行知识生产示例任务。",
+    "en": "Sample knowledge production job completed."
+  },
+  "ekf_gov_verify_title": {
+    "zh-CN": "双权威联合证据包在线重验沙箱",
+    "en": "Dual-authority joint evidence live verification sandbox"
+  },
+  "ekf_gov_sim_label": {
+    "zh-CN": "模拟外部数据权威响应场景",
+    "en": "Simulated external authority response"
+  },
+  "ekf_gov_sim_active": {
+    "zh-CN": "正常有效（双权威全部通过）",
+    "en": "Active & valid (both authorities pass)"
+  },
+  "ekf_gov_sim_timeout": {
+    "zh-CN": "外部重验超时（严格失效关闭）",
+    "en": "External verifier timeout (Fail-Closed)"
+  },
+  "ekf_gov_sim_tombstone": {
+    "zh-CN": "上游凭证已置墓碑 / 撤权",
+    "en": "Upstream tombstone / revoked"
+  },
+  "ekf_gov_sim_gen": {
+    "zh-CN": "权限策略代次不一致",
+    "en": "Policy generation mismatch"
+  },
+  "ekf_gov_sim_sar": {
+    "zh-CN": "未通过来源验证与签名失效",
+    "en": "SAR unverified & invalid signature"
+  },
+  "ekf_gov_sim_unavail": {
+    "zh-CN": "缺少外部核验器回调",
+    "en": "External verifier unavailable"
+  },
+  "ekf_gov_verify_btn": {
+    "zh-CN": "执行双权威在线重验",
+    "en": "Run dual-authority live verification"
+  },
+  "ekf_gov_quality_title": {
+    "zh-CN": "六维语义质量评估基线",
+    "en": "6-dimension semantic quality scorecard"
+  },
+  "ekf_gov_training_title": {
+    "zh-CN": "模型训练数据用途隔离导出",
+    "en": "Model training isolation export"
+  },
+  "ekf_gov_gaps_title": {
+    "zh-CN": "知识缺口治理队列（仅治理管理员可见）",
+    "en": "Knowledge gap governance queue (admin-only)"
+  },
+  "ekf_gov_contracts_title": {
+    "zh-CN": "跨仓契约与冻结边界状态",
+    "en": "Cross-repo contracts & freeze boundaries"
+  },
+  "ekf_gov_audit_title": {
+    "zh-CN": "近期审计访问事件记录",
+    "en": "Recent audit view events"
+  },
+  "ekf_gov_gaps_denied": {
+    "zh-CN": "权限边界生效：当前身份非领域治理管理员，禁止读取租户知识缺口列表。",
+    "en": "Access boundary enforced: current identity is not a governance admin and cannot view tenant knowledge gaps."
+  },
+  "ekf_admin_required": {
+    "zh-CN": "当前演示身份缺少治理管理员权限，请切换为「企业管理员」执行此治理操作。",
+    "en": "Current identity lacks governance admin permissions. Switch to Enterprise administrator to perform this action."
+  },
+  "ekf_no_data": {
+    "zh-CN": "当前条件下暂无可展示记录。",
+    "en": "No records matching the current filter and permissions."
+  },
+  "ekf_status_pass": {
+    "zh-CN": "校验通过",
+    "en": "Verified"
+  },
+  "ekf_status_fail": {
+    "zh-CN": "失效关闭拦截",
+    "en": "Fail-Closed Blocked"
+  },
+  "quick_persona_label": {
+    "zh-CN": "快速切换身份体验权限隔离",
+    "en": "Quick-switch persona to test RBAC"
+  },
+  "ekf_value_strip_title": {
+    "zh-CN": "核心能力全景 · 实时数据联动",
+    "en": "Core capabilities · Live connected data"
+  },
+  "ekf_value_strip_hint": {
+    "zh-CN": "切换上方身份即可实时验证全链路权限边界",
+    "en": "Switch persona above to verify live access boundaries end-to-end"
+  },
+  "ekf_core_synced": {
+    "zh-CN": "文档 {0}（v{1}）已入库，并同步至企业统一资源目录与生产流水线。",
+    "en": "Document {0} (v{1}) ingested and synced to the Unified Resource Directory and IKC pipeline."
   }
 };
 export const LANGUAGE_KEY = 'knowledge-workbench-language';
