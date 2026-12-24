@@ -1327,6 +1327,238 @@ export const messages = {
   "ekf_conn_done_blocked": {
     "zh-CN": "连接器安全边界已按失效关闭策略拦截该请求。",
     "en": "Connector security boundary blocked this request (Fail-Closed)."
+  },
+  "管理中心": {
+    "zh-CN": "管理中心",
+    "en": "Admin Center"
+  },
+  "统一资产源、三权分立、空间权限继承、容量增长分析与跨系统逻辑撤权屏障。": {
+    "zh-CN": "统一资产源、三权分立、空间权限继承、容量增长分析与跨系统逻辑撤权屏障。",
+    "en": "Unified knowledge assets, three-way duty separation, shrink-only space ACL, growth analytics, and logical revocation barrier."
+  },
+  "ekf_adm_toolbar_title": {
+    "zh-CN": "企业知识库管理中心 · 统一治理控制台",
+    "en": "Enterprise Knowledge Management Center"
+  },
+  "ekf_adm_toolbar_sub": {
+    "zh-CN": "三权分立 · 统一资产源 · 空间只紧不松权限 · 撤权逻辑屏障先行 · 支持 OpenBot 独立嵌入",
+    "en": "Three-way duty separation · Single asset source · Shrink-only ACL · Logical revocation barrier first · OpenBot embed ready"
+  },
+  "ekf_adm_refresh_btn": {
+    "zh-CN": "刷新实时数据",
+    "en": "Refresh live data"
+  },
+  "ekf_adm_reset_btn": {
+    "zh-CN": "重置管理台演示数据",
+    "en": "Reset admin demo"
+  },
+  "ekf_adm_priv_label": {
+    "zh-CN": "三权分立角色视图（治理权 / 审计权 / 内容读取权）",
+    "en": "Three-way duty separation role view (Governance / Audit / Content Read)"
+  },
+  "ekf_adm_priv_default": {
+    "zh-CN": "按当前演示身份自动映射",
+    "en": "Auto-mapped from active persona"
+  },
+  "ekf_adm_priv_gov": {
+    "zh-CN": "仅治理权（可配空间与审批，禁读正文与审计日志）",
+    "en": "Governance only (manage spaces & approvals; no body or audit logs)"
+  },
+  "ekf_adm_priv_audit": {
+    "zh-CN": "仅审计权（可看审计日志，禁改权限与读正文）",
+    "en": "Audit only (view audit logs; no ACL edits or body reads)"
+  },
+  "ekf_adm_priv_read": {
+    "zh-CN": "仅内容读取权（可读已授权正文，禁治理与看审计）",
+    "en": "Content reader only (read authorized body; no governance or audit)"
+  },
+  "ekf_adm_window_label": {
+    "zh-CN": "知识增长与采纳统计窗口",
+    "en": "Growth & adoption window"
+  },
+  "ekf_adm_win_7": {
+    "zh-CN": "近 7 天",
+    "en": "Last 7 days"
+  },
+  "ekf_adm_win_30": {
+    "zh-CN": "近 30 天",
+    "en": "Last 30 days"
+  },
+  "ekf_adm_win_90": {
+    "zh-CN": "近 90 天",
+    "en": "Last 90 days"
+  },
+  "ekf_adm_embed_label": {
+    "zh-CN": "嵌入入口路径（单租户隔离）",
+    "en": "Embed entry path (single-tenant isolated)"
+  },
+  "ekf_adm_tab_overview": {
+    "zh-CN": "总览与容量增长",
+    "en": "Overview & Growth"
+  },
+  "ekf_adm_tab_spaces": {
+    "zh-CN": "空间权限与批量入库",
+    "en": "Spaces, ACL & Batch"
+  },
+  "ekf_adm_tab_lifecycle": {
+    "zh-CN": "生命周期与运营闭环",
+    "en": "Lifecycle & Ops"
+  },
+  "ekf_adm_tab_bridge": {
+    "zh-CN": "跨系统撤权屏障联调",
+    "en": "EDEI Revocation Bridge"
+  },
+  "ekf_adm_growth_title": {
+    "zh-CN": "知识增量与智能体采纳曲线（零模拟真实数据）",
+    "en": "Asset growth & agent adoption curve (live backend data)"
+  },
+  "ekf_adm_feedback_btn": {
+    "zh-CN": "＋ 回流一条采纳反馈",
+    "en": "+ Record adoption feedback"
+  },
+  "ekf_adm_capacity_title": {
+    "zh-CN": "空间容量配额水位与健康度",
+    "en": "Space quota utilization & health"
+  },
+  "ekf_adm_zombie_title": {
+    "zh-CN": "零命中僵尸资产候选单",
+    "en": "Zero-hit zombie asset candidates"
+  },
+  "ekf_adm_zombie_sub": {
+    "zh-CN": "严禁自动物理删除 · 仅生成人工复核候选",
+    "en": "Auto-delete strictly disabled · Manual review candidates only"
+  },
+  "ekf_adm_spaces_title": {
+    "zh-CN": "三级知识空间、治理员与只紧不松权限测试",
+    "en": "Three-tier spaces, stewards & shrink-only ACL tester"
+  },
+  "ekf_adm_batch_title": {
+    "zh-CN": "批量异步入库（幂等键 · 哈希去重 · 单文件重试）",
+    "en": "Batch async ingest (idempotency · exact SHA-256 dedup · file retry)"
+  },
+  "ekf_adm_batch_human_btn": {
+    "zh-CN": "提交 3 份混合批次（含重复与解析失败）",
+    "en": "Submit 3-file mixed batch (dedup + retryable fail)"
+  },
+  "ekf_adm_batch_agent_btn": {
+    "zh-CN": "验证智能体直发正式版拦截",
+    "en": "Test Agent direct-publish block"
+  },
+  "ekf_adm_body_title": {
+    "zh-CN": "三权分立正文读取边界实测",
+    "en": "Three-way separation body read boundary test"
+  },
+  "ekf_adm_body_sub": {
+    "zh-CN": "治理权与审计权仅见元数据，正文读取必须具备独立内容读取权",
+    "en": "Governance and audit roles see metadata only; body reads require content_read privilege"
+  },
+  "ekf_adm_assets_title": {
+    "zh-CN": "统一知识资产台账（发布态 × 新鲜度正交治理）",
+    "en": "Unified knowledge assets (Publication x Freshness)"
+  },
+  "ekf_adm_neardup_title": {
+    "zh-CN": "语义近似重复候选（仅候选不自动删除）",
+    "en": "Near-duplicate candidates (manual review only)"
+  },
+  "ekf_adm_ops_title": {
+    "zh-CN": "人员离职批量交接与空间迁移权限预检",
+    "en": "Offboarding handover & space migration ACL preflight"
+  },
+  "ekf_adm_dep_label": {
+    "zh-CN": "离职主体不可变标识",
+    "en": "Departing immutable principal ID"
+  },
+  "ekf_adm_tgt_label": {
+    "zh-CN": "交接承接主体标识",
+    "en": "Target handover principal ID"
+  },
+  "ekf_adm_handover_btn": {
+    "zh-CN": "执行批量交接并一键撤权",
+    "en": "Execute handover & revoke access"
+  },
+  "ekf_adm_mig_asset_label": {
+    "zh-CN": "迁移资产标识",
+    "en": "Asset ID to migrate"
+  },
+  "ekf_adm_mig_space_label": {
+    "zh-CN": "目标空间",
+    "en": "Target space"
+  },
+  "ekf_adm_mig_opt_ent": {
+    "zh-CN": "企业制度与标准流程空间（扩大权限）",
+    "en": "Enterprise SOP Space (widens access)"
+  },
+  "ekf_adm_mig_opt_pharma": {
+    "zh-CN": "高敏研发分子指针空间（收紧权限）",
+    "en": "High-Sensitivity R&D Space (tightens access)"
+  },
+  "ekf_adm_mig_preview_btn": {
+    "zh-CN": "权限影响预检",
+    "en": "Run ACL impact preflight"
+  },
+  "ekf_adm_mig_exec_btn": {
+    "zh-CN": "带审批单执行迁移",
+    "en": "Execute migration with approval"
+  },
+  "ekf_adm_bridge_title": {
+    "zh-CN": "跨系统撤权屏障与故障注入演练台",
+    "en": "EDEI revocation barrier & fault-injection console"
+  },
+  "ekf_adm_bridge_sub": {
+    "zh-CN": "先逻辑撤权阻断检索、证据与记忆写回，再异步清理索引与缓存；严格拦截高敏字段泄漏",
+    "en": "Logical revocation barrier blocks retrieval, evidence & memory write-back before async cache purge"
+  },
+  "ekf_adm_fault_label": {
+    "zh-CN": "选择撤权与安全故障注入场景",
+    "en": "Select revocation or security fault-injection scenario"
+  },
+  "ekf_adm_sc_valid": {
+    "zh-CN": "正常撤权：逻辑屏障先行 + 派生级联 + 异步清理入队",
+    "en": "Valid tombstone: logical barrier first + derived cascade + async purge queue"
+  },
+  "ekf_adm_sc_dup": {
+    "zh-CN": "重复撤权事件（幂等吞并、不重复入队）",
+    "en": "Duplicate tombstone event (idempotent absorb)"
+  },
+  "ekf_adm_sc_stale": {
+    "zh-CN": "乱序 / 旧授权代次（严格拒绝回滚）",
+    "en": "Out-of-order / stale policy generation (rejected)"
+  },
+  "ekf_adm_sc_tenant": {
+    "zh-CN": "跨租户伪造撤权事件（100% 拦截）",
+    "en": "Cross-tenant forged tombstone event (100% blocked)"
+  },
+  "ekf_adm_sc_sig": {
+    "zh-CN": "篡改请求签名（校验失败拦截）",
+    "en": "Tampered HMAC signature (blocked)"
+  },
+  "ekf_adm_sc_smiles": {
+    "zh-CN": "高敏分子式原值泄漏拦截（禁止落盘与记日志）",
+    "en": "Sensitive SMILES payload leak block (zero persistence/logging)"
+  },
+  "ekf_adm_sc_unavail": {
+    "zh-CN": "桥接核验器不可用（严格失效关闭）",
+    "en": "Bridge verifier unavailable (strict Fail-Closed)"
+  },
+  "ekf_adm_sc_mem": {
+    "zh-CN": "记忆层防泄漏写回守卫校验",
+    "en": "Memory layer write-back leak guard check"
+  },
+  "ekf_adm_sc_drain": {
+    "zh-CN": "执行异步索引与缓存物理清理队列",
+    "en": "Drain async index & cache physical purge queue"
+  },
+  "ekf_adm_fault_run_btn": {
+    "zh-CN": "执行联调验证",
+    "en": "Run verification"
+  },
+  "ekf_adm_tombstones_title": {
+    "zh-CN": "逻辑撤权记录与异步清理队列",
+    "en": "Logical tombstones & async purge queue"
+  },
+  "ekf_adm_audit_title": {
+    "zh-CN": "统一不可篡改审计日志（需独立审计权）",
+    "en": "Immutable audit logs (audit privilege required)"
   }
 };
 export const LANGUAGE_KEY = 'knowledge-workbench-language';

@@ -21,7 +21,10 @@ export function shouldProxyToBridge(pathname: string): boolean {
     pathname === '/ui/demo/sign' ||
     pathname.startsWith('/ui/ekf/') ||
     pathname === '/v1' ||
-    pathname.startsWith('/v1/')
+    pathname.startsWith('/v1/') ||
+    pathname.startsWith('/v2/admin/') ||
+    pathname === '/v2/bridge:tombstone' ||
+    pathname === '/v2/learning:feedback'
   );
 }
 
@@ -40,6 +43,15 @@ const FORWARDED_HEADER_ALLOWLIST = new Set([
   'x-kb-connector-timestamp',
   'x-kb-connector-nonce',
   'x-kb-connector-signature',
+  'x-tenant-id',
+  'x-principal-id',
+  'x-agent-id',
+  'x-openbot-role',
+  'x-bridge-contract',
+  'x-bridge-timestamp',
+  'x-bridge-nonce',
+  'x-bridge-signature',
+  'idempotency-key',
   'authorization',
 ]);
 

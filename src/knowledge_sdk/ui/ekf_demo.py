@@ -23,6 +23,12 @@ def _as_plain(obj: Any) -> Any:
         return dataclasses.asdict(obj)
     return obj
 
+from ..admin_center import (
+    AdminPrincipalContext,
+    EnterpriseAdminCenterService,
+    make_stable_principal_id,
+    sign_bridge_tombstone,
+)
 from ..connectors import (
     CONNECTOR_CONTRACT_VERSION,
     PLATFORM_LABELS,
@@ -138,8 +144,10 @@ class EKFWorkbenchController:
         self.sidecar = SQLiteSidecarStore(sidecar_db_path)
         self.svc = EnterpriseKnowledgeService(self.sidecar, core_client=core_client)
         self.connectors = CollaborationConnectorService(self.svc)
+        self.admin_center = EnterpriseAdminCenterService(self.sidecar, core_client=core_client, ekf_service=self.svc)
         self._connector_replay = InMemoryReplayStore()
         self._connector_demo_secret = secrets.token_hex(32)
+        self._bridge_demo_secret = secrets.token_hex(32)
         self._seed_if_empty()
 
     def close(self) -> None:
@@ -159,12 +167,15 @@ class EKFWorkbenchController:
             self.sidecar = SQLiteSidecarStore(self.sidecar_db_path)
             self.svc = EnterpriseKnowledgeService(self.sidecar, core_client=self.core_client)
             self.connectors = CollaborationConnectorService(self.svc)
+            self.admin_center = EnterpriseAdminCenterService(self.sidecar, core_client=self.core_client, ekf_service=self.svc)
             self._connector_replay = InMemoryReplayStore()
             self._connector_demo_secret = secrets.token_hex(32)
+            self._bridge_demo_secret = secrets.token_hex(32)
             self._seed_if_empty()
             return {"reset": True, "tenant_id": DEMO_TENANT}
 
     def _seed_if_empty(self) -> None:
+        self.admin_center.seed_demo_if_empty(DEMO_TENANT)
         if self.sidecar.list_records("resources", DEMO_TENANT, limit=1):
             return
         tenant = DEMO_TENANT
@@ -826,6 +837,17 @@ class EKFWorkbenchController:
                 usage_purposes=("agent_rag", "enterprise_search"),
                 search_excerpt=f"{clean_title} {excerpt[:240]}".strip(),
             )
+            # Also sync into M1 Enterprise Admin Center unified KnowledgeAsset table (shared asset_id & version)
+            admin_prn = self.actor_to_admin_principal(actor_payload)
+            target_admin_space = "spc_enterprise_sop" if access_level == "org_public" else "spc_team_customer360"
+            self.admin_center.sync_employee_upload_to_asset(
+                admin_prn,
+                core_doc_id=clean_doc_id,
+                space_id=target_admin_space,
+                title=clean_title,
+                content=excerpt or clean_title,
+                version=int(version),
+            )
             if "abc" in f"{clean_title} {excerpt}".lower():
                 try:
                     self.svc.register_relation(
@@ -1373,3 +1395,178 @@ class EKFWorkbenchController:
             )
             result["simulated_openbot_mode"] = openbot_mode
             return result
+
+    # ------------------------------------------------------------------
+    # View 09: Enterprise Knowledge Management Center (v2.0 / M0-M4)
+    # ------------------------------------------------------------------
+
+    def actor_to_admin_principal(
+        self,
+        actor_payload: dict[str, Any] | None,
+        *,
+        privilege_override: str | None = None,
+        embed_mode: bool = False,
+    ) -> AdminPrincipalContext:
+        ctx = actor_to_access_context(actor_payload)
+        raw = actor_payload or {}
+        user_id = str(raw.get("user_id") or "admin").strip()
+        pid = make_stable_principal_id(user_id)
+        roles = tuple(ctx["role_codes"])
+        depts = tuple(str(d).strip() for d in (raw.get("department_ids") or []) if str(d).strip())
+        clr = ctx["clearance_level"]
+        if clr not in ("public", "internal", "confidential", "restricted"):
+            clr = "internal"
+
+        # Support live three-way separation testing (governance-only vs audit-only vs reader-only)
+        if privilege_override == "governance_only":
+            privileges = ("governance",)
+        elif privilege_override == "audit_only":
+            privileges = ("audit",)
+        elif privilege_override == "content_reader_only":
+            privileges = ("content_read",)
+        elif user_id == "admin" or "admin" in roles:
+            privileges = ("governance", "audit", "content_read")
+        elif user_id == "auditor" or "security_auditor" in roles:
+            privileges = ("audit",)
+        elif user_id == "gov-admin" or "domain_governance_admin" in roles:
+            privileges = ("governance",)
+        elif user_id == "visitor":
+            privileges = ("content_read",)
+        else:
+            privileges = ("content_read",)
+
+        return AdminPrincipalContext(
+            tenant_id=ctx["tenant_id"],
+            principal_id=pid,
+            privileges=privileges,
+            department_ids=depts,
+            role_codes=roles,
+            clearance_level=clr,
+            agent_id="agt_openbot_enterprise_01" if embed_mode else None,
+            embed_mode=embed_mode,
+        )
+
+    def get_admin_dashboard(
+        self,
+        actor_payload: dict[str, Any] | None,
+        *,
+        window_days: int = 30,
+        privilege_override: str | None = None,
+        embed_mode: bool = False,
+    ) -> dict[str, Any]:
+        with self._lock:
+            prn = self.actor_to_admin_principal(
+                actor_payload,
+                privilege_override=privilege_override,
+                embed_mode=embed_mode,
+            )
+            audit_denied = False
+            audit_logs: list[dict[str, Any]] = []
+            try:
+                audit_logs = self.admin_center.list_audit_logs(prn, limit=25)
+            except PermissionDeniedError:
+                audit_denied = True
+            tombstones = self.sidecar.list_records("admin_tombstones", prn.tenant_id, limit=30)
+            purge_queue = self.sidecar.list_records("admin_purge_queue", prn.tenant_id, limit=30)
+            batches = self.sidecar.list_records("admin_batches", prn.tenant_id, limit=20)
+            return {
+                "overview": self.admin_center.get_overview(prn),
+                "spaces": self.admin_center.list_spaces(prn),
+                "assets": self.admin_center.list_assets(prn, include_tombstoned=True),
+                "capacity": self.admin_center.get_capacity(prn),
+                "growth": self.admin_center.get_growth_metrics(prn, window_days=window_days),
+                "candidates": self.admin_center.detect_governance_candidates(prn),
+                "batches": batches,
+                "tombstones": tombstones,
+                "purge_queue": purge_queue,
+                "audit_logs": audit_logs,
+                "audit_denied": audit_denied,
+                "bridge_unavailable_simulated": self.admin_center.bridge._bridge_unavailable_simulated,
+            }
+
+    def run_bridge_fault_scenario(
+        self,
+        actor_payload: dict[str, Any] | None,
+        *,
+        scenario: str = "valid_tombstone_barrier",
+    ) -> dict[str, Any]:
+        """Executes live EDEI Bridge Tombstone & Fault-Injection verification scenarios (M3/M4)."""
+        with self._lock:
+            prn = self.actor_to_admin_principal(actor_payload)
+            tid = prn.tenant_id
+            now_iso = datetime.now(timezone.utc).isoformat()
+            base_payload: dict[str, Any] = {
+                "contract_version": "v21-reuse-v1",
+                "event_id": f"evt_tomb_{scenario}_{secrets.token_hex(4)}",
+                "tenant_id": tid,
+                "source_system_id": "lingxi_molecule_library",
+                "target_kind": "pointer_ref",
+                "target_ref": "ptr://lingxi/molecule_library/mol_series_kras_01",
+                "policy_generation": 8,
+                "reason_code": "UPSTREAM_ACCOUNT_REVOKED",
+                "emitted_at": now_iso,
+                "sink_mode": "sink_b_openbot_pointer",
+            }
+            if scenario == "drain_purge_queue":
+                return {"scenario": scenario, "accepted": True, "result": self.admin_center.bridge.drain_purge_queue(tid)}
+            if scenario == "memory_guard_check":
+                return {
+                    "scenario": scenario,
+                    "accepted": True,
+                    "result": self.admin_center.bridge.check_memory_writeback_allowed(tid, "ast_pharma_smiles_ptr_01"),
+                }
+
+            header_tenant = tid
+            if scenario == "duplicate_idempotent":
+                base_payload["event_id"] = "evt_tomb_idempotent_fixed_01"
+                raw = json.dumps(base_payload, ensure_ascii=False).encode("utf-8")
+                h1 = sign_bridge_tombstone(raw, self._bridge_demo_secret, tenant_id=tid)
+                first = self.admin_center.bridge.handle_tombstone_webhook(
+                    raw_body=raw, headers=h1, bridge_secret=self._bridge_demo_secret, replay_store=self._connector_replay,
+                )
+                h2 = sign_bridge_tombstone(raw, self._bridge_demo_secret, tenant_id=tid)
+                second = self.admin_center.bridge.handle_tombstone_webhook(
+                    raw_body=raw, headers=h2, bridge_secret=self._bridge_demo_secret, replay_store=self._connector_replay,
+                )
+                return {"scenario": scenario, "accepted": True, "first": first, "second": second}
+
+            if scenario == "stale_policy_generation":
+                base_payload["policy_generation"] = 2
+            elif scenario == "cross_tenant_forged":
+                header_tenant = "other-tenant-evil"
+            elif scenario == "sensitive_smiles_leak":
+                base_payload["confidential_smiles"] = "CC1=CC=C(C=C1)NC(=O)C2=CC=CC=C2"
+
+            raw = json.dumps(base_payload, ensure_ascii=False).encode("utf-8")
+            headers = sign_bridge_tombstone(raw, self._bridge_demo_secret, tenant_id=header_tenant)
+            if scenario == "tampered_signature":
+                headers["X-Bridge-Signature"] = "v1=0000000000000000000000000000000000000000000000000000000000000000"
+            elif scenario == "bridge_unavailable":
+                self.admin_center.bridge.set_simulated_unavailable(True)
+
+            try:
+                res = self.admin_center.bridge.handle_tombstone_webhook(
+                    raw_body=raw,
+                    headers=headers,
+                    bridge_secret=self._bridge_demo_secret,
+                    replay_store=self._connector_replay,
+                    auto_drain_purge=False,
+                )
+                mem_guard = self.admin_center.bridge.check_memory_writeback_allowed(tid, "ast_pharma_smiles_ptr_01")
+                return {
+                    "scenario": scenario,
+                    "accepted": True,
+                    "result": res,
+                    "memory_writeback_guard": mem_guard,
+                }
+            except KnowledgeSDKError as exc:
+                return {
+                    "scenario": scenario,
+                    "accepted": False,
+                    "error_type": type(exc).__name__,
+                    "error_code": str(exc),
+                }
+            finally:
+                if scenario == "bridge_unavailable":
+                    self.admin_center.bridge.set_simulated_unavailable(False)
+

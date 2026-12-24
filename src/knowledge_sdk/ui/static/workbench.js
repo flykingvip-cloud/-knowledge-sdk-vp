@@ -14,7 +14,8 @@ const viewMeta = () => ({
   semantics: [t("语义与指标"), t("统一企业本体、术语映射、指标契约与领域语义包生命周期治理。")],
   resources: [t("资源与图谱"), t("跨源资源目录、五类新鲜度、客户全景知识图谱与零侧信道权限边界。")],
   ikc: [t("生产与审核"), t("四类知识生产流水线、检查点与死信队列、保留独立权限去重及人工发布门禁。")],
-  governance: [t("证据与治理"), t("八类双权威在线重验防篡改证据、六维语义质量评估、训练数据隔离与知识缺口闭环。")]
+  governance: [t("证据与治理"), t("八类双权威在线重验防篡改证据、六维语义质量评估、训练数据隔离与知识缺口闭环。")],
+  'admin-center': [t("管理中心"), t("统一资产源、三权分立、空间权限继承、容量增长分析与跨系统逻辑撤权屏障。")]
 });
 const presets = {
   admin: {user_id: 'admin', org_roles: ['admin', 'analyst'], department_ids: ['engineering'], managed_department_ids: ['engineering'], clearance_level: 'restricted'},
@@ -277,7 +278,7 @@ async function showView(view) {
   if (view === 'documents') await loadDocuments();
   if (view === 'search') await loadBindings();
   if (view === 'receipts') { await loadBindings(); renderReceipts(); }
-  if (['semantics', 'resources', 'ikc', 'governance'].includes(view)) await ekfBridge?.loadView?.(view);
+  if (['semantics', 'resources', 'ikc', 'governance', 'admin-center'].includes(view)) await ekfBridge?.loadView?.(view);
 }
 function wireEvents() {
   $$('form').forEach(form => {
@@ -389,6 +390,15 @@ async function start() {
     const navGroup = $('#ekf-nav-group');
     if (navGroup) navGroup.hidden = false;
     await ekfBridge.loadOverview(spaces.length);
+    const params = new URLSearchParams(window.location.search);
+    const embedMode = params.get('embed') === '1' || params.get('embed') === 'true';
+    const initialView = params.get('view');
+    if (embedMode) {
+      document.body.classList.add('embed-mode');
+      await showView(initialView && viewMeta()[initialView] ? initialView : 'admin-center');
+    } else if (initialView && viewMeta()[initialView]) {
+      await showView(initialView);
+    }
   }
 }
 function renderConnection() {

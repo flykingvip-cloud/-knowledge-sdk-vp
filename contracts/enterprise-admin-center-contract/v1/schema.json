@@ -1,0 +1,294 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://knowledge-sdk.internal/contracts/enterprise-admin-center-contract/v1/schema.json",
+  "title": "KnowledgeOS SDK x OpenBot Enterprise Knowledge Management Center Contract (v2.0 / M0 Freeze)",
+  "description": "13 frozen joint contracts shared between Team A (KnowledgeOS SDK) and Team B (OpenBot) across M0-M4.",
+  "type": "object",
+  "properties": {
+    "contract_version": { "const": "enterprise-admin-center-contract/v1" }
+  },
+  "$defs": {
+    "AssetKind": {
+      "type": "string",
+      "enum": [
+        "uploaded_document",
+        "sop",
+        "edei_projection_summary",
+        "sensitive_pointer",
+        "agent_candidate"
+      ]
+    },
+    "SpaceType": {
+      "type": "string",
+      "enum": ["enterprise", "team", "personal"]
+    },
+    "PublicationState": {
+      "type": "string",
+      "enum": ["draft", "reviewing", "published", "archived"]
+    },
+    "FreshnessState": {
+      "type": "string",
+      "enum": ["fresh", "stale", "expired"]
+    },
+    "UsagePurpose": {
+      "type": "string",
+      "enum": ["agent_rag", "human_search", "analytics_export", "model_training"]
+    },
+    "PrivilegeDomain": {
+      "type": "string",
+      "description": "Contract 2: Three-way separation of duties.",
+      "enum": ["governance", "audit", "content_read"]
+    },
+    "ImmutablePrincipal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tenant_id", "principal_id", "privileges"],
+      "properties": {
+        "tenant_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]{1,63}$" },
+        "principal_id": {
+          "type": "string",
+          "description": "Immutable opaque subject ID (must NOT be mutable email or display name).",
+          "pattern": "^prn_[a-z0-9_.-]{2,64}$"
+        },
+        "agent_id": { "type": ["string", "null"], "pattern": "^agt_[a-z0-9_.-]{2,64}$" },
+        "department_ids": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "role_codes": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "privileges": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/PrivilegeDomain" },
+          "uniqueItems": true
+        },
+        "policy_generation": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "SpaceACLPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["access_level", "inherit_mode", "usage_purposes", "policy_generation"],
+      "properties": {
+        "access_level": {
+          "type": "string",
+          "enum": ["org_public", "department", "role_clearance", "personal_only"]
+        },
+        "inherit_mode": {
+          "type": "string",
+          "enum": ["shrink_only", "explicit_elevation_authorized"]
+        },
+        "allowed_department_ids": { "type": "array", "items": { "type": "string" } },
+        "allowed_role_codes": { "type": "array", "items": { "type": "string" } },
+        "allowed_principal_ids": { "type": "array", "items": { "type": "string", "pattern": "^prn_[a-z0-9_.-]{2,64}$" } },
+        "required_clearance": { "type": "string", "enum": ["public", "internal", "confidential", "restricted"] },
+        "usage_purposes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/UsagePurpose" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "policy_generation": { "type": "integer", "minimum": 1 },
+        "elevation_approval_ref": { "type": ["string", "null"] }
+      }
+    },
+    "Space": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["space_id", "tenant_id", "name", "space_type", "steward_principal_ids", "acl", "quota_bytes"],
+      "properties": {
+        "space_id": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "tenant_id": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "space_type": { "$ref": "#/$defs/SpaceType" },
+        "owner_department_id": { "type": ["string", "null"] },
+        "steward_principal_ids": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^prn_[a-z0-9_.-]{2,64}$" },
+          "minItems": 1
+        },
+        "acl": { "$ref": "#/$defs/SpaceACLPolicy" },
+        "quota_bytes": { "type": "integer", "minimum": 1024 }
+      }
+    },
+    "KnowledgeAsset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_id",
+        "tenant_id",
+        "space_id",
+        "asset_kind",
+        "title",
+        "version",
+        "owner_principal_id",
+        "publication_state",
+        "freshness_state",
+        "usage_purposes",
+        "policy_generation",
+        "tombstoned"
+      ],
+      "properties": {
+        "asset_id": { "type": "string", "pattern": "^ast_[a-z0-9_.-]{3,96}$" },
+        "tenant_id": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "space_id": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "core_doc_id": { "type": ["string", "null"] },
+        "asset_kind": { "$ref": "#/$defs/AssetKind" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "version": { "type": "integer", "minimum": 1 },
+        "owner_principal_id": { "type": "string", "pattern": "^prn_[a-z0-9_.-]{2,64}$" },
+        "content_sha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+        "size_bytes": { "type": "integer", "minimum": 0 },
+        "chunk_count": { "type": "integer", "minimum": 0 },
+        "publication_state": { "$ref": "#/$defs/PublicationState" },
+        "freshness_state": { "$ref": "#/$defs/FreshnessState" },
+        "review_cycle_days": { "type": ["integer", "null"], "minimum": 1 },
+        "next_review_at": { "type": ["string", "null"] },
+        "usage_purposes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/UsagePurpose" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "acl_override": { "type": ["object", "null"] },
+        "policy_generation": { "type": "integer", "minimum": 1 },
+        "tombstoned": { "type": "boolean" },
+        "sink_mode": { "type": ["string", "null"], "enum": [null, "sink_a_sdk_ikc", "sink_b_openbot_pointer"] },
+        "source_system_id": { "type": ["string", "null"] },
+        "upstream_asset_ids": { "type": "array", "items": { "type": "string" } },
+        "pointer_ref": { "type": ["string", "null"] }
+      }
+    },
+    "BatchIngestRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tenant_id", "space_id", "idempotency_key", "files"],
+      "properties": {
+        "tenant_id": { "type": "string", "minLength": 2 },
+        "space_id": { "type": "string", "minLength": 2 },
+        "idempotency_key": { "type": "string", "minLength": 4, "maxLength": 128 },
+        "submitter_kind": { "type": "string", "enum": ["human", "agent"] },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["file_id", "filename", "title", "content"],
+            "properties": {
+              "file_id": { "type": "string", "minLength": 1 },
+              "filename": { "type": "string", "minLength": 1 },
+              "title": { "type": "string", "minLength": 1 },
+              "asset_kind": { "$ref": "#/$defs/AssetKind" },
+              "content": { "type": "string" },
+              "simulate_failure": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "BridgeTombstoneEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "event_id",
+        "tenant_id",
+        "source_system_id",
+        "target_kind",
+        "target_ref",
+        "policy_generation",
+        "reason_code",
+        "emitted_at"
+      ],
+      "properties": {
+        "contract_version": { "const": "v21-reuse-v1" },
+        "event_id": { "type": "string", "minLength": 4, "maxLength": 128 },
+        "tenant_id": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "source_system_id": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "target_kind": {
+          "type": "string",
+          "enum": ["asset_id", "projection_id", "account_binding_ref", "pointer_ref"]
+        },
+        "target_ref": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "policy_generation": { "type": "integer", "minimum": 1 },
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "UPSTREAM_ACCOUNT_REVOKED",
+            "PERMISSION_DOWNGRADED",
+            "SOURCE_RECORD_DELETED",
+            "POLICY_GENERATION_ROTATED",
+            "SENSITIVE_POINTER_EXPIRED",
+            "MANUAL_SECURITY_REVOKE"
+          ]
+        },
+        "emitted_at": { "type": "string", "minLength": 10 },
+        "sink_mode": { "type": ["string", "null"], "enum": [null, "sink_a_sdk_ikc", "sink_b_openbot_pointer"] }
+      }
+    },
+    "LearningFeedbackEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tenant_id", "asset_id", "outcome", "principal_id"],
+      "properties": {
+        "tenant_id": { "type": "string", "minLength": 2 },
+        "asset_id": { "type": "string", "pattern": "^ast_[a-z0-9_.-]{3,96}$" },
+        "principal_id": { "type": "string", "pattern": "^prn_[a-z0-9_.-]{2,64}$" },
+        "agent_id": { "type": ["string", "null"] },
+        "outcome": { "type": "string", "enum": ["adopted", "dismissed", "cited", "helpful", "stale_flagged"] },
+        "task_id": { "type": ["string", "null"] }
+      }
+    },
+    "ErrorCodeTaxonomy": {
+      "type": "string",
+      "enum": [
+        "AUTH_SIGNATURE_INVALID",
+        "AUTH_REPLAY_DETECTED",
+        "AUTH_TIMESTAMP_SKEW",
+        "TENANT_ISOLATION_VIOLATION",
+        "PRIVILEGE_SEPARATION_DENIED",
+        "ACL_ELEVATION_UNAUTHORIZED",
+        "LIFECYCLE_AGENT_DIRECT_PUBLISH_FORBIDDEN",
+        "BRIDGE_STALE_POLICY_GENERATION",
+        "BRIDGE_SENSITIVE_FIELD_LEAK_BLOCKED",
+        "BRIDGE_TOMBSTONE_BARRIER_ACTIVE",
+        "MEMORY_SENSITIVE_EVIDENCE_BLOCKED",
+        "QUOTA_SPACE_EXCEEDED",
+        "CONCURRENT_MODIFICATION_CONFLICT"
+      ]
+    },
+    "EmbedSecurityContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "embed_mode",
+        "cross_tenant_switcher_disabled",
+        "browser_secret_storage_forbidden",
+        "obo_signed_headers_required"
+      ],
+      "properties": {
+        "embed_mode": { "enum": ["standalone", "openbot_iframe_isolated"] },
+        "cross_tenant_switcher_disabled": { "const": true },
+        "browser_secret_storage_forbidden": { "const": true },
+        "obo_signed_headers_required": { "const": true },
+        "allowed_postmessage_events": {
+          "type": "array",
+          "items": { "enum": ["kb:ready", "kb:resize", "kb:navigate_asset", "kb:overview_updated"] }
+        }
+      }
+    },
+    "SlaTargets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metadata_visibility_sla_seconds",
+        "acl_effective_sla_seconds",
+        "capacity_aggregation_sla_seconds",
+        "revocation_fault_injection_scenarios"
+      ],
+      "properties": {
+        "metadata_visibility_sla_seconds": { "type": "integer", "maximum": 5 },
+        "acl_effective_sla_seconds": { "type": "integer", "maximum": 10 },
+        "capacity_aggregation_sla_seconds": { "type": "integer", "maximum": 300 },
+        "revocation_fault_injection_scenarios": { "type": "integer", "minimum": 13 }
+      }
+    }
+  }
+}

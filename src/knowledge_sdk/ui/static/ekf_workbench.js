@@ -88,6 +88,13 @@ export function initEKFWorkbench(ctx) {
     connectorResult: null,
     governance: null,
     verifyResult: null,
+    admin: null,
+    adminTab: 'overview',
+    adminAclResult: null,
+    adminBatchResult: null,
+    adminBodyResult: null,
+    adminOpsResult: null,
+    adminBridgeResult: null,
   };
 
   async function ekfCall(path, payload = {}) {
@@ -1180,10 +1187,12 @@ export function initEKFWorkbench(ctx) {
     else if (currentView === 'governance') { await loadGovernance(); await runLiveVerify(); }
     else if (currentView === 'semantics') await loadSemantics();
     else if (currentView === 'ikc') await loadIKC();
+    else if (currentView === 'admin-center') await loadAdminCenter();
     feedback(t('ekf_reset_done'));
   });
   $('#ekf-res-reset-btn')?.addEventListener('click', handleReset);
   $('#ekf-gov-reset-btn')?.addEventListener('click', handleReset);
+  $('#ekf-adm-reset-btn')?.addEventListener('click', handleReset);
 
   $('#ekf-ikc-submit-collab')?.addEventListener('click', () => task(async () => {
     await ekfCall('ikc/submit-sample', { sample_kind: 'collaboration' });
@@ -1235,6 +1244,637 @@ export function initEKFWorkbench(ctx) {
   });
   $('#ekf-gov-sim-mode')?.addEventListener('change', () => task(runLiveVerify));
 
+  // ------------------------------------------------------------------
+  // View 09: Enterprise Knowledge Management Center (M0-M4)
+  // ------------------------------------------------------------------
+
+  function adminPrivilegeOverride() {
+    const v = $('#ekf-adm-priv')?.value || '';
+    return v || null;
+  }
+
+  function adminWindowDays() {
+    return Number($('#ekf-adm-window')?.value || 30);
+  }
+
+  function isEmbedMode() {
+    return document.body.classList.contains('embed-mode');
+  }
+
+  function switchAdminTab(tabName) {
+    cache.adminTab = tabName;
+    document.querySelectorAll('#ekf-adm-tabs .seg-btn').forEach(btn => {
+      const active = btn.dataset.admTab === tabName;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    ['overview', 'spaces', 'lifecycle', 'bridge'].forEach(key => {
+      const panel = $(`#ekf-adm-panel-${key}`);
+      if (panel) panel.hidden = key !== tabName;
+    });
+  }
+
+  function renderBanner(container, tone, headline, detailText, payloadObj = null) {
+    if (!container) return;
+    container.replaceChildren();
+    if (!headline) return;
+    const box = el('div', `ekf-banner ${tone}`);
+    box.append(el('strong', '', headline));
+    if (detailText) box.append(el('div', 'meta-line', detailText));
+    if (payloadObj) box.append(details(label('查看接口原始返回', 'Inspect API response'), json(payloadObj)));
+    container.append(box);
+  }
+
+  async function loadAdminCenter() {
+    cache.admin = await ekfCall('admin/dashboard', {
+      window_days: adminWindowDays(),
+      privilege_override: adminPrivilegeOverride(),
+      embed_mode: isEmbedMode(),
+    });
+    renderAdminCenter();
+  }
+
+  function renderAdminGrowthChart(growth) {
+    const host = $('#ekf-adm-growth-chart');
+    if (!host) return;
+    host.replaceChildren();
+    const series = growth?.series || [];
+    const totals = growth?.totals || {};
+    host.append(makeMetaLine([
+      label(`统计窗口：近 ${growth?.window_days || 30} 天`, `Window: ${growth?.window_days || 30}d`),
+      label(`30天总命中：${totals.hits_30d ?? 0}`, `30d hits: ${totals.hits_30d ?? 0}`),
+      label(`反馈条数：${totals.feedback_total ?? 0}`, `Feedbacks: ${totals.feedback_total ?? 0}`),
+      label(`采纳率：${totals.adoption_rate_pct ?? 0}%`, `Adoption: ${totals.adoption_rate_pct ?? 0}%`),
+    ]));
+    if (!series.length) {
+      empty(host, t('ekf_no_data'));
+      return;
+    }
+    const maxVal = Math.max(1, ...series.map(s => Math.max(s.new_assets || 0, s.feedback_events || 0)));
+    const w = 520;
+    const h = 178;
+    const padL = 28;
+    const padB = 28;
+    const padT = 18;
+    const plotW = w - padL - 16;
+    const plotH = h - padT - padB;
+    const svg = svgEl('svg', { viewBox: `0 0 ${w} ${h}`, class: 'ekf-adm-chart-svg', role: 'img', 'aria-label': 'Growth chart' });
+    svg.append(svgEl('line', { x1: padL, y1: padT + plotH, x2: w - 12, y2: padT + plotH, stroke: '#d6dfd7', 'stroke-width': 1 }));
+    const groupW = plotW / series.length;
+    series.forEach((pt, i) => {
+      const gx = padL + i * groupW + groupW * 0.16;
+      const barW = Math.max(10, Math.min(22, groupW * 0.28));
+      const hNew = Math.round(((pt.new_assets || 0) / maxVal) * plotH);
+      const hFb = Math.round(((pt.feedback_events || 0) / maxVal) * plotH);
+      svg.append(svgEl('rect', { x: gx, y: padT + plotH - hNew, width: barW, height: Math.max(2, hNew), rx: 3, fill: '#166951' }));
+      svg.append(svgEl('rect', { x: gx + barW + 4, y: padT + plotH - hFb, width: barW, height: Math.max(2, hFb), rx: 3, fill: '#88b99c' }));
+      svg.append(svgEl('text', { x: gx + barW, y: h - 8, 'text-anchor': 'middle', fill: '#6c7c73', 'font-size': 10 }, pt.label || ''));
+      if (pt.new_assets > 0) svg.append(svgEl('text', { x: gx + barW / 2, y: padT + plotH - hNew - 4, 'text-anchor': 'middle', fill: '#166951', 'font-size': 10 }, String(pt.new_assets)));
+      if (pt.feedback_events > 0) svg.append(svgEl('text', { x: gx + barW + 4 + barW / 2, y: padT + plotH - hFb - 4, 'text-anchor': 'middle', fill: '#4c7b60', 'font-size': 10 }, String(pt.feedback_events)));
+    });
+    host.append(svg);
+    const legend = el('div', 'meta-line');
+    legend.textContent = label('深绿柱：新增知识资产数 · 浅绿柱：OpenBot 采纳/引用反馈事件数（数据直接来自 /v2/admin/metrics/growth）', 'Dark green: New assets · Light green: OpenBot learning feedback events (live /v2/admin/metrics/growth)');
+    host.append(legend);
+  }
+
+  function renderAdminCapacity(capacity) {
+    const host = $('#ekf-adm-capacity-bars');
+    if (!host) return;
+    host.replaceChildren();
+    const list = capacity?.spaces || [];
+    if (!list.length) { empty(host, t('ekf_no_data')); return; }
+    list.forEach(sp => {
+      const row = el('div', 'ekf-bar-row');
+      row.append(
+        el('strong', '', `${sp.name} (${sp.asset_count})`),
+        el('span', 'ekf-num', `${sp.used_bytes} B / ${Math.round((sp.quota_bytes || 0) / (1024 * 1024))} MB`),
+      );
+      const track = el('div', 'ekf-bar-track');
+      const pct = Math.min(100, Math.max(2, Number(sp.quota_utilization_pct || 0) * 100));
+      const fill = el('div', 'ekf-bar-fill');
+      fill.style.width = `${pct}%`;
+      track.append(fill);
+      row.append(track);
+      host.append(row);
+    });
+    host.append(makeMetaLine([
+      label(`总文档数：${capacity.total_documents}`, `Total assets: ${capacity.total_documents}`),
+      label(`总分块数：${capacity.total_chunks}`, `Total chunks: ${capacity.total_chunks}`),
+      label('自动物理删除：已严格禁用', 'Auto-delete: Strictly disabled'),
+    ]));
+  }
+
+  function renderAdminCenter() {
+    const data = cache.admin;
+    if (!data) return;
+    switchAdminTab(cache.adminTab);
+
+    const ov = data.overview || {};
+    const sum = ov.summary || {};
+    const prn = ov.principal || {};
+    const privs = prn.privileges || [];
+
+    // Principal & Three-Way Separation status banner
+    const banner = $('#ekf-adm-banner');
+    if (banner) {
+      const privText = privs.map(p => ({
+        governance: label('治理权', 'Governance'),
+        audit: label('审计权', 'Audit'),
+        content_read: label('内容读取权', 'Content Read'),
+      }[p] || p)).join(' + ');
+      renderBanner(
+        banner,
+        prn.embed_mode ? 'ok' : 'warn',
+        label(
+          `当前主体：${prn.principal_id || '—'} · 租户：${ov.tenant_id || '—'} · 生效权限：${privText || '无'}`,
+          `Principal: ${prn.principal_id || '—'} · Tenant: ${ov.tenant_id || '—'} · Privileges: ${privText || 'None'}`,
+        ),
+        label(
+          `OpenBot Control Tower 卡片：已发布 ${ov.openbot_control_tower_card?.knowledge_sop_published ?? 0} · 待审核 ${ov.openbot_control_tower_card?.pending_human_review ?? 0} · 采纳率 ${ov.openbot_control_tower_card?.adoption_rate_pct ?? 0}% · 撤权屏障${ov.openbot_control_tower_card?.tombstone_barrier_healthy ? '健康' : '异常'}`,
+          `OpenBot Control Tower: Published ${ov.openbot_control_tower_card?.knowledge_sop_published ?? 0} · Pending ${ov.openbot_control_tower_card?.pending_human_review ?? 0} · Adoption ${ov.openbot_control_tower_card?.adoption_rate_pct ?? 0}%`,
+        ),
+      );
+    }
+
+    // Tab 1: Overview stats, Growth SVG chart, Capacity bars, Zombie candidates
+    const stats = $('#ekf-adm-stats');
+    if (stats) {
+      stats.replaceChildren(
+        makeStat(label('统一知识资产', 'Unified Assets'), sum.assets_total ?? 0, label(`已发布 ${sum.published_assets ?? 0} · 空间 ${sum.spaces_total ?? 0}`, `Published ${sum.published_assets ?? 0} · Spaces ${sum.spaces_total ?? 0}`)),
+        makeStat(label('待人审候选队列', 'Pending Review'), sum.pending_approvals ?? 0, label('智能体沉淀绝不直发正式版', 'Agent drafts never auto-publish')),
+        makeStat(label('超期未复审 / 失效', 'Stale / Expired'), sum.stale_or_expired_assets ?? 0, label('发布态与新鲜度正交治理', 'Orthogonal freshness dimension')),
+        makeStat(label('逻辑撤权 / 高敏指针', 'Revoked / Sink B'), `${sum.tombstoned_assets ?? 0} / ${sum.sensitive_pointers ?? 0}`, label(`待清队列 ${sum.queued_purge_jobs ?? 0} · 采纳率 ${sum.adoption_rate_pct ?? 0}%`, `Purge queue ${sum.queued_purge_jobs ?? 0} · Adoption ${sum.adoption_rate_pct ?? 0}%`)),
+      );
+    }
+    renderAdminGrowthChart(data.growth);
+    renderAdminCapacity(data.capacity);
+
+    const zombiesHost = $('#ekf-adm-zombies');
+    if (zombiesHost) {
+      const zombies = data.capacity?.zombie_candidates || [];
+      if (!zombies.length) empty(zombiesHost, label('当前暂无零命中僵尸资产候选。', 'No zero-hit zombie candidates.'));
+      else {
+        zombiesHost.replaceChildren(makeTable(
+          [label('资产标识', 'Asset ID'), label('标题', 'Title'), label('所属空间', 'Space'), label('30天命中', '30d Hits'), label('处置策略', 'Policy')],
+          zombies.map(z => [
+            el('code', '', z.asset_id),
+            z.title,
+            el('code', '', z.space_id),
+            String(z.hits_30d ?? 0),
+            el('span', 'ekf-status ekf-tone-warn', label('仅候选 · 需人工复核', 'Candidate only · Manual review')),
+          ]),
+        ));
+      }
+    }
+
+    // Tab 2: Spaces + Shrink-Only ACL Tester + Batch Ingest + Three-Way Body Read Test
+    const spaceCards = $('#ekf-adm-space-cards');
+    if (spaceCards) {
+      spaceCards.replaceChildren();
+      (data.spaces || []).forEach(sp => {
+        const card = el('article', 'card ekf-card');
+        const head = el('div', 'ekf-card-head');
+        head.append(el('h3', '', sp.name), el('span', 'ekf-status ekf-tone-ok', `${sp.space_type} · gen ${sp.acl?.policy_generation ?? 1}`));
+        card.append(
+          head,
+          makeMetaLine([
+            `space_id: ${sp.space_id}`,
+            label(`空间治理员：${(sp.steward_principal_ids || []).join(', ')}`, `Stewards: ${(sp.steward_principal_ids || []).join(', ')}`),
+          ]),
+          makeMetaLine([
+            label(`当前策略：${sp.acl?.access_level} / 密级 ${sp.acl?.required_clearance}`, `ACL: ${sp.acl?.access_level} / ${sp.acl?.required_clearance}`),
+            label(`用途白名单：${(sp.acl?.usage_purposes || []).join(', ')}`, `Purposes: ${(sp.acl?.usage_purposes || []).join(', ')}`),
+          ]),
+        );
+        const btns = el('div', 'ekf-adm-mini-actions');
+        btns.append(
+          button(label('收紧密级（允许）', 'Tighten ACL (OK)'), async () => {
+            try {
+              const res = await ekfCall('admin/space/acl', {
+                space_id: sp.space_id,
+                privilege_override: adminPrivilegeOverride(),
+                proposed_acl: { ...sp.acl, required_clearance: 'restricted' },
+              });
+              cache.adminAclResult = { ok: true, title: label(`空间 ${sp.space_id} 权限已收紧（策略代次升至 ${res.policy_generation}）`, `Space ${sp.space_id} ACL tightened (gen ${res.policy_generation})`), data: res };
+              await loadAdminCenter();
+            } catch (err) {
+              cache.adminAclResult = { ok: false, title: label(`操作被拦截：${err.message}`, `Blocked: ${err.message}`), data: { error: err.code, message: err.message } };
+              renderAdminCenter();
+            }
+          }),
+          button(label('无审批扩大权限（拦截）', 'Widen w/o approval (Block)'), async () => {
+            try {
+              const res = await ekfCall('admin/space/acl', {
+                space_id: sp.space_id,
+                privilege_override: adminPrivilegeOverride(),
+                proposed_acl: { ...sp.acl, access_level: 'org_public', required_clearance: 'public', usage_purposes: ['agent_rag', 'model_training'] },
+              });
+              cache.adminAclResult = { ok: true, title: label('已放宽权限', 'Widened'), data: res };
+              await loadAdminCenter();
+            } catch (err) {
+              cache.adminAclResult = { ok: false, title: label(`只紧不松策略拦截成功：${err.message}`, `Shrink-only policy blocked widening: ${err.message}`), data: { error: err.code, message: err.message } };
+              renderAdminCenter();
+            }
+          }, 'danger'),
+          button(label('带审批单扩大权限', 'Widen w/ approval'), async () => {
+            try {
+              const res = await ekfCall('admin/space/acl', {
+                space_id: sp.space_id,
+                privilege_override: adminPrivilegeOverride(),
+                proposed_acl: { ...sp.acl, access_level: 'department', required_clearance: 'internal', usage_purposes: ['agent_rag', 'human_search'] },
+                elevation_approval_ref: 'apr_sec_board_2026_09',
+              });
+              cache.adminAclResult = { ok: true, title: label(`经显式审批单放宽成功（策略代次 ${res.policy_generation}）`, `Widened with approval ref (gen ${res.policy_generation})`), data: res };
+              await loadAdminCenter();
+            } catch (err) {
+              cache.adminAclResult = { ok: false, title: label(`操作被拦截：${err.message}`, `Blocked: ${err.message}`), data: { error: err.code, message: err.message } };
+              renderAdminCenter();
+            }
+          }),
+        );
+        card.append(btns);
+        spaceCards.append(card);
+      });
+    }
+    renderBanner(
+      $('#ekf-adm-acl-result'),
+      cache.adminAclResult ? (cache.adminAclResult.ok ? 'ok' : 'danger') : '',
+      cache.adminAclResult?.title || '',
+      '',
+      cache.adminAclResult?.data || null,
+    );
+
+    renderBanner(
+      $('#ekf-adm-batch-result'),
+      cache.adminBatchResult ? (cache.adminBatchResult.ok ? 'ok' : 'danger') : '',
+      cache.adminBatchResult?.title || '',
+      cache.adminBatchResult?.detail || '',
+      cache.adminBatchResult?.data || null,
+    );
+
+    const batchesHost = $('#ekf-adm-batches');
+    if (batchesHost) {
+      const batches = data.batches || [];
+      if (!batches.length) {
+        empty(batchesHost, label('点击上方「提交 3 份混合批次」体验幂等入库、SHA-256 精确去重与单文件重试。', 'Click above to submit a mixed batch with exact SHA-256 dedup & file-level retry.'));
+      } else {
+        const rows = [];
+        batches.forEach(bat => {
+          const actions = el('div', 'actions');
+          (bat.files || []).filter(f => f.status === 'failed').forEach(ff => {
+            actions.append(button(label(`重试 ${ff.file_id}`, `Retry ${ff.file_id}`), async () => {
+              const retried = await ekfCall('admin/batch/retry', {
+                batch_id: bat.batch_id,
+                file_id: ff.file_id,
+                privilege_override: adminPrivilegeOverride(),
+                patched_content: '补全修复后的 2026 渠道返点政策正文：经人工校验恢复可解析内容。',
+              });
+              cache.adminBatchResult = { ok: true, title: label(`单文件 ${ff.file_id} 重试成功，已生成候选资产 ${retried.created_asset_id}`, `Retried ${ff.file_id} -> ${retried.created_asset_id}`), data: retried };
+              await loadAdminCenter();
+            }, 'primary'));
+          });
+          rows.push([
+            el('code', '', bat.batch_id),
+            el('span', `ekf-status ${toneForStatus(bat.status)}`, bat.status),
+            `${bat.counts?.succeeded ?? 0} / ${bat.counts?.deduped ?? 0} / ${bat.counts?.failed ?? 0}`,
+            el('code', '', bat.idempotency_key || '—'),
+            actions.childNodes.length ? actions : el('span', 'muted', label('全部已处理', 'Resolved')),
+          ]);
+        });
+        batchesHost.replaceChildren(makeTable(
+          [label('批次标识', 'Batch ID'), label('状态', 'Status'), label('入库 / 去重 / 失败', 'OK / Dedup / Fail'), label('幂等键', 'Idempotency Key'), label('单文件重试', 'File Retry')],
+          rows,
+        ));
+      }
+    }
+
+    const bodyHost = $('#ekf-adm-body-result');
+    if (bodyHost) {
+      bodyHost.replaceChildren();
+      const row = el('div', 'card ekf-pad-card');
+      const btns = el('div', 'actions');
+      btns.append(
+        button(label('读取普通 SOP 正文（ast_sop_credit_2026）', 'Read SOP body (ast_sop_credit_2026)'), async () => {
+          try {
+            const res = await ekfCall('admin/asset/content', { asset_id: 'ast_sop_credit_2026', privilege_override: adminPrivilegeOverride() });
+            cache.adminBodyResult = { ok: true, title: label('内容读取权校验通过：已返回正文', 'content_read granted: body returned'), detail: res.content || res.notice || '', data: res };
+            renderAdminCenter();
+          } catch (err) {
+            cache.adminBodyResult = { ok: false, title: label(`三权分立拦截生效：${err.message}`, `Three-way separation blocked read: ${err.message}`), data: { error: err.code, message: err.message } };
+            renderAdminCenter();
+          }
+        }),
+        button(label('读取高敏分子指针（Mode C 落点 B）', 'Read Sink B pointer (no raw SMILES)'), async () => {
+          try {
+            const res = await ekfCall('admin/asset/content', { asset_id: 'ast_pharma_smiles_ptr_01', privilege_override: adminPrivilegeOverride() });
+            cache.adminBodyResult = { ok: true, title: label('Mode C 落点 B：仅返回受控指针，不存储高敏原值', 'Mode C Sink B: pointer only, zero raw payload'), detail: `${res.pointer_ref || ''} · ${res.notice || ''}`, data: res };
+            renderAdminCenter();
+          } catch (err) {
+            cache.adminBodyResult = { ok: false, title: label(`访问被安全屏障拦截：${err.message}`, `Blocked by security barrier: ${err.message}`), data: { error: err.code, message: err.message } };
+            renderAdminCenter();
+          }
+        }),
+      );
+      row.append(btns);
+      if (cache.adminBodyResult) {
+        const resBox = el('div');
+        renderBanner(resBox, cache.adminBodyResult.ok ? 'ok' : 'danger', cache.adminBodyResult.title, cache.adminBodyResult.detail || '', cache.adminBodyResult.data);
+        row.append(resBox);
+      }
+      bodyHost.append(row);
+    }
+
+    // Tab 3: Lifecycle Assets table + Near-Dup + Handover & Migration
+    const assetsHost = $('#ekf-adm-assets-table');
+    if (assetsHost) {
+      const assets = data.assets || [];
+      if (!assets.length) empty(assetsHost, t('ekf_no_data'));
+      else {
+        assetsHost.replaceChildren(makeTable(
+          [label('资产 / 版本', 'Asset / Ver'), label('类型 / 来源', 'Kind / Source'), label('发布态 × 新鲜度', 'Publication x Freshness'), label('权限 / 代次', 'Access / Gen'), label('治理操作', 'Actions')],
+          assets.map(a => {
+            const titleCell = el('div');
+            titleCell.append(el('strong', '', `${a.title}`), el('div', 'meta-line', `${a.asset_id} · v${a.version} · ${a.owner_principal_id}`));
+            const stateCell = el('div');
+            stateCell.append(
+              el('span', `ekf-status ${toneForStatus(a.tombstoned ? 'tombstoned' : a.publication_state)}`, a.tombstoned ? label('已逻辑撤权', 'Tombstoned') : a.publication_state),
+              document.createTextNode(' / '),
+              el('span', `ekf-status ${toneForStatus(a.freshness_state)}`, a.freshness_state),
+            );
+            const actCell = el('div', 'actions');
+            if (!a.tombstoned && (a.publication_state === 'draft' || a.publication_state === 'reviewing')) {
+              actCell.append(button(label('审批发布', 'Approve'), async () => {
+                try {
+                  await ekfCall('admin/asset/decide', { asset_id: a.asset_id, action: 'approve_publish', privilege_override: adminPrivilegeOverride() });
+                  await loadAdminCenter();
+                  feedback(label(`资产 ${a.asset_id} 已审批发布。`, `Asset ${a.asset_id} published.`));
+                } catch (err) {
+                  feedback(err.message, true);
+                }
+              }, 'primary'));
+            }
+            if (!a.tombstoned && (a.freshness_state === 'stale' || a.freshness_state === 'expired')) {
+              actCell.append(button(label('完成复审', 'Mark Reviewed'), async () => {
+                try {
+                  await ekfCall('admin/asset/decide', { asset_id: a.asset_id, action: 'mark_reviewed', privilege_override: adminPrivilegeOverride() });
+                  await loadAdminCenter();
+                  feedback(label(`资产 ${a.asset_id} 已刷新复审周期。`, `Asset ${a.asset_id} freshness renewed.`));
+                } catch (err) {
+                  feedback(err.message, true);
+                }
+              }));
+            }
+            if (!a.tombstoned && Number(a.version || 1) >= 2) {
+              actCell.append(button(label('回滚至 v1', 'Rollback v1'), async () => {
+                try {
+                  const rb = await ekfCall('admin/asset/rollback', { asset_id: a.asset_id, target_version: 1, execute_rollback: true, privilege_override: adminPrivilegeOverride() });
+                  cache.adminOpsResult = { ok: true, title: label(`已回滚至 v1，生成新版本 v${rb.new_version}`, `Rolled back to v1 -> v${rb.new_version}`), data: rb };
+                  await loadAdminCenter();
+                } catch (err) {
+                  cache.adminOpsResult = { ok: false, title: err.message, data: { error: err.code } };
+                  renderAdminCenter();
+                }
+              }));
+            }
+            if (!actCell.childNodes.length) actCell.append(el('span', 'muted', label('状态正常', 'Active')));
+            return [
+              titleCell,
+              `${a.asset_kind} · ${a.source_system_id || 'sdk'}`,
+              stateCell,
+              `${a.content_access === 'granted' ? label('正文可读', 'Body OK') : label('仅元数据', 'Meta only')} · g${a.policy_generation ?? 1}`,
+              actCell,
+            ];
+          }),
+        ));
+      }
+    }
+
+    const ndHost = $('#ekf-adm-neardup-list');
+    if (ndHost) {
+      const nds = data.candidates?.near_duplicate_candidates || [];
+      if (!nds.length) empty(ndHost, label('暂无语义近似重复候选。', 'No near-duplicate candidates.'));
+      else {
+        const list = el('div', 'ekf-divider-list');
+        nds.forEach(item => {
+          const row = el('div', 'ekf-divider-row');
+          row.append(
+            el('strong', '', `${item.title_a} ↔ ${item.title_b}`),
+            makeMetaLine([
+              label(`相似度：${Math.round((item.similarity || 0) * 100)}%`, `Similarity: ${Math.round((item.similarity || 0) * 100)}%`),
+              label('策略：仅生成合并候选，严禁自动删除', 'Policy: Candidate only, auto-delete disabled'),
+            ]),
+          );
+          list.append(row);
+        });
+        ndHost.replaceChildren(list);
+      }
+    }
+    renderBanner(
+      $('#ekf-adm-ops-result'),
+      cache.adminOpsResult ? (cache.adminOpsResult.ok ? 'ok' : 'danger') : '',
+      cache.adminOpsResult?.title || '',
+      cache.adminOpsResult?.detail || '',
+      cache.adminOpsResult?.data || null,
+    );
+
+    // Tab 4: EDEI Bridge Tombstones & Audit Logs
+    renderBanner(
+      $('#ekf-adm-bridge-result'),
+      cache.adminBridgeResult ? (cache.adminBridgeResult.accepted ? 'ok' : 'danger') : '',
+      cache.adminBridgeResult?.headline || '',
+      cache.adminBridgeResult?.detail || '',
+      cache.adminBridgeResult?.raw || null,
+    );
+
+    const tombHost = $('#ekf-adm-tombstones');
+    if (tombHost) {
+      const tombs = data.tombstones || [];
+      const purges = data.purge_queue || [];
+      if (!tombs.length && !purges.length) {
+        empty(tombHost, label('尚未触发撤权事件。选择上方「正常撤权」执行逻辑撤权屏障与派生级联测试。', 'No tombstone events yet. Run a scenario above to verify logical barrier & cascade.'));
+      } else {
+        const rows = tombs.map(tb => [
+          el('code', '', tb.event_id),
+          el('code', '', tb.target_ref),
+          `g${tb.applied_policy_generation ?? tb.incoming_policy_generation ?? 1}`,
+          String((tb.tombstoned_asset_ids || []).length),
+          el('span', 'ekf-status ekf-tone-danger', label('屏障已生效', 'Barrier Active')),
+        ]);
+        purges.forEach(pq => {
+          rows.push([
+            el('code', '', pq.purge_job_id),
+            el('code', '', (pq.asset_ids || []).join(', ') || pq.target_ref || '—'),
+            'async',
+            pq.status,
+            el('span', `ekf-status ${toneForStatus(pq.status === 'purged' ? 'completed' : 'queued')}`, pq.status),
+          ]);
+        });
+        tombHost.replaceChildren(makeTable(
+          [label('事件 / 任务', 'Event / Job'), label('目标 / 资产', 'Target / Asset'), label('代次', 'Gen'), label('影响数 / 状态', 'Affected'), label('屏障状态', 'State')],
+          rows,
+        ));
+      }
+    }
+
+    const auditHost = $('#ekf-adm-audit-logs');
+    if (auditHost) {
+      if (data.audit_denied) {
+        renderBanner(
+          auditHost,
+          'danger',
+          label('三权分立边界生效：当前角色不具备独立「审计权」，禁止读取审计日志。', 'Three-way separation enforced: audit privilege required to view audit logs.'),
+          label('请在上方三权分立选择器中切换为「仅审计权」或「企业管理员」。', 'Select Audit Only or Enterprise Admin above to inspect audit logs.'),
+        );
+      } else {
+        const logs = data.audit_logs || [];
+        if (!logs.length) empty(auditHost, t('ekf_no_data'));
+        else {
+          auditHost.replaceChildren(makeTable(
+            [label('动作', 'Action'), label('主体', 'Principal'), label('目标', 'Target'), label('详情', 'Detail')],
+            logs.slice(0, 12).map(lg => [
+              el('code', '', lg.action),
+              el('code', '', lg.actor_principal_id),
+              el('code', '', lg.target_ref || '—'),
+              lg.detail || lg.reason_code || '—',
+            ]),
+          ));
+        }
+      }
+    }
+  }
+
+  document.querySelectorAll('#ekf-adm-tabs .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchAdminTab(btn.dataset.admTab || 'overview'));
+  });
+  $('#ekf-adm-priv')?.addEventListener('change', () => task(loadAdminCenter));
+  $('#ekf-adm-window')?.addEventListener('change', () => task(loadAdminCenter));
+  $('#ekf-adm-refresh-btn')?.addEventListener('click', () => task(loadAdminCenter));
+
+  $('#ekf-adm-feedback-btn')?.addEventListener('click', () => task(async () => {
+    await ekfCall('admin/feedback', { asset_id: 'ast_sop_credit_2026', outcome: 'adopted', task_id: `tsk_${Date.now()}` });
+    await loadAdminCenter();
+    feedback(label('已回流真实采纳反馈至 /v2/learning:feedback，曲线已更新。', 'Live adoption feedback recorded to /v2/learning:feedback.'));
+  }));
+
+  $('#ekf-adm-batch-human-btn')?.addEventListener('click', () => task(async () => {
+    try {
+      const res = await ekfCall('admin/batch/submit', {
+        space_id: 'spc_team_customer360',
+        idempotency_key: `idem_demo_${Date.now()}`,
+        submitter_kind: 'human',
+        requested_publication_state: 'draft',
+        privilege_override: adminPrivilegeOverride(),
+        files: [
+          { file_id: 'f1_new', title: '2026 Q4 重点客户服务 SLA 草案', content: '重点客户 7x24 响应时间不超过 15 分钟，季度复盘必须双签。' },
+          { file_id: 'f2_dup', title: '重复文件（精确哈希匹配现有合同）', content: 'ABC Manufacturing 框架协议条款：二期产线首付款比例 35%，验收后 15 个工作日结清尾款，质量保证期 24 个月。' },
+          { file_id: 'f3_fail', title: '损坏扫描件（支持单文件重试）', content: '', simulate_failure: true },
+        ],
+      });
+      cache.adminBatchResult = {
+        ok: true,
+        title: label(`批次 ${res.batch_id} 已处理（状态：${res.status}）`, `Batch ${res.batch_id} processed (${res.status})`),
+        detail: label(`新建候选 ${res.counts?.succeeded} · 精确去重 ${res.counts?.deduped} · 失败可重试 ${res.counts?.failed}`, `Created ${res.counts?.succeeded} · Deduped ${res.counts?.deduped} · Failed ${res.counts?.failed}`),
+        data: res,
+      };
+      await loadAdminCenter();
+    } catch (err) {
+      cache.adminBatchResult = { ok: false, title: err.message, data: { error: err.code } };
+      renderAdminCenter();
+    }
+  }));
+
+  $('#ekf-adm-batch-agent-btn')?.addEventListener('click', () => task(async () => {
+    try {
+      const res = await ekfCall('admin/batch/submit', {
+        space_id: 'spc_team_customer360',
+        idempotency_key: `idem_agent_${Date.now()}`,
+        submitter_kind: 'agent',
+        requested_publication_state: 'published',
+        privilege_override: adminPrivilegeOverride(),
+        files: [{ file_id: 'agent_bypass', title: 'Agent 尝试直发正式版', content: 'Unauthorized direct publish test.' }],
+      });
+      cache.adminBatchResult = { ok: true, title: label('已处理', 'Processed'), data: res };
+      await loadAdminCenter();
+    } catch (err) {
+      cache.adminBatchResult = {
+        ok: false,
+        title: label(`铁律拦截生效：${err.message}`, `Iron Rule enforced: ${err.message}`),
+        detail: label('智能体沉淀内容绝不允许绕过人工审批直接发布为正式版。', 'Agent-generated knowledge is blocked from bypassing human review.'),
+        data: { error: err.code, message: err.message },
+      };
+      renderAdminCenter();
+    }
+  }));
+
+  $('#ekf-adm-handover-form')?.addEventListener('submit', e => {
+    e.preventDefault();
+    task(async () => {
+      try {
+        const res = await ekfCall('admin/handover', {
+          departing_principal_id: $('#ekf-adm-dep-id')?.value?.trim(),
+          target_principal_id: $('#ekf-adm-tgt-id')?.value?.trim(),
+          revoke_access: true,
+          privilege_override: adminPrivilegeOverride(),
+        });
+        cache.adminOpsResult = {
+          ok: true,
+          title: label(`批量交接完成：移交 ${res.handed_over_asset_ids?.length ?? 0} 项资产并已撤销离职主体权限`, `Handover complete: ${res.handed_over_asset_ids?.length ?? 0} assets transferred & access revoked`),
+          data: res,
+        };
+        await loadAdminCenter();
+      } catch (err) {
+        cache.adminOpsResult = { ok: false, title: err.message, data: { error: err.code } };
+        renderAdminCenter();
+      }
+    });
+  });
+
+  const runMigration = execute => task(async () => {
+    try {
+      const res = await ekfCall('admin/migration', {
+        asset_id: $('#ekf-adm-mig-asset')?.value?.trim(),
+        target_space_id: $('#ekf-adm-mig-space')?.value,
+        execute,
+        elevation_approval_ref: execute ? 'apr_mig_sec_2026_01' : null,
+        privilege_override: adminPrivilegeOverride(),
+      });
+      cache.adminOpsResult = {
+        ok: true,
+        title: execute
+          ? label(`空间迁移已执行（新代次 g${res.new_policy_generation}）`, `Space migration executed (gen ${res.new_policy_generation})`)
+          : label(`权限影响预检：${res.preview?.widens_access ? '检测到权限扩大，需显式审批单' : '权限收紧/一致，可安全迁移'}`, `Preflight: ${res.preview?.widens_access ? 'Widens access (approval required)' : 'Tightens/safe'}`),
+        detail: (res.preview?.impact_notes || []).join('；'),
+        data: res,
+      };
+      await loadAdminCenter();
+    } catch (err) {
+      cache.adminOpsResult = { ok: false, title: err.message, data: { error: err.code } };
+      renderAdminCenter();
+    }
+  });
+  $('#ekf-adm-mig-preview-btn')?.addEventListener('click', () => runMigration(false));
+  $('#ekf-adm-mig-exec-btn')?.addEventListener('click', () => runMigration(true));
+
+  $('#ekf-adm-bridge-form')?.addEventListener('submit', e => {
+    e.preventDefault();
+    task(async () => {
+      const scenario = $('#ekf-adm-fault-scenario')?.value || 'valid_tombstone_barrier';
+      const out = await ekfCall('admin/bridge/fault', { scenario });
+      cache.adminBridgeResult = {
+        accepted: Boolean(out.accepted),
+        headline: out.accepted
+          ? label(`场景 [${scenario}] 执行完成：逻辑撤权屏障与守卫已生效`, `Scenario [${scenario}] executed: logical barrier & guard active`)
+          : label(`安全边界拦截生效 [${scenario}]：${out.error_code}`, `Security boundary blocked [${scenario}]: ${out.error_code}`),
+        detail: out.memory_writeback_guard
+          ? label(`记忆写回守卫：allowed=${out.memory_writeback_guard.allowed} (${out.memory_writeback_guard.reason_code})`, `Memory guard: allowed=${out.memory_writeback_guard.allowed} (${out.memory_writeback_guard.reason_code})`)
+          : '',
+        raw: out,
+      };
+      await loadAdminCenter();
+    });
+  });
+
   return {
     async loadOverview(spacesCount) {
       await loadOverview(spacesCount);
@@ -1244,6 +1884,7 @@ export function initEKFWorkbench(ctx) {
       cache.resources = null;
       cache.ikc = null;
       cache.governance = null;
+      cache.admin = null;
       await loadOverview();
     },
     async loadView(view) {
@@ -1254,6 +1895,7 @@ export function initEKFWorkbench(ctx) {
         await loadGovernance();
         await runLiveVerify();
       }
+      if (view === 'admin-center') await loadAdminCenter();
     },
     onIdentityReset() {
       cache.overview = null;
@@ -1266,6 +1908,12 @@ export function initEKFWorkbench(ctx) {
       cache.connectorResult = null;
       cache.governance = null;
       cache.verifyResult = null;
+      cache.admin = null;
+      cache.adminAclResult = null;
+      cache.adminBatchResult = null;
+      cache.adminBodyResult = null;
+      cache.adminOpsResult = null;
+      cache.adminBridgeResult = null;
     },
     onLanguageChange() {
       if (cache.overview) renderOverview();
@@ -1273,6 +1921,7 @@ export function initEKFWorkbench(ctx) {
       if (cache.resources) renderResources();
       if (cache.ikc) { renderIKC(); renderConnectorSandbox(false); }
       if (cache.governance) renderGovernance();
+      if (cache.admin) renderAdminCenter();
     },
   };
 }

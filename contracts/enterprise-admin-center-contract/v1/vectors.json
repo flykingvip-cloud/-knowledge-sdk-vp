@@ -1,0 +1,189 @@
+{
+  "contract_version": "enterprise-admin-center-contract/v1",
+  "milestone": "M0",
+  "contracts_count": 13,
+  "contracts_index": [
+    "C01_Unified_KnowledgeAsset",
+    "C02_Immutable_Principal_ThreeWay_Separation",
+    "C03_Space_Model_And_Steward",
+    "C04_Space_ACL_ShrinkOnly_Inheritance",
+    "C05_Usage_Purposes_Default_Safe",
+    "C06_Orthogonal_Lifecycle_And_Freshness",
+    "C07_Batch_Ingest_Idempotency_And_Dedup",
+    "C08_Bridge_Tombstone_Logical_Barrier",
+    "C09_Error_Code_Taxonomy_Zero_SideChannel",
+    "C10_Admin_Overview_Capacity_Growth_Dictionary",
+    "C11_Governance_Candidates_Handover_Migration",
+    "C12_OpenBot_Embed_Security_Contract",
+    "C13_Measurable_SLA_And_13_Fault_Injection_Gates"
+  ],
+  "positive_vectors": [
+    {
+      "id": "pos_01_asset_sop",
+      "def": "KnowledgeAsset",
+      "payload": {
+        "asset_id": "ast_sop_c360_001",
+        "tenant_id": "demo-org",
+        "space_id": "spc_enterprise_sop",
+        "core_doc_id": "doc_sop_001",
+        "asset_kind": "sop",
+        "title": "Enterprise Credit Approval SOP v2",
+        "version": 2,
+        "owner_principal_id": "prn_admin_001",
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "size_bytes": 4096,
+        "chunk_count": 6,
+        "publication_state": "published",
+        "freshness_state": "fresh",
+        "review_cycle_days": 90,
+        "next_review_at": "2027-03-20T00:00:00Z",
+        "usage_purposes": ["agent_rag", "human_search"],
+        "acl_override": null,
+        "policy_generation": 2,
+        "tombstoned": false,
+        "sink_mode": null,
+        "source_system_id": "knowledge_sdk",
+        "upstream_asset_ids": [],
+        "pointer_ref": null
+      }
+    },
+    {
+      "id": "pos_02_sensitive_pointer_sink_b",
+      "def": "KnowledgeAsset",
+      "payload": {
+        "asset_id": "ast_pharma_smiles_ptr_01",
+        "tenant_id": "demo-org",
+        "space_id": "spc_pharma_rd",
+        "core_doc_id": null,
+        "asset_kind": "sensitive_pointer",
+        "title": "Lingxi Molecule Library Pointer (Mode C Sink B)",
+        "version": 1,
+        "owner_principal_id": "prn_steward_rd",
+        "content_sha256": null,
+        "size_bytes": 0,
+        "chunk_count": 0,
+        "publication_state": "published",
+        "freshness_state": "fresh",
+        "review_cycle_days": 30,
+        "next_review_at": "2027-01-24T00:00:00Z",
+        "usage_purposes": ["agent_rag"],
+        "acl_override": { "required_clearance": "restricted" },
+        "policy_generation": 5,
+        "tombstoned": false,
+        "sink_mode": "sink_b_openbot_pointer",
+        "source_system_id": "lingxi_molecule_library",
+        "upstream_asset_ids": [],
+        "pointer_ref": "ptr://lingxi/molecule_library/mol_series_kras_01"
+      }
+    },
+    {
+      "id": "pos_03_immutable_principal_auditor",
+      "def": "ImmutablePrincipal",
+      "payload": {
+        "tenant_id": "demo-org",
+        "principal_id": "prn_auditor_sec_01",
+        "agent_id": null,
+        "department_ids": ["security"],
+        "role_codes": ["security_auditor"],
+        "privileges": ["audit"],
+        "policy_generation": 3
+      }
+    },
+    {
+      "id": "pos_04_bridge_tombstone",
+      "def": "BridgeTombstoneEvent",
+      "payload": {
+        "contract_version": "v21-reuse-v1",
+        "event_id": "evt_tomb_20261224_001",
+        "tenant_id": "demo-org",
+        "source_system_id": "lingxi_molecule_library",
+        "target_kind": "pointer_ref",
+        "target_ref": "ptr://lingxi/molecule_library/mol_series_kras_01",
+        "policy_generation": 6,
+        "reason_code": "UPSTREAM_ACCOUNT_REVOKED",
+        "emitted_at": "2026-12-24T08:00:00Z",
+        "sink_mode": "sink_b_openbot_pointer"
+      }
+    },
+    {
+      "id": "pos_05_embed_security",
+      "def": "EmbedSecurityContract",
+      "payload": {
+        "embed_mode": "openbot_iframe_isolated",
+        "cross_tenant_switcher_disabled": true,
+        "browser_secret_storage_forbidden": true,
+        "obo_signed_headers_required": true,
+        "allowed_postmessage_events": ["kb:ready", "kb:resize", "kb:navigate_asset", "kb:overview_updated"]
+      }
+    },
+    {
+      "id": "pos_06_sla_targets",
+      "def": "SlaTargets",
+      "payload": {
+        "metadata_visibility_sla_seconds": 5,
+        "acl_effective_sla_seconds": 10,
+        "capacity_aggregation_sla_seconds": 120,
+        "revocation_fault_injection_scenarios": 13
+      }
+    }
+  ],
+  "negative_vectors": [
+    {
+      "id": "neg_01_mutable_email_principal",
+      "def": "ImmutablePrincipal",
+      "expected_error": "MUTABLE_PRINCIPAL_ID_FORBIDDEN",
+      "payload": {
+        "tenant_id": "demo-org",
+        "principal_id": "alice@example.com",
+        "privileges": ["content_read"]
+      }
+    },
+    {
+      "id": "neg_02_agent_direct_published_forbidden",
+      "def": "KnowledgeAsset",
+      "expected_error": "LIFECYCLE_AGENT_DIRECT_PUBLISH_FORBIDDEN",
+      "payload": {
+        "asset_id": "ast_agent_bypass_01",
+        "tenant_id": "demo-org",
+        "space_id": "spc_enterprise_sop",
+        "asset_kind": "agent_candidate",
+        "title": "Unapproved Agent Note",
+        "version": 1,
+        "owner_principal_id": "prn_emp_01",
+        "publication_state": "published",
+        "freshness_state": "fresh",
+        "usage_purposes": ["agent_rag"],
+        "policy_generation": 1,
+        "tombstoned": false
+      }
+    },
+    {
+      "id": "neg_03_bridge_tombstone_sensitive_smiles_leak",
+      "def": "BridgeTombstoneEvent",
+      "expected_error": "BRIDGE_SENSITIVE_FIELD_LEAK_BLOCKED",
+      "payload": {
+        "contract_version": "v21-reuse-v1",
+        "event_id": "evt_leak_01",
+        "tenant_id": "demo-org",
+        "source_system_id": "lingxi_molecule_library",
+        "target_kind": "pointer_ref",
+        "target_ref": "ptr://lingxi/mol_01",
+        "policy_generation": 2,
+        "reason_code": "UPSTREAM_ACCOUNT_REVOKED",
+        "emitted_at": "2026-12-24T08:00:00Z",
+        "confidential_smiles": "CC1=CC=C(C=C1)NC(=O)C2=CC=CC=C2"
+      }
+    },
+    {
+      "id": "neg_04_sla_exceeded",
+      "def": "SlaTargets",
+      "expected_error": "SLA_TARGET_VIOLATION",
+      "payload": {
+        "metadata_visibility_sla_seconds": 30,
+        "acl_effective_sla_seconds": 60,
+        "capacity_aggregation_sla_seconds": 600,
+        "revocation_fault_injection_scenarios": 5
+      }
+    }
+  ]
+}

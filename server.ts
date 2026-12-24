@@ -206,6 +206,9 @@ app.get('/ui/config', proxyToBridge);
 app.post('/ui/demo/sign', rawBody, proxyToBridge);
 app.all(/^\/ui\/ekf\/.*$/, rawBody, proxyToBridge);
 app.all(/^\/v1(?:\/.*)?$/, rawBody, proxyToBridge);
+app.all(/^\/v2\/admin\/.*$/, rawBody, proxyToBridge);
+app.post('/v2/bridge:tombstone', rawBody, proxyToBridge);
+app.post('/v2/learning:feedback', rawBody, proxyToBridge);
 
 async function start(): Promise<void> {
   await bridge.ensureStarted();

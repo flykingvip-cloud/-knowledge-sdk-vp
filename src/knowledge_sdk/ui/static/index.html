@@ -27,6 +27,7 @@
 <button class="nav nav-ekf" data-ekf-view="resources"><span aria-hidden="true" class="nav-icon">❖</span><span class="nav-label" data-i18n="资源与图谱">资源与图谱</span><small aria-hidden="true" class="nav-index">06</small></button>
 <button class="nav nav-ekf" data-ekf-view="ikc"><span aria-hidden="true" class="nav-icon">⊞</span><span class="nav-label" data-i18n="生产与审核">生产与审核</span><small aria-hidden="true" class="nav-index">07</small></button>
 <button class="nav nav-ekf" data-ekf-view="governance"><span aria-hidden="true" class="nav-icon">◈</span><span class="nav-label" data-i18n="证据与治理">证据与治理</span><small aria-hidden="true" class="nav-index">08</small></button>
+<button class="nav nav-ekf" data-ekf-view="admin-center"><span aria-hidden="true" class="nav-icon">❖</span><span class="nav-label" data-i18n="管理中心">管理中心</span><small aria-hidden="true" class="nav-index">09</small></button>
 </nav>
 </div>
 <div class="sidebar-note"><span data-i18n="LOCAL-FIRST BY DESIGN">本地优先设计</span><p><span data-i18n="权限在后端执行。">权限在后端执行。</span><br/><span data-i18n="引用可追溯，消费可核验。">引用可追溯，消费可核验。</span></p><span class="version"><span data-i18n="v1.1 / OPTIONAL UI">v1.1 / 可选界面</span></span></div>
@@ -180,6 +181,143 @@
 </div>
 <div class="section-heading"><h2><span data-i18n="ekf_gov_audit_title">近期审计访问事件记录</span></h2></div>
 <div class="card ekf-table-card" id="ekf-gov-audits"></div>
+</section>
+<section class="view" hidden="" id="view-admin-center">
+<div class="card ekf-toolbar-card">
+<div class="panel-top">
+<div>
+<h2><span data-i18n="ekf_adm_toolbar_title">企业知识库管理中心 · 统一治理控制台</span></h2>
+<p class="meta-line"><span data-i18n="ekf_adm_toolbar_sub">三权分立 · 统一资产源 · 空间只紧不松权限 · 撤权逻辑屏障先行 · 支持 OpenBot 独立嵌入</span></p>
+</div>
+<div class="actions">
+<button class="secondary" id="ekf-adm-refresh-btn" type="button"><span data-i18n="ekf_adm_refresh_btn">刷新实时数据</span></button>
+<button class="secondary" id="ekf-adm-reset-btn" type="button"><span data-i18n="ekf_adm_reset_btn">重置管理台演示数据</span></button>
+</div>
+</div>
+<div class="ekf-adm-controls">
+<label><span data-i18n="ekf_adm_priv_label">三权分立角色视图（治理权 / 审计权 / 内容读取权）</span>
+<select id="ekf-adm-priv">
+<option data-i18n="ekf_adm_priv_default" value="">按当前演示身份自动映射</option>
+<option data-i18n="ekf_adm_priv_gov" value="governance_only">仅治理权（可配空间与审批，禁读正文与审计日志）</option>
+<option data-i18n="ekf_adm_priv_audit" value="audit_only">仅审计权（可看审计日志，禁改权限与读正文）</option>
+<option data-i18n="ekf_adm_priv_read" value="content_reader_only">仅内容读取权（可读已授权正文，禁治理与看审计）</option>
+</select></label>
+<label><span data-i18n="ekf_adm_window_label">知识增长与采纳统计窗口</span>
+<select id="ekf-adm-window">
+<option data-i18n="ekf_adm_win_7" value="7">近 7 天</option>
+<option data-i18n="ekf_adm_win_30" selected="" value="30">近 30 天</option>
+<option data-i18n="ekf_adm_win_90" value="90">近 90 天</option>
+</select></label>
+<div class="ekf-adm-embed-box">
+<small data-i18n="ekf_adm_embed_label">嵌入入口路径（单租户隔离）</small>
+<code class="ekf-code-inline" id="ekf-adm-embed-path">/ui?view=admin-center&amp;embed=1</code>
+</div>
+</div>
+<div class="segmented ekf-adm-tabs" id="ekf-adm-tabs" role="tablist">
+<button aria-selected="true" class="seg-btn active" data-adm-tab="overview" role="tab" type="button"><span data-i18n="ekf_adm_tab_overview">总览与容量增长</span></button>
+<button aria-selected="false" class="seg-btn" data-adm-tab="spaces" role="tab" type="button"><span data-i18n="ekf_adm_tab_spaces">空间权限与批量入库</span></button>
+<button aria-selected="false" class="seg-btn" data-adm-tab="lifecycle" role="tab" type="button"><span data-i18n="ekf_adm_tab_lifecycle">生命周期与运营闭环</span></button>
+<button aria-selected="false" class="seg-btn" data-adm-tab="bridge" role="tab" type="button"><span data-i18n="ekf_adm_tab_bridge">跨系统撤权屏障联调</span></button>
+</div>
+<div id="ekf-adm-banner"></div>
+</div>
+<div class="ekf-adm-panel" id="ekf-adm-panel-overview">
+<div class="stats ekf-stats" id="ekf-adm-stats"></div>
+<div class="ekf-two-col">
+<div>
+<div class="section-heading"><h2><span data-i18n="ekf_adm_growth_title">知识增量与智能体采纳曲线（零模拟真实数据）</span></h2><button class="secondary" id="ekf-adm-feedback-btn" type="button"><span data-i18n="ekf_adm_feedback_btn">＋ 回流一条采纳反馈</span></button></div>
+<div class="card ekf-pad-card" id="ekf-adm-growth-chart"></div>
+</div>
+<div>
+<div class="section-heading"><h2><span data-i18n="ekf_adm_capacity_title">空间容量配额水位与健康度</span></h2></div>
+<div class="card ekf-pad-card" id="ekf-adm-capacity-bars"></div>
+</div>
+</div>
+<div class="section-heading"><h2><span data-i18n="ekf_adm_zombie_title">零命中僵尸资产候选单</span><small data-i18n="ekf_adm_zombie_sub">严禁自动物理删除 · 仅生成人工复核候选</small></h2></div>
+<div class="card ekf-table-card" id="ekf-adm-zombies"></div>
+</div>
+<div class="ekf-adm-panel" hidden="" id="ekf-adm-panel-spaces">
+<div class="section-heading"><h2><span data-i18n="ekf_adm_spaces_title">三级知识空间、治理员与只紧不松权限测试</span></h2></div>
+<div class="ekf-grid" id="ekf-adm-space-cards"></div>
+<div id="ekf-adm-acl-result"></div>
+<div class="section-heading"><h2><span data-i18n="ekf_adm_batch_title">批量异步入库（幂等键 · 哈希去重 · 单文件重试）</span></h2><div class="actions"><button class="primary" id="ekf-adm-batch-human-btn" type="button"><span data-i18n="ekf_adm_batch_human_btn">提交 3 份混合批次（含重复与解析失败）</span></button><button class="secondary" id="ekf-adm-batch-agent-btn" type="button"><span data-i18n="ekf_adm_batch_agent_btn">验证智能体直发正式版拦截</span></button></div></div>
+<div id="ekf-adm-batch-result"></div>
+<div class="card ekf-table-card" id="ekf-adm-batches"></div>
+<div class="section-heading"><h2><span data-i18n="ekf_adm_body_title">三权分立正文读取边界实测</span><small data-i18n="ekf_adm_body_sub">治理权与审计权仅见元数据，正文读取必须具备独立内容读取权</small></h2></div>
+<div id="ekf-adm-body-result"></div>
+</div>
+<div class="ekf-adm-panel" hidden="" id="ekf-adm-panel-lifecycle">
+<div class="section-heading"><h2><span data-i18n="ekf_adm_assets_title">统一知识资产台账（发布态 × 新鲜度正交治理）</span></h2></div>
+<div class="card ekf-table-card" id="ekf-adm-assets-table"></div>
+<div class="ekf-two-col">
+<div>
+<div class="section-heading"><h2><span data-i18n="ekf_adm_neardup_title">语义近似重复候选（仅候选不自动删除）</span></h2></div>
+<div class="card ekf-pad-card" id="ekf-adm-neardup-list"></div>
+</div>
+<div>
+<div class="section-heading"><h2><span data-i18n="ekf_adm_ops_title">人员离职批量交接与空间迁移权限预检</span></h2></div>
+<div class="card ekf-pad-card">
+<form class="ekf-adm-ops-form" id="ekf-adm-handover-form" novalidate="">
+<div class="form-grid">
+<label><span data-i18n="ekf_adm_dep_label">离职主体不可变标识</span><input id="ekf-adm-dep-id" required="" value="prn_emp_mkt_01"/></label>
+<label><span data-i18n="ekf_adm_tgt_label">交接承接主体标识</span><input id="ekf-adm-tgt-id" required="" value="prn_steward_eng_01"/></label>
+</div>
+<div class="actions"><button class="danger" type="submit"><span data-i18n="ekf_adm_handover_btn">执行批量交接并一键撤权</span></button></div>
+</form>
+<hr class="ekf-adm-hr"/>
+<form class="ekf-adm-ops-form" id="ekf-adm-migrate-form" novalidate="">
+<div class="form-grid">
+<label><span data-i18n="ekf_adm_mig_asset_label">迁移资产标识</span><input id="ekf-adm-mig-asset" required="" value="ast_doc_abc_contract"/></label>
+<label><span data-i18n="ekf_adm_mig_space_label">目标空间</span>
+<select id="ekf-adm-mig-space">
+<option data-i18n="ekf_adm_mig_opt_ent" value="spc_enterprise_sop">企业制度与标准流程空间（扩大权限）</option>
+<option data-i18n="ekf_adm_mig_opt_pharma" value="spc_pharma_rd">高敏研发分子指针空间（收紧权限）</option>
+</select></label>
+</div>
+<div class="actions"><button class="secondary" id="ekf-adm-mig-preview-btn" type="button"><span data-i18n="ekf_adm_mig_preview_btn">权限影响预检</span></button><button class="primary" id="ekf-adm-mig-exec-btn" type="button"><span data-i18n="ekf_adm_mig_exec_btn">带审批单执行迁移</span></button></div>
+</form>
+<div id="ekf-adm-ops-result"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="ekf-adm-panel" hidden="" id="ekf-adm-panel-bridge">
+<div class="card ekf-toolbar-card">
+<div class="panel-top">
+<div>
+<h2><span data-i18n="ekf_adm_bridge_title">跨系统撤权屏障与故障注入演练台</span></h2>
+<p class="meta-line"><span data-i18n="ekf_adm_bridge_sub">先逻辑撤权阻断检索、证据与记忆写回，再异步清理索引与缓存；严格拦截高敏字段泄漏</span></p>
+</div>
+<code class="ekf-code-inline">POST /v2/bridge:tombstone</code>
+</div>
+<form class="ekf-inline-form" id="ekf-adm-bridge-form" novalidate="">
+<label><span data-i18n="ekf_adm_fault_label">选择撤权与安全故障注入场景</span>
+<select id="ekf-adm-fault-scenario">
+<option data-i18n="ekf_adm_sc_valid" value="valid_tombstone_barrier">正常撤权：逻辑屏障先行 + 派生级联 + 异步清理入队</option>
+<option data-i18n="ekf_adm_sc_dup" value="duplicate_idempotent">重复撤权事件（幂等吞并、不重复入队）</option>
+<option data-i18n="ekf_adm_sc_stale" value="stale_policy_generation">乱序 / 旧授权代次（严格拒绝回滚）</option>
+<option data-i18n="ekf_adm_sc_tenant" value="cross_tenant_forged">跨租户伪造撤权事件（100% 拦截）</option>
+<option data-i18n="ekf_adm_sc_sig" value="tampered_signature">篡改请求签名（校验失败拦截）</option>
+<option data-i18n="ekf_adm_sc_smiles" value="sensitive_smiles_leak">高敏分子式原值泄漏拦截（禁止落盘与记日志）</option>
+<option data-i18n="ekf_adm_sc_unavail" value="bridge_unavailable">桥接核验器不可用（严格失效关闭）</option>
+<option data-i18n="ekf_adm_sc_mem" value="memory_guard_check">记忆层防泄漏写回守卫校验</option>
+<option data-i18n="ekf_adm_sc_drain" value="drain_purge_queue">执行异步索引与缓存物理清理队列</option>
+</select></label>
+<div class="ekf-inline-submit"><button class="primary" type="submit"><span data-i18n="ekf_adm_fault_run_btn">执行联调验证</span></button></div>
+</form>
+<div id="ekf-adm-bridge-result"></div>
+</div>
+<div class="ekf-two-col">
+<div>
+<div class="section-heading"><h2><span data-i18n="ekf_adm_tombstones_title">逻辑撤权记录与异步清理队列</span></h2></div>
+<div class="card ekf-table-card" id="ekf-adm-tombstones"></div>
+</div>
+<div>
+<div class="section-heading"><h2><span data-i18n="ekf_adm_audit_title">统一不可篡改审计日志（需独立审计权）</span></h2></div>
+<div class="card ekf-table-card" id="ekf-adm-audit-logs"></div>
+</div>
+</div>
+</div>
 </section>
 <footer class="footer"><span data-i18n="KNOWLEDGE SDK">知识库开发工具包</span><span><span data-i18n="权限先行 / 引用可证 / 核心零依赖">权限先行 / 引用可证 / 核心零依赖</span></span></footer>
 </main>

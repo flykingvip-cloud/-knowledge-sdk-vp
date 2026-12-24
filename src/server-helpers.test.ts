@@ -21,6 +21,9 @@ test('shouldProxyToBridge matches only knowledge-sdk API and workbench control r
   assert.equal(shouldProxyToBridge('/ui/ekf/semantics'), true);
   assert.equal(shouldProxyToBridge('/v1/health'), true);
   assert.equal(shouldProxyToBridge('/v1/kbs/list'), true);
+  assert.equal(shouldProxyToBridge('/v2/admin/overview'), true);
+  assert.equal(shouldProxyToBridge('/v2/bridge:tombstone'), true);
+  assert.equal(shouldProxyToBridge('/v2/learning:feedback'), true);
   assert.equal(shouldProxyToBridge('/ui'), false);
   assert.equal(shouldProxyToBridge('/ui/assets/workbench.js'), false);
   assert.equal(shouldProxyToBridge('/'), false);
@@ -34,6 +37,8 @@ test('pickProxyHeaders preserves X-KB-* HMAC headers and drops hop-by-hop header
     'X-KB-Actor': 'abc',
     'X-KB-Signature': 'deadbeef',
     'X-KB-Demo': '1',
+    'X-Tenant-Id': 'demo-org',
+    'X-Bridge-Signature': 'v1=abcd',
     Cookie: 'ignored=1',
   });
   assert.deepEqual(picked, {
@@ -41,6 +46,8 @@ test('pickProxyHeaders preserves X-KB-* HMAC headers and drops hop-by-hop header
     'x-kb-actor': 'abc',
     'x-kb-signature': 'deadbeef',
     'x-kb-demo': '1',
+    'x-tenant-id': 'demo-org',
+    'x-bridge-signature': 'v1=abcd',
   });
 });
 

@@ -56,6 +56,9 @@ ALLOWED_DEMO_ROUTES: set[tuple[str, str]] = {
 
 DOC_VERSION_RE = re.compile(r"^/v1/documents/([^/]+)/versions/(\d+)$")
 DOC_ACTION_RE = re.compile(r"^/v1/documents/([^/]+)/(archive|restore|acl)$")
+ADMIN_SPACE_ACL_RE = re.compile(r"^/v2/admin/spaces/([^/]+)/acl$")
+ADMIN_ASSET_CONTENT_RE = re.compile(r"^/v2/admin/assets/([^/]+)/content$")
+ADMIN_BATCH_RETRY_RE = re.compile(r"^/v2/admin/ingest/batches/([^/]+)/retry$")
 
 
 def status_for_error(exc: KnowledgeSDKError) -> int:
@@ -77,11 +80,15 @@ def create_bridge_state():
     connector_secret = os.environ.get("KNOWLEDGE_CONNECTOR_WEBHOOK_SECRET", "")
     if len(connector_secret) < 16:
         connector_secret = auth_secret
+    bridge_secret = os.environ.get("KNOWLEDGE_BRIDGE_WEBHOOK_SECRET", "")
+    if len(bridge_secret) < 16:
+        bridge_secret = auth_secret
     store = SQLiteStore(db_path)
     client = LocalKnowledgeClient(store)
     seed_demo(client)
     ekf_controller = EKFWorkbenchController(client, sidecar_db_path)
     ekf_controller._connector_webhook_secret = connector_secret
+    ekf_controller._bridge_webhook_secret = bridge_secret
     replay_store = InMemoryReplayStore()
     return client, auth_secret, replay_store, ekf_controller
 
@@ -343,6 +350,160 @@ def make_handler(
                             ),
                         )
                         return
+                    # View 09 Enterprise Knowledge Management Center demo routes (backed by real EnterpriseAdminCenterService)
+                    if method == "POST" and path == "/ui/ekf/admin/dashboard":
+                        self._send_json(
+                            200,
+                            ekf_controller.get_admin_dashboard(
+                                actor_payload,
+                                window_days=int(payload.get("window_days") or 30),
+                                privilege_override=payload.get("privilege_override"),
+                                embed_mode=bool(payload.get("embed_mode", False)),
+                            ),
+                        )
+                        return
+                    if method == "POST" and path == "/ui/ekf/admin/space/acl":
+                        prn = ekf_controller.actor_to_admin_principal(
+                            actor_payload,
+                            privilege_override=payload.get("privilege_override"),
+                        )
+                        self._send_json(
+                            200,
+                            ekf_controller.admin_center.update_space_acl(
+                                prn,
+                                str(payload.get("space_id") or ""),
+                                proposed_acl=payload.get("proposed_acl") or {},
+                                elevation_approval_ref=payload.get("elevation_approval_ref"),
+                            ),
+                        )
+                        return
+                    if method == "POST" and path == "/ui/ekf/admin/asset/content":
+                        prn = ekf_controller.actor_to_admin_principal(
+                            actor_payload,
+                            privilege_override=payload.get("privilege_override"),
+                        )
+                        self._send_json(
+                            200,
+                            ekf_controller.admin_center.get_asset_content(
+                                prn,
+                                str(payload.get("asset_id") or ""),
+                            ),
+                        )
+                        return
+                    if method == "POST" and path == "/ui/ekf/admin/asset/decide":
+                        prn = ekf_controller.actor_to_admin_principal(
+                            actor_payload,
+                            privilege_override=payload.get("privilege_override"),
+                        )
+                        self._send_json(
+                            200,
+                            ekf_controller.admin_center.decide_asset_publication(
+                                prn,
+                                asset_id=str(payload.get("asset_id") or ""),
+                                action=str(payload.get("action") or "approve_publish"),
+                                reason=str(payload.get("reason") or ""),
+                            ),
+                        )
+                        return
+                    if method == "POST" and path == "/ui/ekf/admin/asset/rollback":
+                        prn = ekf_controller.actor_to_admin_principal(
+                            actor_payload,
+                            privilege_override=payload.get("privilege_override"),
+                        )
+                        self._send_json(
+                            200,
+                            ekf_controller.admin_center.diff_and_rollback_asset(
+                                prn,
+                                asset_id=str(payload.get("asset_id") or ""),
+                                target_version=payload.get("target_version"),
+                                execute_rollback=bool(payload.get("execute_rollback", False)),
+                            ),
+                        )
+                        return
+                    if method == "POST" and path == "/ui/ekf/admin/batch/submit":
+                        prn = ekf_controller.actor_to_admin_principal(
+                            actor_payload,
+                            privilege_override=payload.get("privilege_override"),
+                        )
+                        self._send_json(
+                            200,
+                            ekf_controller.admin_center.submit_batch_ingest(
+                                prn,
+                                space_id=str(payload.get("space_id") or "spc_team_customer360"),
+                                idempotency_key=str(payload.get("idempotency_key") or ""),
+                                files=payload.get("files") or [],
+                                submitter_kind=str(payload.get("submitter_kind") or "human"),
+                                requested_publication_state=str(payload.get("requested_publication_state") or "draft"),
+                            ),
+                        )
+                        return
+                    if method == "POST" and path == "/ui/ekf/admin/batch/retry":
+                        prn = ekf_controller.actor_to_admin_principal(
+                            actor_payload,
+                            privilege_override=payload.get("privilege_override"),
+                        )
+                        self._send_json(
+                            200,
+                            ekf_controller.admin_center.retry_batch_file(
+                                prn,
+                                batch_id=str(payload.get("batch_id") or ""),
+                                file_id=str(payload.get("file_id") or ""),
+                                patched_content=payload.get("patched_content"),
+                            ),
+                        )
+                        return
+                    if method == "POST" and path == "/ui/ekf/admin/feedback":
+                        prn = ekf_controller.actor_to_admin_principal(actor_payload)
+                        self._send_json(
+                            200,
+                            ekf_controller.admin_center.record_learning_feedback(
+                                prn,
+                                asset_id=str(payload.get("asset_id") or "ast_sop_credit_2026"),
+                                outcome=str(payload.get("outcome") or "adopted"),
+                                task_id=payload.get("task_id"),
+                            ),
+                        )
+                        return
+                    if method == "POST" and path == "/ui/ekf/admin/handover":
+                        prn = ekf_controller.actor_to_admin_principal(
+                            actor_payload,
+                            privilege_override=payload.get("privilege_override"),
+                        )
+                        self._send_json(
+                            200,
+                            ekf_controller.admin_center.offboard_principal_handover(
+                                prn,
+                                departing_principal_id=str(payload.get("departing_principal_id") or ""),
+                                target_principal_id=str(payload.get("target_principal_id") or ""),
+                                revoke_access=bool(payload.get("revoke_access", True)),
+                            ),
+                        )
+                        return
+                    if method == "POST" and path == "/ui/ekf/admin/migration":
+                        prn = ekf_controller.actor_to_admin_principal(
+                            actor_payload,
+                            privilege_override=payload.get("privilege_override"),
+                        )
+                        self._send_json(
+                            200,
+                            ekf_controller.admin_center.preview_or_execute_space_migration(
+                                prn,
+                                asset_id=str(payload.get("asset_id") or ""),
+                                target_space_id=str(payload.get("target_space_id") or ""),
+                                execute=bool(payload.get("execute", False)),
+                                elevation_approval_ref=payload.get("elevation_approval_ref"),
+                            ),
+                        )
+                        return
+                    if method == "POST" and path == "/ui/ekf/admin/bridge/fault":
+                        self._send_json(
+                            200,
+                            ekf_controller.run_bridge_fault_scenario(
+                                actor_payload,
+                                scenario=str(payload.get("scenario") or "valid_tombstone_barrier"),
+                            ),
+                        )
+                        return
                     self._send_json(404, {"error": "NotFoundError", "message": "Unknown EKF endpoint"})
                 except KnowledgeSDKError as exc:
                     self._send_json(status_for_error(exc), {"error": type(exc).__name__, "message": str(exc)})
@@ -369,6 +530,27 @@ def make_handler(
                     self._send_json(status_for_error(exc), {"error": type(exc).__name__, "message": str(exc)})
                 except (ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
                     self._send_json(400, {"error": "ValidationError", "message": f"Invalid connector webhook: {exc}"})
+                return
+
+            # M3/M4 EDEI Bridge Tombstone webhook (HMAC-SHA256 + replay + tenant check + logical barrier)
+            if method == "POST" and path == "/v2/bridge:tombstone":
+                if ekf_controller is None:
+                    self._send_json(404, {"error": "NotFoundError", "message": "Bridge adapter unavailable"})
+                    return
+                headers = self._headers_dict()
+                bridge_secret = getattr(ekf_controller, "_bridge_webhook_secret", auth_secret)
+                try:
+                    receipt = ekf_controller.admin_center.bridge.handle_tombstone_webhook(
+                        raw_body=body,
+                        headers=headers,
+                        bridge_secret=bridge_secret,
+                        replay_store=replay_store,
+                    )
+                    self._send_json(200, receipt)
+                except KnowledgeSDKError as exc:
+                    self._send_json(status_for_error(exc), {"error": type(exc).__name__, "message": str(exc)})
+                except (ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
+                    self._send_json(400, {"error": "ValidationError", "message": f"Invalid bridge tombstone: {exc}"})
                 return
 
             auth_result = self._authenticate(method, target, body)
@@ -466,6 +648,151 @@ def make_handler(
                             result = client.set_document_acl(actor, doc_id, value, agent=agent, purpose=purpose)
                             self._send_json(200, encode(result))
                             return
+
+                # Authenticated M1/M2/M3 Enterprise Admin Center & Learning Feedback HTTP API (/v2/admin/* & /v2/learning:feedback)
+                if ekf_controller is not None and (path.startswith("/v2/admin/") or path == "/v2/learning:feedback"):
+                    actor_dict = {
+                        "org_id": actor.org_id,
+                        "user_id": actor.user_id,
+                        "org_roles": list(actor.org_roles),
+                        "roles": list(actor.roles),
+                        "department_ids": list(actor.department_ids),
+                        "clearance_level": actor.clearance_level,
+                    }
+                    prn = ekf_controller.actor_to_admin_principal(actor_dict)
+                    qs = parse_qs(parsed.query, keep_blank_values=True)
+                    body_obj = json.loads(body.decode("utf-8")) if body else {}
+                    if body and not isinstance(body_obj, dict):
+                        raise ValidationError("Expected JSON object body")
+
+                    if method == "GET" and path == "/v2/admin/overview":
+                        self._send_json(200, ekf_controller.admin_center.get_overview(prn))
+                        return
+                    if method == "GET" and path == "/v2/admin/spaces":
+                        self._send_json(200, {"spaces": ekf_controller.admin_center.list_spaces(prn)})
+                        return
+                    if method == "POST" and path == "/v2/admin/spaces":
+                        self._send_json(
+                            200,
+                            ekf_controller.admin_center.create_space(
+                                prn,
+                                name=str(body_obj.get("name") or ""),
+                                space_type=str(body_obj.get("space_type") or "team"),
+                                steward_principal_ids=body_obj.get("steward_principal_ids") or [prn.principal_id],
+                                owner_department_id=body_obj.get("owner_department_id"),
+                                access_level=str(body_obj.get("access_level") or "department"),
+                                usage_purposes=body_obj.get("usage_purposes"),
+                                quota_bytes=int(body_obj.get("quota_bytes") or 20 * 1024 * 1024),
+                            ),
+                        )
+                        return
+                    if method == "PUT":
+                        m = ADMIN_SPACE_ACL_RE.match(path)
+                        if m:
+                            self._send_json(
+                                200,
+                                ekf_controller.admin_center.update_space_acl(
+                                    prn,
+                                    m.group(1),
+                                    proposed_acl=body_obj.get("acl") or body_obj,
+                                    elevation_approval_ref=body_obj.get("elevation_approval_ref"),
+                                    expected_policy_generation=body_obj.get("expected_policy_generation"),
+                                ),
+                            )
+                            return
+                    if method == "GET" and path == "/v2/admin/assets":
+                        self._send_json(
+                            200,
+                            {
+                                "assets": ekf_controller.admin_center.list_assets(
+                                    prn,
+                                    space_id=(qs.get("space_id") or [None])[0],
+                                    publication_state=(qs.get("publication_state") or [None])[0],
+                                    freshness_state=(qs.get("freshness_state") or [None])[0],
+                                )
+                            },
+                        )
+                        return
+                    if method == "GET":
+                        m = ADMIN_ASSET_CONTENT_RE.match(path)
+                        if m:
+                            self._send_json(200, ekf_controller.admin_center.get_asset_content(prn, m.group(1)))
+                            return
+                    if method == "POST" and path == "/v2/admin/ingest/batches":
+                        idem = headers.get("idempotency-key") or str(body_obj.get("idempotency_key") or "")
+                        self._send_json(
+                            200,
+                            ekf_controller.admin_center.submit_batch_ingest(
+                                prn,
+                                space_id=str(body_obj.get("space_id") or "spc_team_customer360"),
+                                idempotency_key=idem,
+                                files=body_obj.get("files") or [],
+                                submitter_kind=str(body_obj.get("submitter_kind") or "human"),
+                                requested_publication_state=str(body_obj.get("requested_publication_state") or "draft"),
+                            ),
+                        )
+                        return
+                    if method == "POST":
+                        m = ADMIN_BATCH_RETRY_RE.match(path)
+                        if m:
+                            self._send_json(
+                                200,
+                                ekf_controller.admin_center.retry_batch_file(
+                                    prn,
+                                    batch_id=m.group(1),
+                                    file_id=str(body_obj.get("file_id") or ""),
+                                    patched_content=body_obj.get("patched_content"),
+                                ),
+                            )
+                            return
+                    if method == "GET" and path == "/v2/admin/capacity":
+                        self._send_json(200, ekf_controller.admin_center.get_capacity(prn))
+                        return
+                    if method == "GET" and path == "/v2/admin/metrics/growth":
+                        days = int((qs.get("days") or ["30"])[0])
+                        self._send_json(200, ekf_controller.admin_center.get_growth_metrics(prn, window_days=days))
+                        return
+                    if method == "GET" and path == "/v2/admin/audit/logs":
+                        self._send_json(200, {"audit_logs": ekf_controller.admin_center.list_audit_logs(prn)})
+                        return
+                    if method == "GET" and path == "/v2/admin/bridge/memory-guard":
+                        aid = str((qs.get("asset_id") or [""])[0])
+                        self._send_json(200, ekf_controller.admin_center.bridge.check_memory_writeback_allowed(prn.tenant_id, aid))
+                        return
+                    if method == "POST" and path == "/v2/admin/governance/handover":
+                        self._send_json(
+                            200,
+                            ekf_controller.admin_center.offboard_principal_handover(
+                                prn,
+                                departing_principal_id=str(body_obj.get("departing_principal_id") or ""),
+                                target_principal_id=str(body_obj.get("target_principal_id") or ""),
+                                revoke_access=bool(body_obj.get("revoke_access", True)),
+                            ),
+                        )
+                        return
+                    if method == "POST" and path == "/v2/admin/governance/migration":
+                        self._send_json(
+                            200,
+                            ekf_controller.admin_center.preview_or_execute_space_migration(
+                                prn,
+                                asset_id=str(body_obj.get("asset_id") or ""),
+                                target_space_id=str(body_obj.get("target_space_id") or ""),
+                                execute=bool(body_obj.get("execute", False)),
+                                elevation_approval_ref=body_obj.get("elevation_approval_ref"),
+                            ),
+                        )
+                        return
+                    if method == "POST" and path == "/v2/learning:feedback":
+                        self._send_json(
+                            200,
+                            ekf_controller.admin_center.record_learning_feedback(
+                                prn,
+                                asset_id=str(body_obj.get("asset_id") or ""),
+                                outcome=str(body_obj.get("outcome") or "adopted"),
+                                task_id=body_obj.get("task_id"),
+                            ),
+                        )
+                        return
 
                 self._send_json(404, {"error": "NotFoundError", "message": "Not found"})
             except KnowledgeSDKError as exc:

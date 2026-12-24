@@ -36,6 +36,14 @@ ALLOWED_TABLES = frozenset({
     'joint_packs',
     'knowledge_gaps',
     'audit_events',
+    'admin_spaces',
+    'admin_assets',
+    'admin_batches',
+    'admin_tickets',
+    'admin_feedback',
+    'admin_tombstones',
+    'admin_purge_queue',
+    'admin_audit_logs',
 })
 
 
