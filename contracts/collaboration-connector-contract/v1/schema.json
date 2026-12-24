@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://knowledge-sdk.local/contracts/collaboration-connector-contract/v1/schema.json",
+  "title": "Knowledge SDK External Collaboration & Meeting Connector Contract v1",
+  "description": "Standardized Webhook/Intake schema for Feishu, WeCom, DingTalk, Tencent Meeting, Feishu Minutes, DingTalk Flash, and OpenBot frontend bot workflows.",
+  "oneOf": [
+    { "$ref": "#/$defs/CollaborationIntakeEvent" },
+    { "$ref": "#/$defs/CollaborationRevocationEvent" }
+  ],
+  "$defs": {
+    "Platform": {
+      "type": "string",
+      "enum": [
+        "feishu",
+        "feishu_minutes",
+        "wecom",
+        "dingtalk",
+        "dingtalk_flash",
+        "tencent_meeting",
+        "openbot_chat"
+      ]
+    },
+    "ChannelScope": {
+      "type": "string",
+      "enum": [
+        "direct_message",
+        "private_meeting",
+        "project_group",
+        "department_group",
+        "internal_meeting",
+        "public_announcement"
+      ]
+    },
+    "CollaborationSegment": {
+      "type": "object",
+      "required": ["speaker_id", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "speaker_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "speaker_name": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "timestamp_label": { "type": "string", "maxLength": 32 },
+        "start_ms": { "type": "integer", "minimum": 0 },
+        "end_ms": { "type": "integer", "minimum": 0 },
+        "unit_kind": {
+          "type": "string",
+          "enum": ["fact", "decision_candidate", "action_item"],
+          "default": "fact"
+        },
+        "message_id": { "type": "string", "maxLength": 128 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 16000 }
+      }
+    },
+    "CollaborationIntakeEvent": {
+      "type": "object",
+      "required": [
+        "contract_version",
+        "event_type",
+        "platform",
+        "tenant_id",
+        "idempotency_key",
+        "external_id",
+        "channel_scope",
+        "owner_id",
+        "segments"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": { "const": "collaboration-connector-contract/v1" },
+        "event_type": { "type": "string", "enum": ["message_archive", "meeting_transcript"] },
+        "platform": { "$ref": "#/$defs/Platform" },
+        "tenant_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "idempotency_key": { "type": "string", "minLength": 4, "maxLength": 192 },
+        "source_system_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "external_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "channel_or_meeting_id": { "type": "string", "maxLength": 128 },
+        "channel_scope": { "$ref": "#/$defs/ChannelScope" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "owner_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownership_verified": { "type": "boolean", "default": true },
+        "participant_user_ids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "maxItems": 500
+        },
+        "department_ids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "maxItems": 64
+        },
+        "role_codes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 48 },
+          "maxItems": 32
+        },
+        "requested_visibility": { "type": "string", "maxLength": 48 },
+        "explicit_public_approval_ref": { "type": "string", "maxLength": 128 },
+        "policy_generation": { "type": "integer", "minimum": 1, "default": 1 },
+        "usage_purposes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["agent_rag", "enterprise_search", "analytics", "model_training"]
+          },
+          "default": ["agent_rag"]
+        },
+        "training_approval_ref": { "type": "string", "maxLength": 128 },
+        "auto_publish_requested": { "const": false },
+        "related_entity_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "maxItems": 32
+        },
+        "account_binding_ref": { "type": "string", "maxLength": 128 },
+        "source_deeplink": { "type": "string", "maxLength": 512 },
+        "segments": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 500,
+          "items": { "$ref": "#/$defs/CollaborationSegment" }
+        }
+      }
+    },
+    "CollaborationRevocationEvent": {
+      "type": "object",
+      "required": [
+        "contract_version",
+        "event_type",
+        "platform",
+        "tenant_id",
+        "idempotency_key",
+        "revocation_reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": { "const": "collaboration-connector-contract/v1" },
+        "event_type": { "const": "revocation" },
+        "platform": { "$ref": "#/$defs/Platform" },
+        "tenant_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "idempotency_key": { "type": "string", "minLength": 4, "maxLength": 192 },
+        "revocation_reason": {
+          "type": "string",
+          "enum": [
+            "message_recalled",
+            "member_removed",
+            "employee_offboarded",
+            "meeting_access_revoked",
+            "channel_archived",
+            "account_binding_revoked"
+          ]
+        },
+        "resource_id": { "type": "string", "maxLength": 128 },
+        "account_binding_ref": { "type": "string", "maxLength": 128 },
+        "source_system_id": { "type": "string", "maxLength": 128 }
+      }
+    }
+  }
+}

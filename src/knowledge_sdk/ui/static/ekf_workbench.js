@@ -83,6 +83,9 @@ export function initEKFWorkbench(ctx) {
     selectedNodeId: null,
     ikc: null,
     lastPublished: null,
+    connectorMeta: null,
+    selectedPresetId: 'tencent_meeting',
+    connectorResult: null,
     governance: null,
     verifyResult: null,
   };
@@ -644,8 +647,126 @@ export function initEKFWorkbench(ctx) {
   // ------------------------------------------------------------------
 
   async function loadIKC() {
-    cache.ikc = await ekfCall('ikc');
+    const [ikcData, connMeta] = await Promise.all([
+      ekfCall('ikc'),
+      cache.connectorMeta ? Promise.resolve(cache.connectorMeta) : ekfCall('connectors/presets'),
+    ]);
+    cache.ikc = ikcData;
+    cache.connectorMeta = connMeta;
     renderIKC();
+    renderConnectorSandbox(false);
+  }
+
+  function renderConnectorSandbox(forceReloadPayload = false) {
+    const meta = cache.connectorMeta;
+    const presetsEl = $('#ekf-conn-presets');
+    const descEl = $('#ekf-conn-preset-desc');
+    const payloadEl = $('#ekf-conn-payload');
+    if (!meta || !presetsEl || !payloadEl) return;
+
+    const presets = meta.presets || {};
+    const keys = Object.keys(presets);
+    if (!keys.length) return;
+    if (!presets[cache.selectedPresetId]) cache.selectedPresetId = keys[0];
+
+    presetsEl.replaceChildren();
+    keys.forEach(pid => {
+      const item = presets[pid];
+      const btn = el('button', `seg-btn${cache.selectedPresetId === pid ? ' active' : ''}`, zh() ? item.label_zh : item.label_en);
+      btn.type = 'button';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(cache.selectedPresetId === pid));
+      btn.dataset.presetId = pid;
+      btn.addEventListener('click', () => {
+        cache.selectedPresetId = pid;
+        cache.connectorResult = null;
+        renderConnectorSandbox(true);
+      });
+      presetsEl.append(btn);
+    });
+
+    const active = presets[cache.selectedPresetId];
+    if (descEl) {
+      descEl.textContent = zh() ? active.description_zh : active.description_en;
+    }
+    if (forceReloadPayload || !payloadEl.value.trim()) {
+      payloadEl.value = JSON.stringify(active.payload, null, 2);
+    }
+    renderConnectorResult();
+  }
+
+  function renderConnectorResult() {
+    const root = $('#ekf-conn-result');
+    if (!root) return;
+    root.replaceChildren();
+    const res = cache.connectorResult;
+    if (!res) return;
+
+    if (!res.accepted) {
+      const banner = el('div', 'ekf-banner danger');
+      const row = el('div', 'ekf-banner-row');
+      row.append(
+        el('strong', '', label('连接器安全边界已拦截（Fail-Closed）', 'Connector Security Boundary Blocked (Fail-Closed)')),
+        el('span', 'ekf-status ekf-tone-danger', `HTTP ${res.status_code || 400}`),
+      );
+      banner.append(
+        row,
+        makeMetaLine([
+          `${label('错误类型', 'Error type')}: ${res.error_type || 'ValidationError'}`,
+          `${label('错误码', 'Error code')}: ${res.error_code || 'REJECTED'}`,
+          `${label('验签模式', 'Signature mode')}: ${res.signature_mode || 'valid'}`,
+        ]),
+      );
+      root.append(banner);
+      return;
+    }
+
+    const r = res.receipt || {};
+    const isRevocation = r.event_type === 'revocation';
+    const banner = el('div', `ekf-banner ${isRevocation ? 'warn' : 'ok'}`);
+    const row = el('div', 'ekf-banner-row');
+    row.append(
+      el(
+        'strong',
+        '',
+        isRevocation
+          ? label('上游撤回 / 撤权级联已生效（Tombstoned）', 'Upstream Revocation Cascade Applied (Tombstoned)')
+          : label('标准 Webhook 验签通过 · 已进入上方人工发布门禁', 'Webhook Verified · Queued in Human Publication Gate Above'),
+      ),
+      el('span', 'ekf-status ekf-tone-ok', r.signature_verified ? label('HMAC 验签 & 防重放通过', 'HMAC & Nonce Verified') : label('未验签', 'Unverified')),
+    );
+    banner.append(row);
+
+    const grid = el('div', 'ekf-conn-kv-grid');
+    const addKv = (k, v) => {
+      const box = el('div', 'ekf-conn-kv');
+      box.append(el('small', '', k), el('strong', '', String(v ?? '—')));
+      grid.append(box);
+    };
+
+    if (isRevocation) {
+      const rev = r.revocation_summary || {};
+      const resCount = Array.isArray(rev.revoked_resource_ids) ? rev.revoked_resource_ids.length : (rev.revoked_resources ?? 0);
+      const evCount = Array.isArray(rev.invalidated_evidence_ids) ? rev.invalidated_evidence_ids.length : (rev.revoked_evidences ?? rev.invalidated_evidences ?? 0);
+      addKv(label('来源平台', 'Platform'), r.platform);
+      addKv(label('处理状态', 'Status'), r.status);
+      addKv(label('已撤权资源数', 'Revoked resources'), resCount);
+      addKv(label('已失效证据数', 'Invalidated evidences'), evCount);
+    } else {
+      const acl = r.mapped_acl || {};
+      addKv(label('来源平台 / 事件', 'Platform / Event'), `${r.platform} · ${r.event_type}`);
+      addKv(label('服务端最小权限映射', 'Mapped Server ACL'), `${acl.core_access_level || '—'} · ${acl.access_policy_ref || '—'}`);
+      addKv(label('权限映射规则', 'Mapping Rule'), acl.mapping_rule || '—');
+      addKv(label('人工门禁发布单', 'Publication Gate ID'), `${r.publication_id || '—'} (${r.publication_state || 'pending_review'})`);
+      addKv(label('抽取时间戳锚点数', 'Extracted Anchors'), `${r.extract_count ?? 0} (${r.anchor_kind || 'meeting_timestamp'})`);
+      addKv(label('强制人审（禁止自动发布）', 'Human Gate Enforced'), r.publication_state !== 'published' ? label('是 · 严禁跳过人审', 'Yes · Zero auto-publish') : '—');
+    }
+    banner.append(grid);
+    banner.append(details(label('查看标准签名请求头与完整回执 JSON', 'Inspect signed webhook headers & receipt JSON'), json({
+      signed_headers_preview: res.signed_headers_preview,
+      receipt: r,
+    })));
+    root.append(banner);
   }
 
   function renderIKC() {
@@ -1050,6 +1171,8 @@ export function initEKFWorkbench(ctx) {
     cache.verifyResult = null;
     cache.impactReport = null;
     cache.lastPublished = null;
+    cache.connectorMeta = null;
+    cache.connectorResult = null;
     cache.resourceFilter = 'all';
     await loadOverview();
     const currentView = document.querySelector('.nav.active')?.dataset?.ekfView;
@@ -1075,6 +1198,36 @@ export function initEKFWorkbench(ctx) {
     await loadOverview();
     feedback(t('ekf_ikc_submitted_done'));
   }));
+
+  $('#ekf-conn-reload-btn')?.addEventListener('click', () => task(async () => {
+    cache.connectorMeta = await ekfCall('connectors/presets');
+    cache.connectorResult = null;
+    renderConnectorSandbox(true);
+  }));
+
+  $('#ekf-conn-form')?.addEventListener('submit', e => {
+    e.preventDefault();
+    task(async () => {
+      const rawText = $('#ekf-conn-payload')?.value || '';
+      const sigMode = $('#ekf-conn-sig-mode')?.value || 'valid';
+      const out = await ekfCall('connectors/test', {
+        raw_event: rawText,
+        signature_mode: sigMode,
+      });
+      cache.connectorResult = out;
+      if (out.accepted) {
+        cache.resources = null;
+        cache.connectorMeta = await ekfCall('connectors/presets');
+        await loadIKC();
+        await loadOverview();
+        const isRev = out.receipt?.event_type === 'revocation';
+        feedback(t(isRev ? 'ekf_conn_done_revoked' : 'ekf_conn_done_ok'));
+      } else {
+        renderConnectorResult();
+        feedback(t('ekf_conn_done_blocked'), true);
+      }
+    });
+  });
 
   $('#ekf-gov-verify-form')?.addEventListener('submit', e => {
     e.preventDefault();
@@ -1110,6 +1263,7 @@ export function initEKFWorkbench(ctx) {
       cache.revocationReport = null;
       cache.ikc = null;
       cache.lastPublished = null;
+      cache.connectorResult = null;
       cache.governance = null;
       cache.verifyResult = null;
     },
@@ -1117,7 +1271,7 @@ export function initEKFWorkbench(ctx) {
       if (cache.overview) renderOverview();
       if (cache.semantics) renderSemantics();
       if (cache.resources) renderResources();
-      if (cache.ikc) renderIKC();
+      if (cache.ikc) { renderIKC(); renderConnectorSandbox(false); }
       if (cache.governance) renderGovernance();
     },
   };

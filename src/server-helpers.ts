@@ -35,6 +35,11 @@ const FORWARDED_HEADER_ALLOWLIST = new Set([
   'x-kb-agent',
   'x-kb-purpose',
   'x-kb-demo',
+  'x-kb-connector-contract',
+  'x-kb-connector-platform',
+  'x-kb-connector-timestamp',
+  'x-kb-connector-nonce',
+  'x-kb-connector-signature',
   'authorization',
 ]);
 

@@ -74,10 +74,14 @@ def create_bridge_state():
     auth_secret = os.environ.get("KNOWLEDGE_AUTH_SECRET", "")
     if len(auth_secret) < 32:
         auth_secret = secrets.token_hex(32)
+    connector_secret = os.environ.get("KNOWLEDGE_CONNECTOR_WEBHOOK_SECRET", "")
+    if len(connector_secret) < 16:
+        connector_secret = auth_secret
     store = SQLiteStore(db_path)
     client = LocalKnowledgeClient(store)
     seed_demo(client)
     ekf_controller = EKFWorkbenchController(client, sidecar_db_path)
+    ekf_controller._connector_webhook_secret = connector_secret
     replay_store = InMemoryReplayStore()
     return client, auth_secret, replay_store, ekf_controller
 
@@ -313,6 +317,19 @@ def make_handler(
                             ),
                         )
                         return
+                    if method == "POST" and path == "/ui/ekf/connectors/presets":
+                        self._send_json(200, ekf_controller.get_connector_presets(actor_payload))
+                        return
+                    if method == "POST" and path == "/ui/ekf/connectors/test":
+                        self._send_json(
+                            200,
+                            ekf_controller.test_connector_webhook(
+                                actor_payload,
+                                raw_event=payload.get("raw_event", {}),
+                                signature_mode=str(payload.get("signature_mode") or "valid"),
+                            ),
+                        )
+                        return
                     if method == "POST" and path == "/ui/ekf/governance":
                         self._send_json(200, ekf_controller.get_governance_view(actor_payload))
                         return
@@ -331,6 +348,27 @@ def make_handler(
                     self._send_json(status_for_error(exc), {"error": type(exc).__name__, "message": str(exc)})
                 except (ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
                     self._send_json(400, {"error": "ValidationError", "message": f"Invalid EKF request: {exc}"})
+                return
+
+            # Standard authenticated external collaboration & meeting connector webhook (HMAC-SHA256 + replay protected)
+            if method == "POST" and path == "/v1/connectors/collaboration/webhook":
+                if ekf_controller is None:
+                    self._send_json(404, {"error": "NotFoundError", "message": "Connector intake unavailable"})
+                    return
+                headers = self._headers_dict()
+                webhook_secret = getattr(ekf_controller, "_connector_webhook_secret", auth_secret)
+                try:
+                    receipt = ekf_controller.connectors.handle_webhook(
+                        raw_body=body,
+                        headers=headers,
+                        webhook_secret=webhook_secret,
+                        replay_store=replay_store,
+                    )
+                    self._send_json(200, receipt.to_dict())
+                except KnowledgeSDKError as exc:
+                    self._send_json(status_for_error(exc), {"error": type(exc).__name__, "message": str(exc)})
+                except (ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
+                    self._send_json(400, {"error": "ValidationError", "message": f"Invalid connector webhook: {exc}"})
                 return
 
             auth_result = self._authenticate(method, target, body)

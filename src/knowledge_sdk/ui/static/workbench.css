@@ -85,9 +85,18 @@
 .ekf-ev-main{display:flex;align-items:center;gap:8px;min-width:0}
 .ekf-ev-issuer{font-size:11px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 .ekf-banner-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.ekf-conn-textarea{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;line-height:1.55;background:#fafcf9;min-height:180px}
+.ekf-conn-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end;margin-top:14px}
+.ekf-conn-controls .ekf-inline-submit{gap:8px}
+#ekf-conn-presets{display:flex;width:100%;gap:4px}
+#ekf-conn-presets .seg-btn{font-size:11.5px;padding:6px 10px}
+.ekf-conn-kv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.ekf-conn-kv{padding:9px 12px;background:rgba(255,255,255,.86);border:1px solid rgba(20,43,36,.08);border-radius:7px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.ekf-conn-kv small{font-size:10px;color:var(--muted)}
+.ekf-conn-kv strong{font-size:12px;color:var(--ink);overflow-wrap:break-word;line-height:1.45}
 @media(max-width:1100px){.ekf-value-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:940px){.ekf-two-col,.ekf-graph-card{grid-template-columns:minmax(0,1fr)}.ekf-graph-stage{border-right:0;border-bottom:1px solid var(--line)}.ekf-inline-form{grid-template-columns:minmax(0,1fr)}.ekf-nav-group .workspace-label-ekf{display:none}}
-@media(max-width:560px){.ekf-value-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:940px){.ekf-two-col,.ekf-graph-card,.ekf-conn-kv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ekf-two-col,.ekf-graph-card{grid-template-columns:minmax(0,1fr)}.ekf-graph-stage{border-right:0;border-bottom:1px solid var(--line)}.ekf-inline-form,.ekf-conn-controls{grid-template-columns:minmax(0,1fr)}.ekf-nav-group .workspace-label-ekf{display:none}}
+@media(max-width:560px){.ekf-value-grid,.ekf-conn-kv-grid{grid-template-columns:minmax(0,1fr)}}
 
 /* Workbench chrome: independent icon / translated label / index tracks. */
 .shell{grid-template-columns:264px minmax(0,1fr)}

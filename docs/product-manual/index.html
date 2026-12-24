@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>知识库开发工具包（Knowledge SDK）· 产品手册</title>
+  <meta name="description" content="Knowledge SDK v1.2.0 企业权限感知知识库与统一企业知识基础设施官方产品手册：核心功能全景、市场竞争优势对比、实景产品演示与印刷级技术规格。" />
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/manual/manual.css" />
+</head>
+<body>
+  <!-- Screen-only 3-zone top bar (hidden automatically when printing) -->
+  <header class="screen-bar">
+    <a class="bar-brand" href="#cover">Knowledge SDK · 产品手册</a>
+    <nav class="bar-nav" aria-label="手册快速导航">
+      <a href="#toc">目录</a>
+      <a href="#ch-01">竞争优势</a>
+      <a href="#ch-02">核心功能</a>
+      <a href="#ch-05">图谱与治理</a>
+      <a href="/manual/Knowledge-SDK-Product-Manual.pdf" download="Knowledge-SDK-Product-Manual.pdf">下载 PDF</a>
+      <a href="/ui">返回工作台</a>
+    </nav>
+    <div class="bar-action">
+      <button type="button" class="print-btn" onclick="window.print()">打印 / 导出 PDF</button>
+    </div>
+  </header>
+
+  <main class="book-stage">
+    <!-- =================================================================== -->
+    <!-- PAGE 01 · 独立简约封面 (INDEPENDENT MINIMALIST FRONT COVER)          -->
+    <!-- =================================================================== -->
+    <section class="sheet sheet-cover" id="cover" aria-label="封面">
+      <div class="cover-frame" aria-hidden="true"></div>
+
+      <div class="cover-top">
+        <div class="cover-brand-mark">
+          <span class="cover-logo-box" aria-hidden="true">K<sup>↗</sup></span>
+          <span class="cover-brand-text">
+            <span class="cover-brand-en">KNOWLEDGE SDK</span>
+            <span class="cover-brand-zh">企业权限感知知识库与知识基础设施</span>
+          </span>
+        </div>
+        <div class="cover-edition">
+          EDITION 2026<br />
+          SDK v1.2.0 · EKF v1
+        </div>
+      </div>
+
+      <div class="cover-center">
+        <p class="cover-kicker">PRODUCT MANUAL · 官方产品手册</p>
+        <h1 class="cover-title">知识库开发工具包<br />企业知识基础设施产品手册</h1>
+        <p class="cover-subtitle">
+          从零核心依赖的本地权限感知知识库，到统一企业语义层、跨源客户全景图谱与双权威失效关闭治理——专为企业级智能体与高合规业务系统设计的统一知识底座。
+        </p>
+        <p class="cover-subtitle-en">
+          Permission-Aware Knowledge Core · Enterprise Semantic Layer · Cross-Source Graph · Fail-Closed Evidence
+        </p>
+
+        <div class="cover-motif" aria-hidden="true">
+          <svg viewBox="0 0 640 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="0" y1="105" x2="640" y2="105" stroke="rgba(216,231,201,0.22)" stroke-width="1" />
+            <line x1="160" y1="16" x2="160" y2="194" stroke="rgba(216,231,201,0.16)" stroke-width="1" />
+            <line x1="320" y1="16" x2="320" y2="194" stroke="rgba(216,231,201,0.16)" stroke-width="1" />
+            <line x1="480" y1="16" x2="480" y2="194" stroke="rgba(216,231,201,0.16)" stroke-width="1" />
+            <circle cx="160" cy="105" r="54" stroke="rgba(216,231,201,0.45)" stroke-width="1" />
+            <circle cx="320" cy="105" r="76" stroke="rgba(216,231,201,0.72)" stroke-width="1.2" />
+            <circle cx="320" cy="105" r="42" stroke="rgba(216,231,201,0.38)" stroke-width="1" stroke-dasharray="3 4" />
+            <circle cx="480" cy="105" r="54" stroke="rgba(216,231,201,0.45)" stroke-width="1" />
+            <rect x="292" y="77" width="56" height="56" stroke="#d8e7c9" stroke-width="1.2" />
+            <line x1="214" y1="105" x2="292" y2="105" stroke="#d8e7c9" stroke-width="1.2" />
+            <line x1="348" y1="105" x2="426" y2="105" stroke="#d8e7c9" stroke-width="1.2" />
+            <circle cx="160" cy="105" r="4" fill="#d8e7c9" />
+            <circle cx="320" cy="105" r="4.5" fill="#ffffff" />
+            <circle cx="480" cy="105" r="4" fill="#d8e7c9" />
+            <text x="160" y="182" text-anchor="middle" fill="rgba(216,231,201,0.72)" font-family="monospace" font-size="10">L1 · CORE ACL &amp; REF</text>
+            <text x="320" y="18" text-anchor="middle" fill="rgba(216,231,201,0.88)" font-family="monospace" font-size="10">L2 · ENTERPRISE SEMANTIC LAYER</text>
+            <text x="480" y="182" text-anchor="middle" fill="rgba(216,231,201,0.72)" font-family="monospace" font-size="10">L3 · FAIL-CLOSED EVIDENCE</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="cover-bottom">
+        <div class="cover-meta-col">
+          <span class="cover-meta-label">ARCHITECTURE</span>
+          <span class="cover-meta-value">纯标准库零依赖 · SQLite / Postgres</span>
+        </div>
+        <div class="cover-meta-col">
+          <span class="cover-meta-label">SECURITY MODEL</span>
+          <span class="cover-meta-value">四级原子 ACL · 零侧信道 · 失效关闭</span>
+        </div>
+        <div class="cover-meta-col">
+          <span class="cover-meta-label">INTEROPERABILITY</span>
+          <span class="cover-meta-value">原生 MCP · HTTP 网关 · 跨仓契约</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 02 · 清晰目录与执行摘要 (TABLE OF CONTENTS & OVERVIEW)          -->
+    <!-- =================================================================== -->
+    <section class="sheet sheet-body-page" id="toc" aria-label="目录">
+      <header class="running-head">
+        <span class="running-head-left">KNOWLEDGE SDK · PRODUCT MANUAL</span>
+        <span class="running-head-right">目录与产品定位</span>
+      </header>
+
+      <div class="page-content">
+        <div class="chapter-header">
+          <span class="chapter-kicker">CONTENTS · 目录</span>
+          <h2 class="chapter-title">手册目录与核心架构定位</h2>
+          <p class="chapter-lead">
+            本手册完全基于 Knowledge SDK（v1.2.0 + EKF v1）当前已落地代码库编制，系统梳理产品区别于通用 RAG 框架、SaaS 企业知识库及传统数据目录的核心竞争壁垒，并附真实运行工作台演示截图。
+          </p>
+        </div>
+
+        <nav aria-label="手册章节目录">
+          <ol class="toc-list">
+            <li>
+              <a class="toc-item" href="#ch-01">
+                <span class="toc-num">01</span>
+                <span class="toc-main">
+                  <span class="toc-name">市场格局洞察与八大核心竞争优势</span>
+                  <span class="toc-desc">Knowledge SDK 与通用 RAG 框架、云端 Wiki SaaS、传统图谱/数据目录的硬核架构对比</span>
+                </span>
+                <span class="toc-page">P.03</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-item" href="#ch-02">
+                <span class="toc-num">02</span>
+                <span class="toc-main">
+                  <span class="toc-name">产品全景与四级原子权限知识空间</span>
+                  <span class="toc-desc">独立工作台四支柱联动、三层空间模型、四级原子 ACL 入库、不可变版本与 Core→EKF 自动同步（Fig. 1–2）</span>
+                </span>
+                <span class="toc-page">P.04</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-item" href="#ch-03">
+                <span class="toc-num">03</span>
+                <span class="toc-main">
+                  <span class="toc-name">可信检索、显式取证问答与防篡改消费回执</span>
+                  <span class="toc-desc">检索-取证-无证拒答架构、SHA-256 摘录防篡改核验、消费范围收敛与网关防重放鉴权（Fig. 3）</span>
+                </span>
+                <span class="toc-page">P.05</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-item" href="#ch-04">
+                <span class="toc-num">04</span>
+                <span class="toc-main">
+                  <span class="toc-name">统一企业语义层与声明式领域语义包</span>
+                  <span class="toc-desc">统一本体对象模型、六态术语映射、受控公式语法树指标与升级前自动影响分析及回滚（Fig. 4）</span>
+                </span>
+                <span class="toc-page">P.06</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-item" href="#ch-05">
+                <span class="toc-num">05</span>
+                <span class="toc-main">
+                  <span class="toc-name">十四类统一资源、五类新鲜度与客户全景图谱</span>
+                  <span class="toc-desc">Mode B/C 零原始数据倾倒、节点与边双权限过滤图谱、零侧信道视角及上游撤权级联墓碑（Fig. 5）</span>
+                </span>
+                <span class="toc-page">P.07</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-item" href="#ch-06">
+                <span class="toc-num">06</span>
+                <span class="toc-main">
+                  <span class="toc-name">四类智能知识构建流水线与强制人工发布门禁</span>
+                  <span class="toc-desc">文档/协作/结构化/多模态工程图纸异步构建、检查点与死信队列、保留独立权限去重与零自动发布（Fig. 6）</span>
+                </span>
+                <span class="toc-page">P.08</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-item" href="#ch-07">
+                <span class="toc-num">07</span>
+                <span class="toc-main">
+                  <span class="toc-name">双权威失效关闭核验、质量基线与技术架构规格</span>
+                  <span class="toc-desc">六类失效关闭场景沙箱、六维语义质量基线、训练数据用途隔离、MCP/Runtime 生产规格与契约矩阵（Fig. 7）</span>
+                </span>
+                <span class="toc-page">P.09</span>
+              </a>
+            </li>
+          </ol>
+        </nav>
+
+        <div class="kpi-strip" aria-label="核心实现量化指标">
+          <div class="kpi-cell">
+            <div class="kpi-val">0 外部依赖</div>
+            <div class="kpi-label">核心 SDK 纯 Python 标准库运行，SQLite 零运维起跑并可平滑扩展至 PostgreSQL</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-val">4 级原子 ACL</div>
+            <div class="kpi-label">全员/部门树/角色密级/个人四级策略随正文原子写入，杜绝公开窗口</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-val">14 类 / 5 新鲜度</div>
+            <div class="kpi-label">统一纳入文档、会议决议、脱敏快照、ERP 实时虚指针与 CAD 工程资产</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-val">6 维 / 双权威</div>
+            <div class="kpi-label">六维质量自动评估 + 跨系统双权威在线重验，任何异常严格 Fail-Closed</div>
+          </div>
+        </div>
+
+        <div class="exec-note">
+          <h3 class="exec-note-title">为什么传统文档知识库无法支撑企业级 Agent？</h3>
+          <p>
+            在真实企业运营中，智能体回答“ABC 制造客户今年的合作情况与回款风险”这类高价值问题，必须同时融合合同文本条款、ERP 实时应收账款、CRM 商机跟进、会议决议承诺与财务指标口径。市场上绝大多数 RAG 工具只解决“PDF 切块与向量相似度检索”，却在<strong>权限穿透泄露、证据不可复核、高敏业务数据违规落盘、AI 衍生内容污染权威库</strong>四个关键环节存在结构性缺陷。
+          </p>
+          <p>
+            <strong>Knowledge SDK</strong> 将定位从传统文档库升级为<strong>企业统一知识基础设施</strong>：以纯标准库零依赖内核承载可验证文档证据，以独立 Sidecar 承载企业语义层、跨源图谱、智能知识构建流水线与双权威治理协议，使企业知识既能作为独立 SDK 敏捷交付，又能通过冻结契约与 OpenBot 等智能体执行平台无缝协同。
+          </p>
+        </div>
+      </div>
+
+      <footer class="running-foot">
+        <span>Knowledge SDK v1.2.0 · 基于已实现代码库实证编制</span>
+        <span class="folio">02 / 10</span>
+      </footer>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 03 · CHAPTER 01: 市场竞品对比与核心竞争优势                      -->
+    <!-- =================================================================== -->
+    <section class="sheet sheet-body-page" id="ch-01" aria-label="第一章 市场格局洞察与核心竞争优势">
+      <header class="running-head">
+        <span class="running-head-left">01 · COMPETITIVE ADVANTAGE</span>
+        <span class="running-head-right">市场竞品对比与核心护城河</span>
+      </header>
+
+      <div class="page-content">
+        <div class="chapter-header">
+          <span class="chapter-kicker">CHAPTER 01 · 核心竞争优势盘点</span>
+          <h2 class="chapter-title">区别于市场同类产品的八大架构护城河</h2>
+          <p class="chapter-lead">
+            下表从真实代码实现的工程约束出发，将 Knowledge SDK 与市场上三类主流替代方案（通用 RAG/向量框架、云端企业 Wiki SaaS、传统数据目录/图数据库）进行逐项对标。
+          </p>
+        </div>
+
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              <th class="th-ours">Knowledge SDK（本产品）</th>
+              <th>通用 RAG / 向量框架</th>
+              <th>云端企业 Wiki / 搜索 SaaS</th>
+              <th>传统数据目录 / 图数据库</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-dim">部署架构与核心依赖</td>
+              <td class="col-ours">核心 <span class="code-inline">dependencies=[]</span>，纯标准库 + SQLite FTS5/Sidecar 零依赖本地起跑；按需扩展 PostgreSQL + pgvector</td>
+              <td>强依赖数十个第三方包、外部向量库、Embedding API 与消息队列，部署链路脆弱</td>
+              <td>强绑定公有云 SaaS，数据出境与私有化合规成本高，无法嵌入式集成</td>
+              <td>需要重型 JVM/分布式集群运维，中小团队与独立产品线难以承受</td>
+            </tr>
+            <tr>
+              <td class="col-dim">权限控制与侧信道防护</td>
+              <td class="col-ours">服务端四级原子 ACL（零公开窗口）；图谱节点与边双权限过滤；Agent 视角零侧信道（无存在性泄露、无排除计数）</td>
+              <td>普遍采用“先 Top-K 召回再过滤”或仅靠 metadata 标签，易发生越权泄露与计数侧信道</td>
+              <td>仅支持页面/文件夹粗粒度权限，缺乏子部门祖先链校验与 Agent 级最小权限契约</td>
+              <td>偏重表级/库级元信息权限，难以与文档摘录及跨系统语义关系联动</td>
+            </tr>
+            <tr>
+              <td class="col-dim">证据可信度与防幻觉机制</td>
+              <td class="col-ours">每条引用携带 <span class="code-inline">kb://...@vN</span> 与 SHA-256 <span class="code-inline">excerpt_hash</span>；检索绝不自动调模型；无授权证据直接显式拒答</td>
+              <td>直接拼装文本喂给 LLM，无法校验引用是否被篡改，无证据时仍倾向“自信编造”</td>
+              <td>AI 问答通常为黑盒摘要，缺乏可机读核验的消费回执与摘录防篡改校验</td>
+              <td>无原生非结构化文档取证、摘录哈希与生成式拒答协议</td>
+            </tr>
+            <tr>
+              <td class="col-dim">企业业务数据融合方式</td>
+              <td class="col-ours">14 类统一资源 + 5 类新鲜度；高敏 ERP/CRM 保持虚指针（Mode B/C Sink B），禁止原始高敏明细落盘向量库</td>
+              <td>只能将数据库表导出拍平为文本灌入向量库，数据立刻过时且引发严重泄密风险</td>
+              <td>主要管理文档与协作页面，与 ERP/CRM/PLM 实时业务对象割裂成孤岛</td>
+              <td>只管结构化表与血缘，缺乏文档合同、会议决议与工程图纸的语义融合</td>
+            </tr>
+            <tr>
+              <td class="col-dim">知识生产与发布治理</td>
+              <td class="col-ours">4 类异步流水线 + 检查点 + 脱敏死信队列；保留独立 ACL 去重；AI 衍生与记忆晋升<strong>强制人工门禁</strong></td>
+              <td>解析脚本无幂等检查点；重复文档合并直接覆盖权限；抽取结果默认入库污染权威知识</td>
+              <td>依赖人工手动维护，缺少工程 CAD 原生坐标锚点与多模态结构化抽取流水线</td>
+              <td>侧重 ETL 血缘采集，不提供人审发布门禁与协作记忆晋升控制</td>
+            </tr>
+            <tr>
+              <td class="col-dim">跨系统证据核验与撤权</td>
+              <td class="col-ours">双权威联合证据包在线重验，超时/墓碑/代次退回/签名失效<strong>严格 Fail-Closed</strong>；支持上游撤权级联置墓碑</td>
+              <td>完全无跨系统撤权联动；源系统账号撤销后，向量库缓存副本仍持续泄露历史机密</td>
+              <td>无外部业务系统权威回调校验，无法识别上游 ERP 权限代次变更</td>
+              <td>缺乏面向 Agent 运行时推理证据包的实时双权威核验机制</td>
+            </tr>
+            <tr>
+              <td class="col-dim">语义演进与边界稳定性</td>
+              <td class="col-ours">声明式领域语义包、六态术语映射、受控公式 AST；升级前强制影响分析与回滚；Core v6 与 Sidecar v1 严格解耦</td>
+              <td>Prompt 与 Schema 硬编码在业务代码中，字段变更缺乏影响评估，极易破坏线上问答</td>
+              <td>仅支持自由标签与分类目录，缺少正式本体模型、指标公式语法树与版本回滚</td>
+              <td>本体与图模型往往与特定执行引擎耦合，难以向外部 Agent 平台输出稳定契约</td>
+            </tr>
+            <tr>
+              <td class="col-dim">Agent 协议与合规闭环</td>
+              <td class="col-ours">原生内置 MCP 协议、ConsumerBinding 范围收敛、六维语义质量基线、训练数据用途隔离与审计事件不可篡改落盘</td>
+              <td>需自行拼装 MCP、审计日志、质量评估与训练数据脱敏导出模块</td>
+              <td>封闭生态，难以作为无状态可嵌入 SDK 服务企业自研多智能体矩阵</td>
+              <td>不直接提供面向 Agent 的 MCP 检索取证工具与模型训练用途隔离导出</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="moat-grid">
+          <div class="moat-item">
+            <div class="moat-head">
+              <span class="moat-idx">ADV.01</span>
+              <h3 class="moat-title">“权限先行 + 零侧信道”的安全底线</h3>
+            </div>
+            <p class="moat-text">
+              权限绝非检索后的补丁，而是贯穿文档入库原子事务、消费绑定范围收敛、图谱节点与边双重鉴权以及代理零侧信道输出的第一性架构约束；审计视角独立鉴权并写入不可变审计事件。
+            </p>
+          </div>
+          <div class="moat-item">
+            <div class="moat-head">
+              <span class="moat-idx">ADV.02</span>
+              <h3 class="moat-title">“零核心依赖”到“企业级分布式”平滑演进</h3>
+            </div>
+            <p class="moat-text">
+              单机单测与边缘节点无需安装任何第三方数据库即可启动完整内核；进入生产后无缝切换 PostgreSQL、pgvector、跨进程防重放存储、OIDC/SCIM 身份对接与灾备演练工具。
+            </p>
+          </div>
+          <div class="moat-item">
+            <div class="moat-head">
+              <span class="moat-idx">ADV.03</span>
+              <h3 class="moat-title">统一语义层串联文档与实时业务系统</h3>
+            </div>
+            <p class="moat-text">
+              坚持“语义统一而不物理大一统”：Knowledge SDK 管理本体、术语、受控指标、文档知识与图谱关系，高敏实时业务查询通过虚指针交由执行平台实时读取，彻底消除两套知识孤岛。
+            </p>
+          </div>
+          <div class="moat-item">
+            <div class="moat-head">
+              <span class="moat-idx">ADV.04</span>
+              <h3 class="moat-title">全链路可证、可拒答、可撤权、可回滚</h3>
+            </div>
+            <p class="moat-text">
+              从单条摘录的 SHA-256 防篡改校验，到跨系统双权威 Fail-Closed 在线重验，再到上游撤权级联墓碑与领域语义包一键回滚，构建可经受金融与大型制造企业安全审计的知识底座。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="running-foot">
+        <span>第一章 · 市场格局洞察与核心竞争优势</span>
+        <span class="folio">03 / 10</span>
+      </footer>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 04 · CHAPTER 02: 产品全景与四级原子权限空间 (FIG. 1 & FIG. 2)    -->
+    <!-- =================================================================== -->
+    <section class="sheet sheet-body-page" id="ch-02" aria-label="第二章 产品全景与四级原子权限空间">
+      <header class="running-head">
+        <span class="running-head-left">02 · WORKSPACE &amp; ATOMIC ACL</span>
+        <span class="running-head-right">产品全景与四级原子权限空间</span>
+      </header>
+
+      <div class="page-content">
+        <div class="chapter-header">
+          <span class="chapter-kicker">CHAPTER 02 · 核心工作台与原子权限底座</span>
+          <h2 class="chapter-title">独立产品全景与四级原子访问控制</h2>
+          <p class="chapter-lead">
+            Knowledge SDK 自带零外链、离线可用的独立工作台（Views 01–08），将核心知识空间、四级文档 ACL、可信检索与企业语义基础设施打通在同一权限闭环内，支持一键切换身份实时验证权限隔离效果。
+          </p>
+        </div>
+
+        <figure class="figure-plate compact">
+          <img src="/manual/assets/fig01_overview_spaces.png" alt="Knowledge SDK 工作台视图 01：知识空间、一键身份切换器与四大核心能力全景条" />
+          <figcaption class="figure-caption">
+            <span><strong>Fig. 1</strong> 独立工作台首页全景：顶部一键切换企业管理员/研发负责人/市场员工/访客身份，中部四支柱卡片实时联动空间、语义本体、客户全景图谱与人审门禁计数。</span>
+            <span class="figure-view-ref">VIEW 01 · /ui</span>
+          </figcaption>
+        </figure>
+
+        <figure class="figure-plate compact">
+          <img src="/manual/assets/fig02_docs_acl.png" alt="Knowledge SDK 工作台视图 02：文档目录、正文预览、历史版本轨迹与四级原子访问策略" />
+          <figcaption class="figure-caption">
+            <span><strong>Fig. 2</strong> 文档与四级原子权限视图：完整呈现文档正文、不可变版本标识、分块列表、版本哈希及当前四级 ACL 访问策略，上传新文档将自动同步至生产审核与统一资源目录。</span>
+            <span class="figure-view-ref">VIEW 02 · /ui</span>
+          </figcaption>
+        </figure>
+
+        <div class="two-col">
+          <div class="editorial-block">
+            <h3>三层知识空间与服务端组织树判定</h3>
+            <ul class="editorial-list">
+              <li><strong>三类隔离空间</strong>：支持企业公共库（<span class="code-inline">enterprise_public</span>）、部门库（<span class="code-inline">department</span>）与个人私有库（<span class="code-inline">personal</span>），创建与上传权限严格由服务端身份上下文判定。</li>
+              <li><strong>不可变版本架构</strong>：历史版本不可原地覆盖或单独删除，支持沿同一 <span class="code-inline">doc_id</span> 递增发布新版本，归档以文档为粒度保持引用可追溯。</li>
+              <li><strong>Core→EKF 自动链路</strong>：文档上传成功后，自动通过 <span class="code-inline">/ui/ekf/core-doc-sync</span> 创建构建记录并按真实 Core ACL 挂载至企业统一资源目录。</li>
+            </ul>
+          </div>
+          <div class="editorial-block">
+            <h3>四级原子 ACL 与零公开窗口保障</h3>
+            <ul class="editorial-list">
+              <li><strong>四级精细策略</strong>：支持全员公开（<span class="code-inline">org_public</span>）、指定部门及已验证子部门祖先链（<span class="code-inline">department</span>）、角色+密级+密级标签组合（<span class="code-inline">role_clearance</span>）与仅指定用户（<span class="code-inline">personal_only</span>）。</li>
+              <li><strong>原子事务写入</strong>：正文、分块、内容哈希与 ACL 策略在单一事务内原子提交，任何存储异常均整笔回滚，杜绝“先公开入库、后补权限”的泄密窗口。</li>
+              <li><strong>无密钥前端模型</strong>：生产环境由宿主网关执行 HMAC-SHA256 / OIDC 鉴权，浏览器端永不保存签名密钥。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <footer class="running-foot">
+        <span>第二章 · 产品全景与四级原子权限空间</span>
+        <span class="folio">04 / 10</span>
+      </footer>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 05 · CHAPTER 03: 可信检索、显式取证问答与消费回执 (FIG. 3)        -->
+    <!-- =================================================================== -->
+    <section class="sheet sheet-body-page" id="ch-03" aria-label="第三章 可信检索、显式取证问答与消费回执">
+      <header class="running-head">
+        <span class="running-head-left">03 · GROUNDED RETRIEVAL &amp; RECEIPTS</span>
+        <span class="running-head-right">可信检索、显式取证问答与防篡改回执</span>
+      </header>
+
+      <div class="page-content">
+        <div class="chapter-header">
+          <span class="chapter-kicker">CHAPTER 03 · 可信检索与防篡改消费闭环</span>
+          <h2 class="chapter-title">先鉴权取证、后回答，无授权证据即明确拒答</h2>
+          <p class="chapter-lead">
+            Knowledge SDK 将“检索（Search）”与“生成问答（Ask）”在协议层彻底分离：检索仅返回当前身份有权访问的分块与摘录，绝不隐式调用大模型；显式提问在缺乏授权证据时固定返回拒答状态，从架构上阻断幻觉输出。
+          </p>
+        </div>
+
+        <figure class="figure-plate tall">
+          <img src="/manual/assets/fig03_search_grounded.png" alt="Knowledge SDK 工作台视图 03：检索与显式取证问答，展示基于授权证据的回答、model_called 状态及 kb:// 版本引用 URI" />
+          <figcaption class="figure-caption">
+            <span><strong>Fig. 3</strong> 检索与显式取证问答实景：清晰区分「检索」与「显式提问」，回答卡片明示状态（已回答 / 已调用模型：否）并附带可展开核验的 <span class="code-inline">kb://org/.../doc/...@1#chunk=...</span> 溯源标识。</span>
+            <span class="figure-view-ref">VIEW 03 · /ui</span>
+          </figcaption>
+        </figure>
+
+        <div class="pull-rule">
+          核心不变量：检索阶段绝不自动触发 LLM；消费范围绑定（ConsumerBinding）永远只能缩小、绝不能放大主体的原始授权边界。
+        </div>
+
+        <div class="three-col">
+          <div class="editorial-block">
+            <h3>多模检索引擎与校准体系</h3>
+            <p>
+              内置 SQLite FTS5 关键词检索、可选向量（pgvector / Qdrant）及混合检索模式；配合 <span class="code-inline">retrieval/calibration.py</span> 与 <span class="code-inline">eval.py</span> 提供阈值校准、回归评测与摘录策略控制。
+            </p>
+            <div class="meta-line">keyword · hybrid · vector</div>
+          </div>
+          <div class="editorial-block">
+            <h3>防篡改引用与消费回执</h3>
+            <p>
+              每条授权命中均可签发 <span class="code-inline">KnowledgeRef</span> 与 <span class="code-inline">MaterialReceipt</span>，包含精确 <span class="code-inline">source_uri</span> 与 SHA-256 <span class="code-inline">excerpt_hash</span>；调用 <span class="code-inline">verify_ref</span> 可即时捕获任意字符篡改（<span class="code-inline">TamperedExcerptError</span>）。
+            </p>
+            <div class="meta-line">SHA-256 · verify_ref</div>
+          </div>
+          <div class="editorial-block">
+            <h3>消费范围收敛与网关防重放</h3>
+            <p>
+              为不同 Agent 或业务阶段配置 <span class="code-inline">ConsumerBinding</span>（全权限 / 指定空间 / 指定文档），文档 ACL 撤权后对应绑定自动失效；服务端内置时间戳窗口与 Nonce 防重放（内存 / PostgreSQL）。
+            </p>
+            <div class="meta-line">ConsumerBinding · HMAC · OIDC/SCIM</div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="running-foot">
+        <span>第三章 · 可信检索、显式取证问答与消费回执</span>
+        <span class="folio">05 / 10</span>
+      </footer>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 06 · CHAPTER 04: 统一企业语义层与声明式领域语义包 (FIG. 4)        -->
+    <!-- =================================================================== -->
+    <section class="sheet sheet-body-page" id="ch-04" aria-label="第四章 统一企业语义层与声明式领域语义包">
+      <header class="running-head">
+        <span class="running-head-left">04 · ENTERPRISE SEMANTIC LAYER</span>
+        <span class="running-head-right">统一企业语义层与声明式领域语义包</span>
+      </header>
+
+      <div class="page-content">
+        <div class="chapter-header">
+          <span class="chapter-kicker">CHAPTER 04 · 企业统一语义层</span>
+          <h2 class="chapter-title">以统一语义核心组织企业概念、术语与受控指标</h2>
+          <p class="chapter-lead">
+            传统知识库只能给文档打零散标签，无法表达跨系统的统一业务概念。Knowledge SDK 通过独立 Sidecar 落地 Enterprise Semantic Layer，以声明式领域语义包管理本体对象、六态术语映射与公式语法树指标，并向执行平台提供只读逻辑语义目录种子。
+          </p>
+        </div>
+
+        <figure class="figure-plate tall">
+          <img src="/manual/assets/fig04_semantics.png" alt="Knowledge SDK 工作台视图 05：领域语义包生命周期、Customer 类型变更影响分析与统一企业本体模型" />
+          <figcaption class="figure-caption">
+            <span><strong>Fig. 4</strong> 语义与指标管理界面：展示已安装的 Core Semantic Pack 与 Customer 360 Pack，点击「分析 Customer 类型变更影响」后实时列出受影响资源数与受影响指标数，支持受控升级与一键回滚。</span>
+            <span class="figure-view-ref">VIEW 05 · /ui</span>
+          </figcaption>
+        </figure>
+
+        <div class="two-col">
+          <div class="editorial-block">
+            <h3>三层职责清晰分离的本体模型</h3>
+            <ul class="editorial-list">
+              <li><strong>本体对象类型（SDK 负责）</strong>：统一定义 <span class="code-inline">Customer</span>、<span class="code-inline">Contract</span>、<span class="code-inline">SalesOrder</span>、<span class="code-inline">Opportunity</span>、<span class="code-inline">Policy</span>、<span class="code-inline">MeetingDecision</span> 等语义概念、属性约束与关系类型。</li>
+              <li><strong>运行时物理绑定（外部平台负责）</strong>：保留 ERP/CRM 原始系统表路径、权威实例 ID 与实时执行连接，避免强行物理合并多源数据。</li>
+              <li><strong>只读语义种子输出</strong>：通过标准接口向外输出只读逻辑语义目录种子，确保多平台理解口径一致。</li>
+            </ul>
+          </div>
+          <div class="editorial-block">
+            <h3>六态映射、受控公式 AST 与升级安全</h3>
+            <ul class="editorial-list">
+              <li><strong>六态术语映射治理</strong>：术语映射严格流经 <span class="code-inline">candidate → proposed → reviewed → approved → deprecated / rejected</span>，仅已批准映射生效。</li>
+              <li><strong>公式 AST 指标隔离</strong>：如“客户回款率”等业务指标以结构化 <span class="code-inline">formula_ast</span> 管理，未获批准的候选指标对 Agent 完全不可见，杜绝口径漂移。</li>
+              <li><strong>纯声明式语义包生命周期</strong>：支持版本安装、<strong>升级前强制语义影响分析</strong>及故障时一键回滚至稳定版本。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <footer class="running-foot">
+        <span>第四章 · 统一企业语义层与声明式领域语义包</span>
+        <span class="folio">06 / 10</span>
+      </footer>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 07 · CHAPTER 05: 十四类统一资源与客户全景双权限图谱 (FIG. 5)      -->
+    <!-- =================================================================== -->
+    <section class="sheet sheet-body-page" id="ch-05" aria-label="第五章 十四类统一资源与客户全景双权限图谱">
+      <header class="running-head">
+        <span class="running-head-left">05 · UNIFIED RESOURCES &amp; GRAPH</span>
+        <span class="running-head-right">跨源统一资源、五类新鲜度与客户全景图谱</span>
+      </header>
+
+      <div class="page-content">
+        <div class="chapter-header">
+          <span class="chapter-kicker">CHAPTER 05 · 统一资源注册表与跨源图谱</span>
+          <h2 class="chapter-title">十四类跨源资源、双权限图谱与撤权级联墓碑</h2>
+          <p class="chapter-lead">
+            在 Customer 360 典型场景中，同一客户同时关联框架合同 PDF、ERP 客户脱敏快照、ERP 实时应收账款、CRM 商机与季度评审会议决议。Knowledge SDK 通过统一资源注册表与跨源关系图谱将其融为一体，同时死守权限与数据落盘红线。
+          </p>
+        </div>
+
+        <figure class="figure-plate tall">
+          <img src="/manual/assets/fig05_customer360_graph.png" alt="Knowledge SDK 工作台视图 06：客户全景跨源知识图谱、零侧信道视角对照与选中节点详情检视器" />
+          <figcaption class="figure-caption">
+            <span><strong>Fig. 5</strong> 客户全景资源发现与跨源图谱：交互式 SVG 图谱呈现以 <span class="code-inline">ABC Manufacturing Ltd</span> 为核心的四类跨源实体关系，右侧实时检视权限策略代次、新鲜度模型与 Mode C 分流路径。</span>
+            <span class="figure-view-ref">VIEW 06 · /ui</span>
+          </figcaption>
+        </figure>
+
+        <div class="three-col">
+          <div class="editorial-block">
+            <h3>14 类资源与 5 类新鲜度模型</h3>
+            <p>
+              原生覆盖文档、制度、会议决议、客户快照、实时虚指针、工程图纸与衍生资产等 <strong>14 种资源类型</strong>；统一标记 <span class="code-inline">realtime_required</span>、<span class="code-inline">snapshot_ttl</span>、<span class="code-inline">versioned_effective</span> 等 <strong>5 类新鲜度语义</strong>。
+            </p>
+          </div>
+          <div class="editorial-block">
+            <h3>Mode B/C 零高敏明细落盘</h3>
+            <p>
+              对于高敏实时 ERP 应收账款与 CRM 商机，仅在目录注册 <span class="code-inline">DataCapabilityRef</span> 虚指针（Mode B / Mode C Sink B），禁止将高敏业务明细直接倾倒进文档向量库，彻底规避数据滞后与越权拷贝。
+            </p>
+          </div>
+          <div class="editorial-block">
+            <h3>双权限图谱与撤权级联墓碑</h3>
+            <p>
+              多跳图遍历同时校验<strong>节点 ACL 与关系边 ACL</strong>；Agent 视角零侧信道过滤，Audit 视角记录不可变审计事件；一旦触发上游 ERP 撤权，立即级联将源绑定、衍生知识与关联证据置墓碑。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="running-foot">
+        <span>第五章 · 十四类统一资源、五类新鲜度与客户全景图谱</span>
+        <span class="folio">07 / 10</span>
+      </footer>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 08 · CHAPTER 06: 智能知识构建流水线与强制人工发布门禁 (FIG. 6)    -->
+    <!-- =================================================================== -->
+    <section class="sheet sheet-body-page" id="ch-06" aria-label="第六章 智能知识构建流水线与强制人工发布门禁">
+      <header class="running-head">
+        <span class="running-head-left">06 · INTELLIGENT KNOWLEDGE CONSTRUCTION</span>
+        <span class="running-head-right">四类知识构建流水线与强制人工发布门禁</span>
+      </header>
+
+      <div class="page-content">
+        <div class="chapter-header">
+          <span class="chapter-kicker">CHAPTER 06 · 智能知识构建（IKC）</span>
+          <h2 class="chapter-title">四类异步知识生产线、保留权限去重与零自动发布</h2>
+          <p class="chapter-lead">
+            企业知识生产不能依赖脆弱的一次性脚本。Knowledge SDK 内置四条受治理的异步知识构建流水线，支持断点检查点、幂等恢复与脱敏死信队列，并对所有 AI 衍生资产及协作记忆晋升施加严格的“禁止自动发布”人工门禁。
+          </p>
+        </div>
+
+        <figure class="figure-plate tall">
+          <img src="/manual/assets/fig06_ikc_gate.png" alt="Knowledge SDK 工作台视图 07：智能知识构建统计、强制人工发布审核门禁卡片与一键提交协作记忆/工程图纸抽取示例" />
+          <figcaption class="figure-caption">
+            <span><strong>Fig. 6</strong> 智能知识构建与人工发布门禁实景：所有待审资产清晰展示来源通道、独立 ACL 与正文内容预览，审核通过后即时激活进入视图 06 统一资源目录，并提供跨视图直达链路。</span>
+            <span class="figure-view-ref">VIEW 07 · /ui</span>
+          </figcaption>
+        </figure>
+
+        <div class="two-col">
+          <div class="editorial-block">
+            <h3>四类专业知识构建流水线</h3>
+            <ul class="editorial-list">
+              <li><strong>文档知识流水线（document）</strong>：解析 PDF、Markdown 与规范文本，生成可溯源分块与内容指纹。</li>
+              <li><strong>协作与记忆晋升（collaboration）</strong>：沉淀会议纪要决议与 CogniWeave 候选记忆，保留时间戳与发言归属。</li>
+              <li><strong>结构化脱敏快照（structured_data）</strong>：仅接收经 Mode C Sink A 脱敏后的受控对象画像快照，拒绝原始高敏明细。</li>
+              <li><strong>多模态工程图纸（multimodal_engineering）</strong>：原生抽取 CAD 图纸中的图幅页号、图层名、边界框（bbox）与实体规格锚点。</li>
+            </ul>
+          </div>
+          <div class="editorial-block">
+            <h3>企业级生产防线：幂等、去重与人审门禁</h3>
+            <ul class="editorial-list">
+              <li><strong>检查点与脱敏死信队列（DLQ）</strong>：所有任务具备幂等键与阶段检查点；失败任务仅记录脱敏安全错误码，禁止无保护盲目重跑。</li>
+              <li><strong>保留独立 ACL 的去重关联</strong>：检测到二进制或近似重复文档时，仅建立关联引用而不合并覆盖各方独立 ACL（如财务与销售同文不同权）。</li>
+              <li><strong>强制人工发布门禁（Human Gate）</strong>：Tier 3 AI 衍生摘要与协作记忆晋升永不自动生效，必须经人工复核签批方能对 Agent 开放发现。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <footer class="running-foot">
+        <span>第六章 · 四类智能知识构建流水线与强制人工发布门禁</span>
+        <span class="folio">08 / 10</span>
+      </footer>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 09 · CHAPTER 07: 双权威失效关闭核验、质量基线与技术规格 (FIG. 7)  -->
+    <!-- =================================================================== -->
+    <section class="sheet sheet-body-page" id="ch-07" aria-label="第七章 双权威失效关闭核验、质量基线与技术架构规格">
+      <header class="running-head">
+        <span class="running-head-left">07 · GOVERNANCE &amp; TECHNICAL SPECS</span>
+        <span class="running-head-right">双权威失效关闭核验、质量基线与生产规格</span>
+      </header>
+
+      <div class="page-content">
+        <div class="chapter-header">
+          <span class="chapter-kicker">CHAPTER 07 · 双权威治理与生产级技术规格</span>
+          <h2 class="chapter-title">双权威失效关闭核验、六维质量基线与架构规格</h2>
+          <p class="chapter-lead">
+            当智能体联合引用本地文档证据与外部 ERP/CRM 实时数据时，任何一方权威失效都必须阻断结果放行。Knowledge SDK 在协议层强制执行双权威在线重验、六维语义质量基线与模型训练用途隔离。
+          </p>
+        </div>
+
+        <figure class="figure-plate medium">
+          <img src="/manual/assets/fig07_dual_authority_gov.png" alt="Knowledge SDK 工作台视图 08：双权威联合证据包在线重验沙箱（timeout 触发 3/5 失效关闭拦截）与六维语义质量评估基线" />
+          <figcaption class="figure-caption">
+            <span><strong>Fig. 7</strong> 双权威在线重验沙箱实景：模拟外部数据权威响应超时后，3 条 SDK 本地证据通过、2 条外部 ERP 证据即刻被拦截（<span class="code-inline">OPENBOT_VERIFIER_TIMEOUT</span>），整包严格执行 Fail-Closed。</span>
+            <span class="figure-view-ref">VIEW 08 · /ui</span>
+          </figcaption>
+        </figure>
+
+        <div class="alert-note">
+          <strong>严格失效关闭（Fail-Closed）六类阻断矩阵：</strong>
+          外部核验超时（<span class="code-inline">timeout</span>）、上游凭证置墓碑/撤权（<span class="code-inline">tombstone</span>）、权限策略代次退回或不一致（<span class="code-inline">policy_gen_rollback</span>）、来源签名校验未通过（<span class="code-inline">sar_unverified</span>）、缺少外部核验器回调（<span class="code-inline">unavailable</span>）及本地摘录篡改，均触发机器可读错误码拦截，严禁静默降级放行。
+        </div>
+
+        <div class="dl-grid" aria-label="生产级技术规格与冻结契约">
+          <div class="dl-row">
+            <span class="dl-k">CORE ENGINE &amp; RUNTIME</span>
+            <span class="dl-v">Python &ge; 3.9，核心零外部依赖（<span class="code-inline">dependencies=[]</span>）；内置 <span class="code-inline">runtime/</span> 智能体工具集与 <span class="code-inline">events/outbox.py</span> 事务发件箱</span>
+          </div>
+          <div class="dl-row">
+            <span class="dl-k">STORAGE &amp; SCALABILITY</span>
+            <span class="dl-v">Core SQLite v6（冻结）+ 独立 Sidecar v1（SQLite / PostgreSQL）；可选 PostgreSQL、pgvector、Qdrant 与灾备演练脚本</span>
+          </div>
+          <div class="dl-row">
+            <span class="dl-k">IDENTITY &amp; PROTOCOL</span>
+            <span class="dl-v">原生 MCP Server（<span class="code-inline">knowledge-sdk-mcp</span>）、HTTP 服务（<span class="code-inline">knowledge-sdk-server</span>）、HMAC 防重放、OIDC 与 SCIM 企业身份同步</span>
+          </div>
+          <div class="dl-row">
+            <span class="dl-k">6D QUALITY &amp; TRAINING ISOLATION</span>
+            <span class="dl-v">六维语义质量自动评估（覆盖率/新鲜度/脱敏合规/引用完整等）；训练数据导出严格校验 <span class="code-inline">usage_purposes</span> 与审批单号</span>
+          </div>
+          <div class="dl-row">
+            <span class="dl-k">CHANGE IMPACT &amp; GAPS</span>
+            <span class="dl-v">内置变更影响雷达与 Webhook（<span class="code-inline">impact/</span>）、知识评审工单（<span class="code-inline">governance/</span>）及仅治理管理员可见的知识缺口闭环队列</span>
+          </div>
+          <div class="dl-row">
+            <span class="dl-k">FROZEN CONTRACTS &amp; VERIFICATION</span>
+            <span class="dl-v">随仓交付 <span class="code-inline">enterprise-knowledge-formation-contract/v1</span> 与 <span class="code-inline">v21-reuse-v1</span> 跨仓 JSON Schema 与黄金向量校验器</span>
+          </div>
+        </div>
+      </div>
+
+      <footer class="running-foot">
+        <span>第七章 · 双权威失效关闭核验、质量基线与技术架构规格</span>
+        <span class="folio">09 / 10</span>
+      </footer>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 10 · 独立简约封底 (INDEPENDENT MINIMALIST BACK COVER)           -->
+    <!-- =================================================================== -->
+    <section class="sheet sheet-back" id="back-cover" aria-label="封底">
+      <div class="cover-frame" aria-hidden="true"></div>
+
+      <div class="back-top">
+        <span>KNOWLEDGE SDK · ARCHITECTURAL MONOGRAPH</span>
+        <span>BACK COVER</span>
+      </div>
+
+      <div class="back-center">
+        <span class="back-mark" aria-hidden="true">K↗</span>
+        <p class="back-statement">
+          把知识放在正确的位置，<br />
+          让每一次智能体推理都权限清晰、证据可证、失效可控。
+        </p>
+
+        <div class="back-axioms">
+          <div>
+            <h3 class="back-axiom-title">01 · 权限先行</h3>
+            <p class="back-axiom-desc">四级 ACL 原子入库、图谱节点与边双鉴权、代理零侧信道隔离，不以牺牲安全换取召回率。</p>
+          </div>
+          <div>
+            <h3 class="back-axiom-title">02 · 引用可证</h3>
+            <p class="back-axiom-desc">所有摘录绑定版本 URI 与 SHA-256 防篡改哈希，无授权证据即显式拒答，从底层消除幻觉。</p>
+          </div>
+          <div>
+            <h3 class="back-axiom-title">03 · 零核心依赖</h3>
+            <p class="back-axiom-desc">纯标准库与本地 SQLite 零门槛启动，随业务增长平滑演进至 PostgreSQL、pgvector 与企业级身份体系。</p>
+          </div>
+          <div>
+            <h3 class="back-axiom-title">04 · 失效关闭</h3>
+            <p class="back-axiom-desc">人审门禁阻断未审衍生内容，双权威在线重验在任何超时、撤权或代次异常时立即 Fail-Closed。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="back-footer">
+        <div class="back-colophon">
+          <strong>Knowledge SDK · 企业知识基础设施产品手册</strong><br />
+          版本：SDK v1.2.0 · Core Schema v6（冻结）· Sidecar v1 · EKF Contract v1<br />
+          许可协议：MIT License · 支持离线单机部署与私有化企业集群部署
+        </div>
+        <div class="back-coords">
+          INTERACTIVE WORKBENCH · /ui<br />
+          PRINT PRODUCT MANUAL · /manual<br />
+          A4 PRINT EDITION · 210 × 297 MM
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -132,6 +132,23 @@
 <div class="section-heading"><h2><span data-i18n="ekf_ikc_gate_title">人工发布审核门禁（禁止自动发布）</span></h2><div class="actions"><button class="secondary" id="ekf-ikc-submit-collab" type="button"><span data-i18n="ekf_ikc_submit_collab">＋ 提交协作记忆晋升示例</span></button><button class="secondary" id="ekf-ikc-submit-cad" type="button"><span data-i18n="ekf_ikc_submit_cad">＋ 提交工程图纸抽取示例</span></button></div></div>
 <div id="ekf-ikc-banner"></div>
 <div class="ekf-grid" id="ekf-ikc-gate"></div>
+<div class="section-heading"><h2><span data-i18n="ekf_conn_title">外部协作与会议连接器接入测试台</span><small data-i18n="ekf_conn_sub">标准接入契约 · 飞书 / 企微 / 钉钉 / 腾讯会议 · 服务端最小权限映射</small></h2><code class="ekf-code-inline" id="ekf-conn-endpoint">POST /v1/connectors/collaboration/webhook</code></div>
+<div class="card ekf-toolbar-card" id="ekf-connector-sandbox">
+<div class="segmented ekf-filter-bar" id="ekf-conn-presets" role="tablist"></div>
+<p class="meta-line" id="ekf-conn-preset-desc"></p>
+<form id="ekf-conn-form" novalidate="">
+<label><span data-i18n="ekf_conn_payload_label">标准接入事件 JSON（可编辑联调）</span><textarea class="ekf-conn-textarea" id="ekf-conn-payload" rows="9" spellcheck="false"></textarea></label>
+<div class="ekf-conn-controls">
+<label><span data-i18n="ekf_conn_sig_label">签名与防重放校验场景</span><select id="ekf-conn-sig-mode">
+<option data-i18n="ekf_conn_sig_valid" value="valid">有效签名（正常通过验签与防重放）</option>
+<option data-i18n="ekf_conn_sig_invalid" value="invalid_signature">篡改签名（验证失效关闭拦截）</option>
+<option data-i18n="ekf_conn_sig_replay" value="replay">重放随机数（验证防重放拦截）</option>
+</select></label>
+<div class="ekf-inline-submit"><button class="secondary" id="ekf-conn-reload-btn" type="button"><span data-i18n="ekf_conn_reload_btn">重置当前模板</span></button><button class="primary" id="ekf-conn-submit-btn" type="submit"><span data-i18n="ekf_conn_submit_btn">通过标准接入契约投递测试</span></button></div>
+</div>
+</form>
+<div id="ekf-conn-result"></div>
+</div>
 <div class="section-heading"><h2><span data-i18n="ekf_ikc_jobs_title">智能知识构建异步流水线</span></h2></div>
 <div class="card ekf-table-card" id="ekf-ikc-jobs"></div>
 <div class="section-heading"><h2><span data-i18n="ekf_ikc_dedup_title">去重关联与原生结构化锚点抽取</span></h2></div>

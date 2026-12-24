@@ -15,6 +15,7 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number.parseInt(process.env.PORT ?? '3000', 10);
 const STATIC_UI_DIR = path.resolve(__dirname, 'src/knowledge_sdk/ui/static');
+const PRODUCT_MANUAL_DIR = path.resolve(__dirname, 'docs/product-manual');
 const BRIDGE_SCRIPT = path.resolve(__dirname, 'bridge_server.py');
 
 class PythonBridgeManager {
@@ -138,6 +139,31 @@ app.get(['/ui', '/ui/'], (_req, res) => {
 app.use(
   '/ui/assets',
   express.static(STATIC_UI_DIR, {
+    etag: false,
+    setHeaders: (res) => {
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+    },
+  }),
+);
+
+// Print-ready Knowledge SDK Product Manual (cover, TOC, competitive analysis, demo screenshots, PDF).
+app.get(['/manual', '/manual/'], (_req, res) => {
+  const manualIndexPath = path.join(PRODUCT_MANUAL_DIR, 'index.html');
+  if (!fs.existsSync(manualIndexPath)) {
+    res.status(404).send('Product manual not found.');
+    return;
+  }
+  const html = fs.readFileSync(manualIndexPath, 'utf-8');
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.send(html);
+});
+
+app.use(
+  '/manual',
+  express.static(PRODUCT_MANUAL_DIR, {
     etag: false,
     setHeaders: (res) => {
       res.setHeader('Cache-Control', 'no-store');

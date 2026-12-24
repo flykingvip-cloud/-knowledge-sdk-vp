@@ -1,4 +1,6 @@
 """Enterprise IKC async production package (ADR-IKC-002 Rev 1.1)."""
+from __future__ import annotations
+
 from .adapters import AdapterSlotRegistry, ExtractedUnit, NativeStructuralAnchor, validate_adapter_slot_handle
 from .identity import DEDUP_RELATION_KINDS, DedupClassification, KnowledgeIdentityManager, SourceRecord
 from .jobs import PersistentIKCJobQueue, PipelineVersion, ProductionJobRecord, SAFE_ERROR_CODES

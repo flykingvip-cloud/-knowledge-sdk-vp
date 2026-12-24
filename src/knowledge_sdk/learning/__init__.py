@@ -1,4 +1,6 @@
 """Self-learning loop primitives (L1 experience capsules, L2 impact conflict radar, L3 retrieval weight calibration)."""
+from __future__ import annotations
+
 from .feedback import (
     apply_learning_calibration,
     ensure_learning_tables,

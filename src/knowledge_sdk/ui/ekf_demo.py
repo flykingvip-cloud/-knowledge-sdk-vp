@@ -9,6 +9,7 @@ from __future__ import annotations
 import dataclasses
 import json
 import os
+import secrets
 import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -22,9 +23,16 @@ def _as_plain(obj: Any) -> Any:
         return dataclasses.asdict(obj)
     return obj
 
+from ..connectors import (
+    CONNECTOR_CONTRACT_VERSION,
+    PLATFORM_LABELS,
+    CollaborationConnectorService,
+    sign_connector_webhook,
+)
 from ..contracts.models import Actor
 from ..exceptions import KnowledgeSDKError, PermissionDeniedError, ValidationError
 from ..semantics import EnterpriseKnowledgeService
+from ..server.auth import InMemoryReplayStore
 from ..storage.sidecar_sqlite import SQLiteSidecarStore
 
 DEMO_TENANT = "demo-org"
@@ -129,6 +137,9 @@ class EKFWorkbenchController:
         self._lock = threading.RLock()
         self.sidecar = SQLiteSidecarStore(sidecar_db_path)
         self.svc = EnterpriseKnowledgeService(self.sidecar, core_client=core_client)
+        self.connectors = CollaborationConnectorService(self.svc)
+        self._connector_replay = InMemoryReplayStore()
+        self._connector_demo_secret = secrets.token_hex(32)
         self._seed_if_empty()
 
     def close(self) -> None:
@@ -147,6 +158,9 @@ class EKFWorkbenchController:
                         pass
             self.sidecar = SQLiteSidecarStore(self.sidecar_db_path)
             self.svc = EnterpriseKnowledgeService(self.sidecar, core_client=self.core_client)
+            self.connectors = CollaborationConnectorService(self.svc)
+            self._connector_replay = InMemoryReplayStore()
+            self._connector_demo_secret = secrets.token_hex(32)
             self._seed_if_empty()
             return {"reset": True, "tenant_id": DEMO_TENANT}
 
@@ -1008,7 +1022,13 @@ class EKFWorkbenchController:
                 ext_id = str(src.get("external_id") or idem_key)
                 acl_ref = str(src.get("access_policy_ref") or "role:sales,finance")
 
-                if "cw_mem" in idem_key or "collab" in idem_key or pipeline_kind == "collaboration":
+                connector_meta = pub.get("connector_meta") if isinstance(pub.get("connector_meta"), dict) else None
+                if connector_meta and connector_meta.get("title"):
+                    plat_key = str(connector_meta.get("platform") or "")
+                    plat_zh, plat_en = PLATFORM_LABELS.get(plat_key, (plat_key, plat_key))
+                    title_cn = str(connector_meta["title"])
+                    title_en = f"{plat_en} · {ext_id}"
+                elif "cw_mem" in idem_key or "collab" in idem_key or pipeline_kind == "collaboration":
                     title_cn = "协作记忆晋升 · 客户评审口头承诺"
                     title_en = "Collaboration Memory Promotion · Customer Review Commitment"
                 elif "cad" in idem_key or pipeline_kind == "multimodal_engineering":
@@ -1034,6 +1054,7 @@ class EKFWorkbenchController:
                     "display_title_cn": title_cn,
                     "display_title_en": title_en,
                     "excerpt_preview": first_text[:140],
+                    "connector_meta": connector_meta,
                 })
 
             return {
@@ -1082,6 +1103,7 @@ class EKFWorkbenchController:
                 title = meta.get("display_title_cn") or f"Published Asset · {plain_pub['asset_id']}"
                 excerpt = meta.get("excerpt_preview") or title
                 acl_ref = meta.get("access_policy_ref") or "role:sales,finance"
+                connector_meta = meta.get("connector_meta") if isinstance(meta.get("connector_meta"), dict) else {}
                 self.svc.register_knowledge_resource(
                     tenant_id=tenant,
                     resource_id=published_res_id,
@@ -1097,10 +1119,25 @@ class EKFWorkbenchController:
                     title=title,
                     semantic_type_id=sem_type,
                     source_system_id=str(meta.get("source_system_id") or "knowledge_sdk_ikc"),
+                    account_binding_ref=connector_meta.get("account_binding_ref"),
+                    policy_generation=int(connector_meta.get("policy_generation") or 1),
                     human_confirmed=True,
                     lifecycle_status="active",
                     search_excerpt=f"ABC {title} {excerpt}",
                 )
+                # Auto-link connector-ingested collaboration asset into Customer 360 Knowledge Graph
+                for target_entity_id in (connector_meta.get("related_entity_refs") or ()):
+                    if self.svc.resources.get_resource(tenant, str(target_entity_id)) is not None:
+                        self.svc.register_relation(
+                            tenant_id=tenant,
+                            from_resource_id=str(target_entity_id),
+                            to_resource_id=published_res_id,
+                            relation_type="DISCUSSED_IN",
+                            trust_tier="source_fact",
+                            source_system_id=str(meta.get("source_system_id") or "knowledge_sdk_ikc"),
+                            evidence_ref=f"ev_pub_{plain_pub['publication_id']}",
+                            access_policy_ref=acl_ref,
+                        )
                 return {
                     "target_kind": "publication",
                     "result": plain_pub,
@@ -1180,6 +1217,106 @@ class EKFWorkbenchController:
                 ownership_verified=True,
             )
             return {"job": _as_plain(res.job), "publication": _as_plain(res.publication), "extracts": len(res.extracts)}
+
+    def get_connector_presets(self, actor_payload: dict[str, Any] | None) -> dict[str, Any]:
+        with self._lock:
+            ctx = actor_to_access_context(actor_payload)
+            return {
+                "contract_version": CONNECTOR_CONTRACT_VERSION,
+                "webhook_endpoint": "/v1/connectors/collaboration/webhook",
+                "signature_header": "X-KB-Connector-Signature",
+                "presets": self.connectors.preset_events(ctx["tenant_id"]),
+            }
+
+    def test_connector_webhook(
+        self,
+        actor_payload: dict[str, Any] | None,
+        *,
+        raw_event: dict[str, Any] | str,
+        signature_mode: str = "valid",
+    ) -> dict[str, Any]:
+        """Executes a real signed webhook round-trip in the Workbench Connector Testing Sandbox."""
+        with self._lock:
+            ctx = actor_to_access_context(actor_payload)
+            is_gov_admin = "domain_governance_admin" in ctx["role_codes"] or "admin" in ctx["role_codes"]
+            if isinstance(raw_event, str):
+                try:
+                    event_obj = json.loads(raw_event)
+                except json.JSONDecodeError as exc:
+                    return {
+                        "accepted": False,
+                        "status_code": 400,
+                        "error_type": "ValidationError",
+                        "error_code": f"INVALID_JSON_PAYLOAD:{exc.msg}",
+                        "signature_mode": signature_mode,
+                    }
+            else:
+                event_obj = raw_event
+
+            if not isinstance(event_obj, dict):
+                return {
+                    "accepted": False,
+                    "status_code": 400,
+                    "error_type": "ValidationError",
+                    "error_code": "CONNECTOR_PAYLOAD_MUST_BE_OBJECT",
+                    "signature_mode": signature_mode,
+                }
+
+            event_obj = {**event_obj, "tenant_id": str(event_obj.get("tenant_id") or ctx["tenant_id"])}
+            platform = str(event_obj.get("platform") or "feishu").strip()
+            raw_bytes = json.dumps(event_obj, ensure_ascii=False).encode("utf-8")
+
+            try:
+                headers = sign_connector_webhook(
+                    raw_bytes,
+                    self._connector_demo_secret,
+                    platform=platform if platform in PLATFORM_LABELS else "feishu",
+                )
+            except KnowledgeSDKError as exc:
+                return {
+                    "accepted": False,
+                    "status_code": 400,
+                    "error_type": type(exc).__name__,
+                    "error_code": str(exc),
+                    "signature_mode": signature_mode,
+                }
+
+            if signature_mode == "invalid_signature":
+                headers["X-KB-Connector-Signature"] = "v1=0000000000000000000000000000000000000000000000000000000000000000"
+            elif signature_mode == "replay":
+                # Pre-consume the nonce in replay store to prove Fail-Closed replay interception
+                nonce = headers["X-KB-Connector-Nonce"]
+                self._connector_replay.check_and_record(f"connector:{headers['X-KB-Connector-Platform']}:{nonce}", 300)
+
+            try:
+                receipt = self.connectors.handle_webhook(
+                    raw_body=raw_bytes,
+                    headers=headers,
+                    webhook_secret=self._connector_demo_secret,
+                    replay_store=self._connector_replay,
+                    submitter_is_governance_admin=is_gov_admin,
+                )
+                return {
+                    "accepted": True,
+                    "status_code": 200,
+                    "signature_mode": signature_mode,
+                    "signed_headers_preview": {
+                        "X-KB-Connector-Contract": headers["X-KB-Connector-Contract"],
+                        "X-KB-Connector-Platform": headers["X-KB-Connector-Platform"],
+                        "X-KB-Connector-Timestamp": headers["X-KB-Connector-Timestamp"],
+                        "X-KB-Connector-Nonce": headers["X-KB-Connector-Nonce"],
+                        "X-KB-Connector-Signature": headers["X-KB-Connector-Signature"][:24] + "…",
+                    },
+                    "receipt": receipt.to_dict(),
+                }
+            except KnowledgeSDKError as exc:
+                return {
+                    "accepted": False,
+                    "status_code": 403 if isinstance(exc, PermissionDeniedError) else 400,
+                    "error_type": type(exc).__name__,
+                    "error_code": str(exc),
+                    "signature_mode": signature_mode,
+                }
 
     # ------------------------------------------------------------------
     # View 08: Dual-Authority Evidence, Quality, Training Isolation & Gaps

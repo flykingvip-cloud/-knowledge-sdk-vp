@@ -1279,6 +1279,54 @@ export const messages = {
   "ekf_core_synced": {
     "zh-CN": "文档 {0}（v{1}）已入库，并同步至企业统一资源目录与生产流水线。",
     "en": "Document {0} (v{1}) ingested and synced to the Unified Resource Directory and IKC pipeline."
+  },
+  "ekf_conn_title": {
+    "zh-CN": "外部协作与会议连接器接入测试台",
+    "en": "External collaboration & meeting connector sandbox"
+  },
+  "ekf_conn_sub": {
+    "zh-CN": "标准接入契约 · 飞书 / 企微 / 钉钉 / 腾讯会议 · 服务端最小权限映射",
+    "en": "Standard intake contract · Feishu / WeCom / DingTalk / Tencent Meeting · Server least-privilege ACL"
+  },
+  "ekf_conn_payload_label": {
+    "zh-CN": "标准接入事件 JSON（可编辑联调）",
+    "en": "Standard intake event JSON (editable)"
+  },
+  "ekf_conn_sig_label": {
+    "zh-CN": "签名与防重放校验场景",
+    "en": "Signature & replay verification mode"
+  },
+  "ekf_conn_sig_valid": {
+    "zh-CN": "有效签名（正常通过验签与防重放）",
+    "en": "Valid HMAC signature & fresh nonce"
+  },
+  "ekf_conn_sig_invalid": {
+    "zh-CN": "篡改签名（验证失效关闭拦截）",
+    "en": "Tampered HMAC signature (Fail-Closed block)"
+  },
+  "ekf_conn_sig_replay": {
+    "zh-CN": "重放随机数（验证防重放拦截）",
+    "en": "Replayed nonce (anti-replay block)"
+  },
+  "ekf_conn_reload_btn": {
+    "zh-CN": "重置当前模板",
+    "en": "Reset preset"
+  },
+  "ekf_conn_submit_btn": {
+    "zh-CN": "通过标准接入契约投递测试",
+    "en": "Deliver via standard connector contract"
+  },
+  "ekf_conn_done_ok": {
+    "zh-CN": "外部协作事件已通过验签与最小权限映射，已推送至上方人工审核门禁。",
+    "en": "Connector event verified, least-privilege ACL mapped, and queued in the human review gate above."
+  },
+  "ekf_conn_done_revoked": {
+    "zh-CN": "上游撤回 / 撤权事件已生效，关联知识与证据已置为墓碑状态。",
+    "en": "Upstream revocation event applied; linked assets and evidence tombstoned."
+  },
+  "ekf_conn_done_blocked": {
+    "zh-CN": "连接器安全边界已按失效关闭策略拦截该请求。",
+    "en": "Connector security boundary blocked this request (Fail-Closed)."
   }
 };
 export const LANGUAGE_KEY = 'knowledge-workbench-language';
