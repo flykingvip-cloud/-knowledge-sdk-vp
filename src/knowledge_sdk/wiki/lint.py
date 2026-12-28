@@ -44,14 +44,21 @@ class SpaceWikiLintEngine:
         space_id: str,
         docs: list[dict[str, Any]],
         llm_provider: Optional[WikiLlmProvider] = None,
+        allowed_doc_ids: Optional[set[str]] = None,
+        persist_report: bool = True,
     ) -> WikiLintReport:
         provider = llm_provider or self.llm_provider
-        existing = {e.doc_id: e for e in self.store.list_entries(org_id, space_id)}
+        existing = {
+            e.doc_id: e
+            for e in self.store.list_entries(org_id, space_id, allowed_doc_ids=allowed_doc_ids)
+        }
 
         # Ensure every authorized document in the space has a compiled entry
         for doc in docs:
             doc_id = str(doc.get('doc_id') or '').strip()
             if not doc_id:
+                continue
+            if allowed_doc_ids is not None and doc_id not in allowed_doc_ids:
                 continue
             title = str(doc.get('title') or doc_id).strip()
             content = str(doc.get('content') or '')
@@ -65,11 +72,12 @@ class SpaceWikiLintEngine:
                     entities=heuristic_extract_terms(title, content),
                     governance_status=gov_status,
                 )
-                self.store.upsert_entry(org_id, entry)
+                if persist_report:
+                    self.store.upsert_entry(org_id, entry)
                 existing[doc_id] = entry
 
         entries = list(existing.values())
-        links = self.store.list_links(org_id, space_id)
+        links = self.store.list_links(org_id, space_id, allowed_doc_ids=allowed_doc_ids)
         issues: list[WikiLintIssue] = []
         linked_doc_ids: set[str] = set()
         existing_pairs: set[tuple[str, str]] = set()
@@ -99,7 +107,7 @@ class SpaceWikiLintEngine:
 
         # 1. Stale / pending review documents
         for entry in entries:
-            if entry.governance_status in ('pending', 'stale', 'expired', 'draft', 'reviewing'):
+            if entry.governance_status in ('pending', 'stale', 'expired', 'draft', 'reviewing', 'candidate'):
                 issues.append(
                     WikiLintIssue(
                         id=f'lint-stale-{entry.doc_id}',
@@ -236,12 +244,13 @@ class SpaceWikiLintEngine:
             issues=tuple(issues[:20]),
             auto_delete_forbidden=True,
         )
-        self.store.save_lint_report(org_id, report)
-        self.store.append_log(
-            org_id,
-            space_id,
-            'lint',
-            f'空间巡检完成（{len(entries)} 篇文档）',
-            f"冲突 {counts['conflict']} · 待复审 {counts['stale']} · 缺失关联 {counts['missing_cross_ref']} · 孤立 {counts['orphan']} · 空白 {counts['knowledge_gap']}",
-        )
+        if persist_report:
+            self.store.save_lint_report(org_id, report)
+            self.store.append_log(
+                org_id,
+                space_id,
+                'lint',
+                f'空间巡检完成（{len(entries)} 篇文档）',
+                f"冲突 {counts['conflict']} · 待复审 {counts['stale']} · 缺失关联 {counts['missing_cross_ref']} · 孤立 {counts['orphan']} · 空白 {counts['knowledge_gap']}",
+            )
         return report

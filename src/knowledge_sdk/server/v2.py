@@ -406,7 +406,8 @@ _V21_LEAK_RE=__import__('re').compile(r'(?i)(password\s*=|passwd\s*=|postgres(?:
 
 def v21_trace_enabled(path):
     return (path.startswith('/v2/spaces') or path.startswith('/v2/favorites')
-            or path.startswith('/v2/assets') or path in ('/v2/retrieval:search','/v2/citations:verify','/v2/learning:feedback','/v2/learning:stats'))
+            or path.startswith('/v2/assets') or path.startswith('/v2/wiki')
+            or path in ('/v2/retrieval:search','/v2/citations:verify','/v2/learning:feedback','/v2/learning:stats'))
 
 
 def redact_v21_trace_payload(payload):
@@ -1920,15 +1921,53 @@ def mount_v2(app,client,secret,fallback_secrets,replay_store,issuer):
                 ):
                     from .v2_wiki import handle_v2_wiki_route
                     wiki_payload=loads(body) if body else None
+                    if wiki_payload is not None and not isinstance(wiki_payload,dict):
+                        raise ValidationError('wiki payload must be a JSON object')
+                    wiki_params=dict(request.path_params)
+                    wiki_space_id=str(wiki_params.get('space_id') or '').strip()
+                    if path in ('/v2/spaces/{space_id}/wiki:compile','/v2/spaces/{space_id}/wiki:archive') and wiki_space_id:
+                        if _is_space_compliance_frozen(client.store,actor.org_id,wiki_space_id):
+                            request.state.frozen_audit=('wiki.write',wiki_space_id,'')
+                            if nex_ctx is not None:
+                                title_hint=str((wiki_payload or {}).get('title') or (wiki_payload or {}).get('query') or path)[:80]
+                                request.state.nex_frozen_meta=(wiki_space_id,title_hint,nex_ctx['trace_id'],nex_ctx['actor_type'],nex_ctx['agent_id'],nex_ctx['signature_meaning'])
+                            raise WireError(409,'SPACE_COMPLIANCE_FROZEN')
+                    wiki_llm=getattr(client,'wiki_llm_provider',None) or getattr(client,'llm_client',None)
                     result,response_status=handle_v2_wiki_route(
                         client=client,
                         actor=actor,
                         path=path,
                         method=method,
-                        params=dict(request.path_params),
-                        payload=wiki_payload if isinstance(wiki_payload,dict) else None,
+                        params=wiki_params,
+                        payload=wiki_payload,
                         ctx=ctx,
+                        llm_provider=wiki_llm,
+                        check_space_fn=check_space,
+                        task_scope=task_scope,
+                        enforce_vpc_fn=_enforce_vpc_boundary,
                     )
+                    if path=='/v2/spaces/{space_id}/wiki:archive' and response_status==201 and result.get('doc_id'):
+                        sync_v7_asset_for_doc(actor.org_id,result['doc_id'],wiki_space_id)
+                        if nex_ctx is not None:
+                            _append_nexpharma_audit(
+                                client.store,actor,
+                                action='wiki.archive',
+                                space_id=wiki_space_id,
+                                event_type='WIKI_ANSWER_ARCHIVED',
+                                http_status=201,
+                                target_id=result['doc_id'],
+                                summary=f"知识查证归档入库：{result.get('title','')} (sources={result.get('linked_source_count',0)})",
+                                snapshot_ref=f"{result['doc_id']} · {result.get('version_label','v1')}",
+                                request_id=request_id,
+                                trace_id=nex_ctx['trace_id'],
+                                actor_type=nex_ctx['actor_type'],
+                                agent_id=nex_ctx['agent_id'],
+                                signature_meaning=nex_ctx['signature_meaning'] or 'Wiki 查证沉淀归档',
+                                role=nex_ctx['role'],
+                                purpose='wiki_knowledge_archive',
+                                policy_decision='ALLOW',
+                                doc_id=result['doc_id'],
+                            )
                 else:raise WireError(404,'RESOURCE_NOT_FOUND')
                 if schema:validate(schema,result)
                 if v21_trace_enabled(path) and not replayed:

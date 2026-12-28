@@ -148,9 +148,47 @@ class WikiLogEntry:
     operation: str  # ingest | query_archive | lint | compile
     title: str
     detail: str = ''
+    doc_id: str = ''
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+def filter_lint_report(
+    report: Optional[dict[str, Any]],
+    allowed_doc_ids: Optional[set[str]] = None,
+    *,
+    include_space_gaps: bool = True,
+) -> Optional[dict[str, Any]]:
+    """Return an ACL-filtered copy of a persisted lint report (zero side-channel)."""
+    if report is None:
+        return None
+    if allowed_doc_ids is None:
+        return report
+    raw_issues = report.get('issues') if isinstance(report.get('issues'), list) else []
+    safe_issues: list[dict[str, Any]] = []
+    for item in raw_issues:
+        if not isinstance(item, dict):
+            continue
+        doc_ids = [str(d) for d in (item.get('doc_ids') or ()) if str(d)]
+        if doc_ids:
+            if not all(d in allowed_doc_ids for d in doc_ids):
+                continue
+            safe_issues.append(item)
+        elif include_space_gaps:
+            safe_issues.append(item)
+    counts = {
+        'conflict': sum(1 for i in safe_issues if i.get('kind') == 'conflict'),
+        'stale': sum(1 for i in safe_issues if i.get('kind') == 'stale'),
+        'orphan': sum(1 for i in safe_issues if i.get('kind') == 'orphan'),
+        'missing_cross_ref': sum(1 for i in safe_issues if i.get('kind') == 'missing_cross_ref'),
+        'knowledge_gap': sum(1 for i in safe_issues if i.get('kind') == 'knowledge_gap'),
+    }
+    filtered = dict(report)
+    filtered['scanned_doc_count'] = len(allowed_doc_ids) if not include_space_gaps else int(report.get('scanned_doc_count') or len(allowed_doc_ids))
+    filtered['counts'] = counts
+    filtered['issues'] = safe_issues
+    return filtered
 
 
 class SpaceWikiStore:
@@ -187,9 +225,21 @@ class SpaceWikiStore:
             search_text=search_text,
         )
 
-    def list_entries(self, org_id: str, space_id: str, *, limit: int = 500) -> list[WikiEntry]:
+    def delete_entry(self, org_id: str, space_id: str, doc_id: str) -> bool:
+        return self.sidecar.delete_record(WIKI_ENTRIES_TABLE, org_id, self._entry_id(space_id, doc_id))
+
+    def list_entries(
+        self,
+        org_id: str,
+        space_id: str,
+        *,
+        limit: int = 500,
+        allowed_doc_ids: Optional[set[str]] = None,
+    ) -> list[WikiEntry]:
         rows = self.sidecar.list_records(WIKI_ENTRIES_TABLE, org_id, kind=space_id, limit=limit)
         entries = [WikiEntry.from_dict(r) for r in rows]
+        if allowed_doc_ids is not None:
+            entries = [e for e in entries if e.doc_id in allowed_doc_ids]
         entries.sort(key=lambda e: e.updated_at, reverse=True)
         return entries
 
@@ -225,9 +275,22 @@ class SpaceWikiStore:
                 search_text=f'{link.relation} {link.target_title} {link.reason}',
             )
 
-    def list_links(self, org_id: str, space_id: str, *, limit: int = 1000) -> list[WikiCrossLink]:
+    def list_links(
+        self,
+        org_id: str,
+        space_id: str,
+        *,
+        limit: int = 1000,
+        allowed_doc_ids: Optional[set[str]] = None,
+    ) -> list[WikiCrossLink]:
         rows = self.sidecar.list_records(WIKI_LINKS_TABLE, org_id, kind=space_id, limit=limit)
-        return [WikiCrossLink.from_dict(r) for r in rows]
+        links = [WikiCrossLink.from_dict(r) for r in rows]
+        if allowed_doc_ids is not None:
+            links = [
+                l for l in links
+                if l.source_doc_id in allowed_doc_ids and l.target_doc_id in allowed_doc_ids
+            ]
+        return links
 
     def save_lint_report(self, org_id: str, report: WikiLintReport) -> None:
         payload = report.to_dict()
@@ -241,8 +304,16 @@ class SpaceWikiStore:
             status='active',
         )
 
-    def get_last_lint_report(self, org_id: str, space_id: str) -> Optional[dict[str, Any]]:
-        return self.sidecar.get_record(WIKI_LINT_TABLE, org_id, self._lint_id(space_id))
+    def get_last_lint_report(
+        self,
+        org_id: str,
+        space_id: str,
+        *,
+        allowed_doc_ids: Optional[set[str]] = None,
+        include_space_gaps: bool = True,
+    ) -> Optional[dict[str, Any]]:
+        report = self.sidecar.get_record(WIKI_LINT_TABLE, org_id, self._lint_id(space_id))
+        return filter_lint_report(report, allowed_doc_ids=allowed_doc_ids, include_space_gaps=include_space_gaps)
 
     def append_log(
         self,
@@ -251,6 +322,8 @@ class SpaceWikiStore:
         operation: str,
         title: str,
         detail: str = '',
+        *,
+        doc_id: str = '',
     ) -> WikiLogEntry:
         ts = _now_iso()
         log_id = f'wlog:{space_id}:{ts}:{uuid.uuid4().hex[:8]}'
@@ -261,6 +334,7 @@ class SpaceWikiStore:
             operation=operation,
             title=title.strip(),
             detail=detail.strip(),
+            doc_id=doc_id.strip(),
         )
         payload = entry.to_dict()
         assert_safe_sidecar_payload(payload)
@@ -274,7 +348,15 @@ class SpaceWikiStore:
         )
         return entry
 
-    def list_logs(self, org_id: str, space_id: str, *, limit: int = 20) -> list[WikiLogEntry]:
+    def list_logs(
+        self,
+        org_id: str,
+        space_id: str,
+        *,
+        limit: int = 20,
+        allowed_doc_ids: Optional[set[str]] = None,
+        include_space_logs: bool = True,
+    ) -> list[WikiLogEntry]:
         rows = self.sidecar.list_records(WIKI_LOGS_TABLE, org_id, kind=space_id, limit=500)
         entries = [
             WikiLogEntry(
@@ -284,9 +366,16 @@ class SpaceWikiStore:
                 operation=str(r.get('operation') or 'ingest'),
                 title=str(r.get('title') or ''),
                 detail=str(r.get('detail') or ''),
+                doc_id=str(r.get('doc_id') or ''),
             )
             for r in rows
         ]
+        if allowed_doc_ids is not None:
+            entries = [
+                e for e in entries
+                if (e.doc_id and e.doc_id in allowed_doc_ids)
+                or (not e.doc_id and include_space_logs)
+            ]
         entries.sort(key=lambda e: e.log_id, reverse=True)
         return entries[:limit]
 
@@ -296,9 +385,10 @@ class SpaceWikiStore:
         space_id: str,
         *,
         space_title: Optional[str] = None,
+        allowed_doc_ids: Optional[set[str]] = None,
     ) -> str:
-        entries = self.list_entries(org_id, space_id)
-        links = self.list_links(org_id, space_id)
+        entries = self.list_entries(org_id, space_id, allowed_doc_ids=allowed_doc_ids)
+        links = self.list_links(org_id, space_id, allowed_doc_ids=allowed_doc_ids)
         lines = [
             f'# {space_title or space_id} — 空间知识目录 (index.md)',
             '',
@@ -321,8 +411,22 @@ class SpaceWikiStore:
                 lines.append(f'  - 关联：{summary}')
         return '\n'.join(lines) + '\n'
 
-    def render_log_markdown(self, org_id: str, space_id: str, *, limit: int = 30) -> str:
-        logs = self.list_logs(org_id, space_id, limit=limit)
+    def render_log_markdown(
+        self,
+        org_id: str,
+        space_id: str,
+        *,
+        limit: int = 30,
+        allowed_doc_ids: Optional[set[str]] = None,
+        include_space_logs: bool = True,
+    ) -> str:
+        logs = self.list_logs(
+            org_id,
+            space_id,
+            limit=limit,
+            allowed_doc_ids=allowed_doc_ids,
+            include_space_logs=include_space_logs,
+        )
         lines: list[str] = []
         for item in logs:
             lines.append(f'## [{item.timestamp}] {item.operation} | {item.title}')

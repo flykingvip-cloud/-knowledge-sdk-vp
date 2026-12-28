@@ -119,9 +119,13 @@ class SpaceWikiCompiler:
         source_kind: str = 'document',
         governance_status: str = 'active',
         llm_provider: Optional[WikiLlmProvider] = None,
+        allowed_doc_ids: Optional[set[str]] = None,
     ) -> WikiCompileResult:
         provider = llm_provider or self.llm_provider
-        existing = [e for e in self.store.list_entries(org_id, space_id) if e.doc_id != doc_id]
+        existing = [
+            e for e in self.store.list_entries(org_id, space_id, allowed_doc_ids=allowed_doc_ids)
+            if e.doc_id != doc_id
+        ]
 
         mode = 'heuristic'
         summary = heuristic_summary(title, content)
@@ -217,8 +221,15 @@ class SpaceWikiCompiler:
             'ingest',
             entry.title,
             f"编译完成（{'LLM' if mode == 'llm' else '规则'}），提取 {len(entities)} 个实体，建立 {len(links)} 条跨文档关联",
+            doc_id=doc_id,
         )
-        index_md = self.store.render_index_markdown(org_id, space_id, space_title=space_title)
+        render_allowed = (set(allowed_doc_ids) | {doc_id}) if allowed_doc_ids is not None else None
+        index_md = self.store.render_index_markdown(
+            org_id,
+            space_id,
+            space_title=space_title,
+            allowed_doc_ids=render_allowed,
+        )
         return WikiCompileResult(
             entry=entry,
             cross_links=tuple(links),
@@ -239,14 +250,18 @@ class SpaceWikiCompiler:
         version_label: str = 'V1',
         governance_status: str = 'draft',
         space_title: Optional[str] = None,
+        allowed_doc_ids: Optional[set[str]] = None,
     ) -> WikiCompileResult:
         """Register an archived Q&A page in index.md with verified_fact source links."""
         links: list[WikiCrossLink] = []
+        seen_targets: set[str] = set()
         for cite in citations:
             target_id = str(cite.get('doc_id') or cite.get('docId') or '').strip()
-            if not target_id or target_id == doc_id:
+            if not target_id or target_id == doc_id or target_id in seen_targets:
                 continue
+            seen_targets.add(target_id)
             target_title = str(cite.get('doc_title') or cite.get('docTitle') or target_id).strip()
+            trust_tier = 'verified_fact' if cite.get('verified', True) else 'inferred'
             links.append(
                 WikiCrossLink(
                     space_id=space_id,
@@ -255,7 +270,7 @@ class SpaceWikiCompiler:
                     target_title=target_title,
                     relation='source',
                     reason=f'查证问题「{query[:30]}」引用来源',
-                    trust_tier='verified_fact',
+                    trust_tier=trust_tier,
                 )
             )
         entry = WikiEntry(
@@ -277,8 +292,15 @@ class SpaceWikiCompiler:
             'query_archive',
             entry.title,
             f'由问题「{query[:40]}」归档为知识页，关联 {len(links)} 份依据来源',
+            doc_id=doc_id,
         )
-        index_md = self.store.render_index_markdown(org_id, space_id, space_title=space_title)
+        render_allowed = (set(allowed_doc_ids) | {doc_id}) if allowed_doc_ids is not None else None
+        index_md = self.store.render_index_markdown(
+            org_id,
+            space_id,
+            space_title=space_title,
+            allowed_doc_ids=render_allowed,
+        )
         return WikiCompileResult(
             entry=entry,
             cross_links=tuple(links),
