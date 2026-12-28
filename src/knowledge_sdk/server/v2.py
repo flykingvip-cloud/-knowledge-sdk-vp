@@ -31,7 +31,10 @@ ROUTES=(('POST','/v2/spaces'),('GET','/v2/spaces'),('GET','/v2/spaces/{kb_id}'),
         ('POST','/v2/retrieval:search'),('POST','/v2/citations:verify'),
         ('POST','/v2/learning:feedback'),('GET','/v2/learning:stats'),
         ('GET','/v2/audit/events'),
-        ('PUT','/v2/favorites/{asset_id}'),('DELETE','/v2/favorites/{asset_id}'),('GET','/v2/favorites'))
+        ('PUT','/v2/favorites/{asset_id}'),('DELETE','/v2/favorites/{asset_id}'),('GET','/v2/favorites'),
+        ('GET','/v2/spaces/{space_id}/wiki/index'),('POST','/v2/spaces/{space_id}/wiki:compile'),
+        ('POST','/v2/wiki:ask'),('POST','/v2/spaces/{space_id}/wiki:archive'),
+        ('POST','/v2/spaces/{space_id}/wiki:lint'))
 
 _PHARMA_RD_STAGES=frozenset({'target_discovery','preclinical','cmc','clinical','ind_nda','qa_gxp'})
 _PHARMA_CONFIDENTIALITY_TIERS=frozenset({'internal','confidential','restricted_gxp'})
@@ -1908,6 +1911,24 @@ def mount_v2(app,client,secret,fallback_secrets,replay_store,issuer):
                         kb_obj=resolve_nex_space(raw_space_id)
                         space_id=kb_obj.kb_id if kb_obj is not None else raw_space_id
                     result=get_learning_stats(client.store,actor.org_id,space_id=space_id,limit=limit_val)
+                elif path in (
+                    '/v2/spaces/{space_id}/wiki/index',
+                    '/v2/spaces/{space_id}/wiki:compile',
+                    '/v2/wiki:ask',
+                    '/v2/spaces/{space_id}/wiki:archive',
+                    '/v2/spaces/{space_id}/wiki:lint',
+                ):
+                    from .v2_wiki import handle_v2_wiki_route
+                    wiki_payload=loads(body) if body else None
+                    result,response_status=handle_v2_wiki_route(
+                        client=client,
+                        actor=actor,
+                        path=path,
+                        method=method,
+                        params=dict(request.path_params),
+                        payload=wiki_payload if isinstance(wiki_payload,dict) else None,
+                        ctx=ctx,
+                    )
                 else:raise WireError(404,'RESOURCE_NOT_FOUND')
                 if schema:validate(schema,result)
                 if v21_trace_enabled(path) and not replayed:

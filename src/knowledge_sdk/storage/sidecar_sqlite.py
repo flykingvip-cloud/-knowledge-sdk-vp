@@ -44,6 +44,10 @@ ALLOWED_TABLES = frozenset({
     'admin_tombstones',
     'admin_purge_queue',
     'admin_audit_logs',
+    'wiki_entries',
+    'wiki_cross_links',
+    'wiki_lint_reports',
+    'wiki_logs',
 })
 
 
